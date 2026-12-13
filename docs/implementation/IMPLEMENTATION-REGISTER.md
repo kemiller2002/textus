@@ -99,5 +99,5 @@ until that section says otherwise, nothing here is **deployed**.
 
 | Target | Status | Evidence | Blocker |
 |---|---|---|---|
-| Public shell, GitHub Pages (`/textus/`) | not yet deployed | — | B-004 (Pages not enabled) |
+| Public shell, GitHub Pages (`/textus/`) | blocked | Merged to `main` as 544bfb3. Deploy run 49152451194 built and passed all tests, then `configure-pages` failed: "Create Pages site failed … Resource not accessible by integration". | B-004: the owner must set Settings → Pages → Source: GitHub Actions, then re-run the workflow |
 | Protected backend | built and tested, not deployed | `tests/Textus.Server.Tests` (37 tests); [PROTECTED-MODE.md](../deployment/PROTECTED-MODE.md) | B-001, B-002, B-007 |
