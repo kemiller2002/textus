@@ -6,7 +6,8 @@ Textus is the Echelon runtime knowledge publishing engine. Point a reusable webs
 
 ## Start here
 
-- [Product requirements](docs/requirements/TEXTUS-REQUIREMENTS.md) — 46 stable requirements, P0/P1 priorities.
+- [Product requirements](docs/requirements/TEXTUS-REQUIREMENTS.md) — 46 foundational requirements, P0/P1 priorities.
+- [Helix Note report publishing](docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md) — 21 additional P0 requirements for the first report use case: individual/combined views, shared Forma/Folio branding and print.
 - [Architecture](docs/architecture/ARCHITECTURE.md) — F# WASM runtime, shared document model, security and deployment boundaries.
 - [Release plan](docs/implementation/RELEASE-PLAN.md) — milestones, acceptance tests, decision register and open choices.
 
@@ -18,4 +19,4 @@ The first public preview must render a real public repository at runtime, not a 
 
 ## Next action
 
-Implement M0 and M1 in the release plan. Verify pinned dependency contracts, run the first end-to-end runtime test and deploy a public synthetic fixture. Do not claim private publication support before protected-mode tests pass.
+Implement M0 and M1 in the release plan with the Helix Note report vertical slice as the first visible deliverable. Verify pinned dependency contracts, run the first end-to-end runtime test and deploy a public synthetic fixture. Do not claim private publication support before protected-mode tests pass.
