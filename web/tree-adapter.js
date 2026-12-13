@@ -1,0 +1,218 @@
+// Textus semantic-tree adapter (Limen governed adapter "textus.document" v1).
+//
+// Mechanism only. The F# engine decides every element, attribute and word;
+// this adapter materializes that JSON tree with createElement, textContent and
+// setAttribute (never innerHTML), keeps the DOM in step with a positional
+// diff so focus, selection and scroll survive updates, and reports activations
+// back as adapter events. It holds no application state and makes no
+// decisions: it re-checks the allowlist only as defence in depth.
+//
+// Tree format: an element is [tag, {attributes}, ...children]; a string is text.
+
+import { defineAdapter } from "./vendor/limen/capabilities/adapters/index.js";
+
+const TAGS = new Set([
+  "a", "abbr", "article", "aside", "b", "blockquote", "br", "button", "caption", "cite", "code", "col", "colgroup",
+  "dd", "del", "details", "dfn", "div", "dl", "dt", "em", "fieldset", "figcaption", "figure", "footer", "form",
+  "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "i", "img", "input", "kbd", "label", "legend", "li", "main",
+  "mark", "nav", "ol", "optgroup", "option", "output", "p", "pre", "progress", "q", "s", "samp", "section", "select", "small",
+  "span", "strong", "sub", "summary", "sup", "table", "tbody", "td", "textarea", "tfoot", "th", "thead", "time", "tr", "u", "ul",
+  "ef-print-document", "ef-print-title-page", "ef-print-section", "ef-print-header", "ef-print-footer",
+  "ef-print-page-number", "ef-print-toc", "ef-print-figure", "ef-print-table", "ef-print-code", "ef-print-callout",
+  "ef-print-note", "ef-print-keep", "ef-print-break", "ef-print-metadata", "ef-print-running-header",
+]);
+
+const ATTRIBUTES = new Set([
+  "id", "class", "href", "src", "alt", "title", "lang", "dir", "role", "tabindex", "hidden", "colspan", "rowspan",
+  "scope", "headers", "start", "reversed", "type", "name", "value", "checked", "disabled", "readonly", "required",
+  "placeholder", "for", "open", "datetime", "width", "height", "loading", "decoding", "rel", "target", "download",
+  "autocomplete", "inputmode", "spellcheck", "selected", "multiple", "min", "max", "step", "pattern", "maxlength",
+  "slot", "format", "break-before", "break-after", "level", "kind", "label", "align", "referrerpolicy", "novalidate",
+  "media", "abbr", "cite", "aria-current",
+]);
+
+const allowedAttribute = (name) =>
+  ATTRIBUTES.has(name) || name.startsWith("aria-") || name.startsWith("data-");
+
+const safeUrl = (value) => {
+  const url = value.trim();
+  if (url === "" || url.startsWith("#")) return true;
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url);
+  if (scheme === null) return true; // relative to the shell or the source
+  return ["http", "https", "mailto"].includes(scheme[1].toLowerCase());
+};
+
+const safeAttributes = (attributes) =>
+  Object.entries(attributes ?? {}).filter(([name, value]) =>
+    typeof value === "string" && allowedAttribute(name) && ((name !== "href" && name !== "src") || safeUrl(value)));
+
+const isElement = (node) => Array.isArray(node) && typeof node[0] === "string";
+
+// --- creation ---------------------------------------------------------------
+
+const create = (node) => {
+  if (!isElement(node)) return document.createTextNode(typeof node === "string" ? node : "");
+  const [tag, attributes, ...children] = node;
+  if (!TAGS.has(tag)) return document.createTextNode("");
+  const element = document.createElement(tag);
+  for (const [name, value] of safeAttributes(attributes)) element.setAttribute(name, value);
+  syncProperties(element, attributes ?? {});
+  for (const child of children) element.appendChild(create(child));
+  return element;
+};
+
+// Form-control state is a property, not an attribute; keep them aligned so a
+// projected value or checked state is what the reader sees.
+const syncProperties = (element, attributes) => {
+  if (element instanceof HTMLInputElement) {
+    if (element.type === "checkbox" || element.type === "radio") element.checked = "checked" in attributes;
+  }
+  if (element instanceof HTMLDetailsElement && "open" in attributes) element.open = true;
+};
+
+// --- diff -------------------------------------------------------------------
+
+const sameKind = (dom, node) =>
+  isElement(node)
+    ? dom.nodeType === Node.ELEMENT_NODE && dom.localName === node[0]
+    : dom.nodeType === Node.TEXT_NODE;
+
+const patchAttributes = (element, attributes) => {
+  const next = new Map(safeAttributes(attributes));
+  for (const { name } of Array.from(element.attributes)) {
+    // A disclosure the reader opened stays open: that state is theirs.
+    if (name === "open" && element instanceof HTMLDetailsElement) continue;
+    if (!next.has(name)) element.removeAttribute(name);
+  }
+  for (const [name, value] of next) {
+    if (element.getAttribute(name) !== value) {
+      element.setAttribute(name, value);
+      // Only a changed projected value overwrites what the reader is typing.
+      if (name === "value" && "value" in element && element !== document.activeElement) element.value = value;
+    }
+  }
+  if (element instanceof HTMLInputElement && (element.type === "checkbox" || element.type === "radio")) {
+    element.checked = next.has("checked");
+  }
+  // Disclosure state belongs to the reader once rendered, unless the
+  // projection changes it explicitly.
+};
+
+const patch = (parent, children) => {
+  const existing = Array.from(parent.childNodes);
+  children.forEach((node, index) => {
+    const dom = existing[index];
+    if (dom === undefined) {
+      parent.appendChild(create(node));
+    } else if (!sameKind(dom, node)) {
+      parent.replaceChild(create(node), dom);
+    } else if (isElement(node)) {
+      if (!TAGS.has(node[0])) return;
+      patchAttributes(dom, node[1]);
+      patch(dom, node.slice(2));
+    } else if (dom.textContent !== node) {
+      dom.textContent = node;
+    }
+  });
+  for (const extra of existing.slice(children.length)) parent.removeChild(extra);
+};
+
+// --- events -----------------------------------------------------------------
+
+const formFields = (form) =>
+  Object.fromEntries(
+    Array.from(new FormData(form).entries()).filter(([, value]) => typeof value === "string"));
+
+const payload = (element, extra) => ({ key: element.getAttribute("data-tx-key") ?? "", ...extra });
+
+const wire = (slot, emit) => {
+  const onClick = (event) => {
+    const target = event.target instanceof Element ? event.target.closest("[data-tx-event]") : null;
+    if (target === null || !slot.contains(target)) return;
+    if (target instanceof HTMLButtonElement && target.type !== "submit") {
+      event.preventDefault();
+      emit(target.getAttribute("data-tx-event"), payload(target, {}));
+    }
+  };
+  const onSubmit = (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-tx-event")) return;
+    event.preventDefault();
+    emit(form.getAttribute("data-tx-event"), payload(form, { fields: formFields(form) }));
+  };
+  const onChange = (event) => {
+    const control = event.target;
+    if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement)) return;
+    if (!control.hasAttribute("data-tx-event")) return;
+    const value = control instanceof HTMLInputElement && control.type === "checkbox" ? String(control.checked) : control.value;
+    emit(control.getAttribute("data-tx-event"), payload(control, { value }));
+  };
+  slot.addEventListener("click", onClick);
+  slot.addEventListener("submit", onSubmit);
+  slot.addEventListener("change", onChange);
+  return () => {
+    slot.removeEventListener("click", onClick);
+    slot.removeEventListener("submit", onSubmit);
+    slot.removeEventListener("change", onChange);
+  };
+};
+
+// --- reveal, title and print (projected, applied after the DOM settles) -------
+
+const reveal = (slot, target) => {
+  const element = document.getElementById(target);
+  if (element === null || !slot.contains(element)) return;
+  element.scrollIntoView({ block: "start" });
+  if (!element.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(element.tagName)) {
+    element.setAttribute("tabindex", "-1");
+  }
+  element.focus({ preventScroll: true });
+};
+
+export const textusDocumentAdapter = defineAdapter({
+  id: "textus.document",
+  version: 1,
+  mount: ({ slot, emit }, initial) => {
+    let lastReveal = 0;
+    let lastPrint = 0;
+    let first = true;
+    const unwire = wire(slot, emit);
+
+    const render = (props) => {
+      if (typeof props !== "object" || props === null || !isElement(props.tree)) return;
+      if (first) {
+        // Replace the startup placeholder in one step.
+        slot.replaceChildren(create(props.tree));
+        first = false;
+      } else {
+        patch(slot, [props.tree]);
+      }
+      if (typeof props.title === "string" && document.title !== props.title) document.title = props.title;
+      const brand = props.tree[1]?.["data-forma-brand"];
+      if (typeof brand === "string") document.documentElement.setAttribute("data-forma-brand", brand);
+      else document.documentElement.removeAttribute("data-forma-brand");
+      if (props.reveal && typeof props.reveal.seq === "number" && props.reveal.seq !== lastReveal) {
+        lastReveal = props.reveal.seq;
+        requestAnimationFrame(() => reveal(slot, props.reveal.id));
+      }
+      // A print request is a counter the engine increments; only an increase
+      // after mount opens the browser's print dialog.
+      if (typeof props.print === "number" && props.print > lastPrint) {
+        lastPrint = props.print;
+        requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+      }
+    };
+
+    // The print counter at mount is history, not a request.
+    lastPrint = typeof initial?.print === "number" ? initial.print : 0;
+    render(initial);
+
+    return {
+      update: render,
+      unmount: () => {
+        unwire();
+        slot.replaceChildren();
+      },
+    };
+  },
+});

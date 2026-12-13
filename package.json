@@ -1,0 +1,21 @@
+{
+  "name": "textus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Textus: the Echelon runtime Markdown publishing engine.",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@echelon-foundry/design-system": "https://github.com/kemiller2002/forma/releases/download/v1.6.0/echelon-foundry-design-system-1.6.0.tgz",
+    "@echelon-foundry/echelon-theme": "https://github.com/kemiller2002/echelon-design-system/releases/download/v1.1.3/echelon-foundry-echelon-theme-1.1.3.tgz",
+    "@echelon-foundry/limen": "0.9.1",
+    "@echelon-foundry/print-components": "https://github.com/kemiller2002/folio/releases/download/v0.4.3/echelon-foundry-print-components-0.4.3.tgz"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.63.0"
+  }
+}

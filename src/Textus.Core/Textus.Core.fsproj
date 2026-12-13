@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTrimmable>true</IsTrimmable>
+    <Description>Textus core: typed document model, Markdown interpretation, report composition and projections. No browser APIs and no network calls.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Model.fs" />
+    <Compile Include="Paths.fs" />
+    <Compile Include="Yaml.fs" />
+    <Compile Include="Markdown.fs" />
+    <Compile Include="ReportConfig.fs" />
+    <Compile Include="Brand.fs" />
+    <Compile Include="Provider.fs" />
+    <Compile Include="Composition.fs" />
+    <Compile Include="Validation.fs" />
+    <Compile Include="Snapshot.fs" />
+    <Compile Include="Html.fs" />
+    <Compile Include="Render.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+  </ItemGroup>
+</Project>

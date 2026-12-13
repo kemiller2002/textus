@@ -1,0 +1,10 @@
+bin/
+obj/
+node_modules/
+.deps/
+site-dist/
+test-results/
+playwright-report/
+artifacts/tmp/
+*.swp
+artifacts/wasm/

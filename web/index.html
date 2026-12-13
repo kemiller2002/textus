@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://raw.githubusercontent.com data:; font-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <title>Textus</title>
+    <link rel="stylesheet" href="vendor/forma/all.css">
+    <link rel="stylesheet" href="vendor/echelon/echelon.css">
+    <link rel="stylesheet" href="vendor/echelon/echelon-fonts.css">
+    <link rel="stylesheet" href="vendor/forma/brands/example-harbor.css">
+    <link rel="stylesheet" href="styles/textus.css">
+    <link rel="stylesheet" href="styles/print-preview.css" media="screen">
+    <link rel="stylesheet" href="vendor/folio/print.css" media="print">
+    <link rel="stylesheet" href="styles/folio-theme-adapter.css">
+    <link rel="stylesheet" href="styles/print.css" media="print">
+    <link rel="modulepreload" href="main.js">
+  </head>
+  <body>
+    <!-- The engine replaces this slot's contents once WebAssembly has started.
+         Until then the reader sees the startup state, never a blank page. -->
+    <section class="tx-slot" data-adapter-slot="textus" aria-live="polite">
+      <div class="forma-startup" id="tx-startup" data-forma-state="starting">
+        <span class="tx-startup__identity">Textus</span>
+        <div class="forma-startup__status" role="status">
+          <p class="forma-spinner">
+            <span class="forma-spinner__indicator" aria-hidden="true"></span>
+            <span class="forma-spinner__label">Opening the report reader</span>
+          </p>
+          <p class="forma-startup__slow">Still starting. A slow connection can take up to a minute.</p>
+        </div>
+        <div class="forma-startup__problem" role="alert">
+          <p class="forma-startup__problem-title">The report reader could not start.</p>
+          <p id="tx-startup-reason">Nothing was changed. Reload the page to try again.</p>
+          <a class="forma-button" href="">Reload</a>
+        </div>
+        <noscript>
+          <p class="forma-startup__noscript">Textus needs JavaScript and WebAssembly to read reports. Turn them on in your browser settings, then reload this page.</p>
+        </noscript>
+      </div>
+    </section>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

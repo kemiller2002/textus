@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTrimmable>true</IsTrimmable>
+    <Description>Textus Limen engine: translates Limen contract messages to application messages and application effects to Limen effect requests. Holds the single application state cell.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Bridge.fs" />
+    <Compile Include="Dispatch.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Textus.App/Textus.App.fsproj" />
+    <PackageReference Include="EchelonFoundry.Limen.Contract" Version="0.9.1" />
+    <PackageReference Include="EchelonFoundry.Limen.Guest" Version="0.9.1" />
+  </ItemGroup>
+</Project>
