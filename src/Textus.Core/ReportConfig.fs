@@ -296,7 +296,7 @@ let private readAssets value =
             match item with
             | YamlValue.Scalar path ->
                 let n, d = validRelativePath $"assets[{i}]" path
-                n |> Option.map (fun p -> { Path = p; Title = None; Required = false }), d
+                n |> Option.map (fun p -> { Path = p; Title = None; Required = true }), d
             | YamlValue.Mapping fields ->
                 let unknown = unknownKeys $"assets[{i}]." [ "path"; "title"; "required" ] fields
 
@@ -304,7 +304,7 @@ let private readAssets value =
                 | None -> None, unknown @ [ err "config-asset" $"assets[{i}] has no path." ]
                 | Some path ->
                     let n, d = validRelativePath $"assets[{i}].path" path
-                    let required, d2 = flag "required" false fields
+                    let required, d2 = flag "required" true fields
                     n |> Option.map (fun p -> { Path = p; Title = text "title" fields; Required = required }), unknown @ d @ d2
             | _ -> None, [ err "config-asset" $"assets[{i}] must be a path or a mapping." ])
         |> fun results -> results |> List.choose fst, results |> List.collect snd

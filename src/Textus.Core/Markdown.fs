@@ -71,7 +71,43 @@ type private Context =
       Path: string
       Source: string
       Diagnostics: ResizeArray<Diagnostic>
-      Footnotes: Collections.Generic.Dictionary<Markdig.Extensions.Footnotes.Footnote, string * int> }
+      Footnotes: Collections.Generic.Dictionary<Markdig.Extensions.Footnotes.Footnote, string * int>
+      /// Nesting depth of the inline and block being converted. Hostile or
+      /// accidental deep nesting is bounded so conversion, rendering and the
+      /// browser projection stay within fixed stack and depth limits.
+      InlineDepth: int
+      BlockDepth: int }
+
+/// Deeper inline nesting than this is kept as literal text.
+let maxInlineDepth = 12
+
+/// Deeper block nesting (quotes, lists) than this is kept as visible source.
+let maxBlockDepth = 10
+
+/// The literal text of an inline subtree, without recursion: an explicit work
+/// list keeps arbitrarily deep input off the call stack.
+let private flattenInline (root: Markdig.Syntax.Inlines.Inline) =
+    let rec go (work: Markdig.Syntax.Inlines.Inline list) (acc: string list) =
+        match work with
+        | [] -> acc |> List.rev |> String.concat ""
+        | node :: rest ->
+            match node with
+            | :? LiteralInline as literal ->
+                let content = literal.Content
+                go rest (content.ToString() :: acc)
+            | :? CodeInline as code -> go rest (code.Content :: acc)
+            | :? ContainerInline as container ->
+                let prefix =
+                    match container with
+                    | :? LinkDelimiterInline as d -> d.ToLiteral()
+                    | :? DelimiterInline as d -> d.ToLiteral()
+                    | _ -> ""
+
+                go (List.ofSeq container @ rest) (prefix :: acc)
+            | :? LineBreakInline -> go rest (" " :: acc)
+            | _ -> go rest acc
+
+    go [ root ] []
 
 let private sourceSlice (ctx: Context) (span: SourceSpan) =
     if span.Start >= 0 && span.End < ctx.Source.Length && span.End >= span.Start then
@@ -139,7 +175,14 @@ let rec private convertInline (ctx: Context) (node: Markdig.Syntax.Inlines.Inlin
     | other -> [ Inline.Text(other.ToString()) ]
 
 and private convertChildren ctx (container: ContainerInline) =
-    if isNull container then [] else container |> Seq.collect (convertInline ctx) |> List.ofSeq
+    if isNull container then
+        []
+    elif ctx.InlineDepth >= maxInlineDepth then
+        note ctx Severity.Warning "nesting-limit" (Some(container.Line + 1)) $"Inline formatting nested deeper than {maxInlineDepth} levels is shown as plain text."
+        [ Inline.Text(container |> Seq.map flattenInline |> String.concat "") ]
+    else
+        let inner = { ctx with InlineDepth = ctx.InlineDepth + 1 }
+        container |> Seq.collect (convertInline inner) |> List.ofSeq
 
 let private inlinesOf ctx (leaf: LeafBlock) =
     if isNull leaf.Inline then [] else convertChildren ctx leaf.Inline
@@ -164,6 +207,13 @@ let private alignment (column: TableColumnDefinition) =
         | _ -> Alignment.Default
 
 let rec private convertBlock (ctx: Context) (anchors: Collections.Generic.Dictionary<string, int>) (block: Markdig.Syntax.Block) : Block list =
+    if ctx.BlockDepth > maxBlockDepth then
+        note ctx Severity.Warning "nesting-limit" (Some(block.Line + 1)) $"Quotes or lists nested deeper than {maxBlockDepth} levels are shown as source text."
+        [ Block.Unsupported("deeply nested content", sourceSlice ctx block.Span) ]
+    else
+        convertBlockAt { ctx with BlockDepth = ctx.BlockDepth + 1 } anchors block
+
+and private convertBlockAt (ctx: Context) (anchors: Collections.Generic.Dictionary<string, int>) (block: Markdig.Syntax.Block) : Block list =
     let line = Some(block.Line + 1)
 
     match block with
@@ -294,7 +344,9 @@ let parse (root: string) (identity: DocumentIdentity) (source: string) : Documen
           Path = identity.Path
           Source = source
           Diagnostics = diagnostics
-          Footnotes = Collections.Generic.Dictionary(HashIdentity.Reference) }
+          Footnotes = Collections.Generic.Dictionary(HashIdentity.Reference)
+          InlineDepth = 0
+          BlockDepth = 0 }
 
     let empty =
         { Identity = identity
