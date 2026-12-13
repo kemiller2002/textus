@@ -119,7 +119,9 @@ let summarize (publication: Publication) : Summary =
         publication.Config.Assets
         |> List.choose (fun a ->
             match assetState publication (repositoryPath publication.Config a.Path) with
-            | AssetState.Missing -> Some(problem None (Some a.Path) None ((if a.Required then "Required asset" else "Asset") + $" '{a.Path}' is missing at this revision."))
+            | AssetState.Missing ->
+                let repoPath = repositoryPath publication.Config a.Path
+                Some(problem None (Some repoPath) None ((if a.Required then "Required asset" else "Optional asset") + $" '{repoPath}' is missing at this revision."))
             | _ -> None)
 
     // A missing asset blocks formal output when it is declared required, or
@@ -151,7 +153,14 @@ let summarize (publication: Publication) : Summary =
                 | DocState.Loaded _ -> false
                 | _ -> true))
 
-    let missingAssets = assetProblems AssetState.Missing @ configuredAssets
+    // One entry per missing asset: a configured asset is reported once, with
+    // its declared status, even when documents also reference it.
+    let configuredMissing = configuredAssets |> List.choose _.Path |> Set.ofList
+
+    let missingAssets =
+        configuredAssets
+        @ (assetProblems AssetState.Missing
+           |> List.filter (fun p -> not (configuredMissing |> Set.exists (fun path -> p.Message.Contains $"'{path}'"))))
     let configErrors = publication.ConfigDiagnostics |> List.exists (fun d -> d.Severity = Severity.Error)
 
     let revisionNote =

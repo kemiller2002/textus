@@ -45,7 +45,20 @@
     font-family: var(--forma-type-family-body, var(--forma-primitive-font-family-sans));
   }
 
-  .tx-app:focus { outline: none; }
+  /* Regions focused programmatically after navigation (tabindex="-1") are
+     announced, not outlined; interactive controls keep Forma's indicator. */
+  .tx-app:focus,
+  .tx-app [tabindex="-1"]:focus { outline: none; box-shadow: none; }
+
+  /* The masthead stays in view on wider screens; on a phone it scrolls away
+     so the document has the whole screen. */
+  @media (min-width: 48rem) {
+    .tx-masthead { position: sticky; inset-block-start: 0; }
+  }
+
+  .tx-article :is(td, th),
+  .tx-article :is(td, th) a { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  .tx-article .forma-table-region { overflow-x: auto; }
 
   /* ---------------------------------------------------------------- identity */
 
@@ -80,8 +93,6 @@
   /* ---------------------------------------------------------------- masthead */
 
   .tx-masthead {
-    position: sticky;
-    inset-block-start: 0;
     z-index: 2;
     background: var(--forma-color-surface-primary);
     border-block-end: var(--forma-shape-border-width, 1px) solid var(--forma-color-border-subtle);
@@ -277,9 +288,11 @@
 
   .tx-article img { max-inline-size: 100%; block-size: auto; }
 
-  .tx-article :is(h1, h2, h3, h4, h5, h6) { scroll-margin-block-start: 5rem; }
+  [id] { scroll-margin-block-start: var(--forma-space-4); }
 
-  [id] { scroll-margin-block-start: 5rem; }
+  @media (min-width: 48rem) {
+    [id] { scroll-margin-block-start: 5rem; }
+  }
 
   .tx-generated {
     color: var(--forma-color-text-heading);
@@ -590,6 +603,7 @@
   }
 
   .tx-footer > * { max-inline-size: var(--forma-layout-width-wide, 90rem); margin-inline: auto; }
+  .tx-footer :is(p, a, button, .forma-button[data-forma-variant]) { color: var(--forma-color-text-inverse); }
   .tx-footer p { margin-block: var(--forma-space-1); }
   .tx-footer a { color: inherit; }
 
@@ -604,7 +618,6 @@
     font-size: var(--forma-type-size-body, var(--forma-primitive-font-size-md));
   }
 
-  .tx-footer__engine { opacity: 0.8; }
 
   /* ---------------------------------------------------------- plain pages */
 

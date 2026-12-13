@@ -19,7 +19,7 @@ const TAGS = new Set([
   "span", "strong", "sub", "summary", "sup", "table", "tbody", "td", "textarea", "tfoot", "th", "thead", "time", "tr", "u", "ul",
   "ef-print-document", "ef-print-title-page", "ef-print-section", "ef-print-header", "ef-print-footer",
   "ef-print-page-number", "ef-print-toc", "ef-print-figure", "ef-print-table", "ef-print-code", "ef-print-callout",
-  "ef-print-note", "ef-print-keep", "ef-print-break", "ef-print-metadata", "ef-print-running-header",
+  "ef-print-note", "ef-print-keep", "ef-print-break", "ef-print-back-page",
 ]);
 
 const ATTRIBUTES = new Set([
@@ -159,14 +159,17 @@ const wire = (slot, emit) => {
 
 // --- reveal, title and print (projected, applied after the DOM settles) -------
 
+// Returns whether the target exists yet; content that is still loading is
+// revealed on a later update.
 const reveal = (slot, target) => {
   const element = document.getElementById(target);
-  if (element === null || !slot.contains(element)) return;
+  if (element === null || !slot.contains(element)) return false;
   element.scrollIntoView({ block: "start" });
   if (!element.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(element.tagName)) {
     element.setAttribute("tabindex", "-1");
   }
   element.focus({ preventScroll: true });
+  return true;
 };
 
 export const textusDocumentAdapter = defineAdapter({
@@ -174,6 +177,7 @@ export const textusDocumentAdapter = defineAdapter({
   version: 1,
   mount: ({ slot, emit }, initial) => {
     let lastReveal = 0;
+    let pendingReveal = null;
     let lastPrint = 0;
     let first = true;
     const unwire = wire(slot, emit);
@@ -193,7 +197,11 @@ export const textusDocumentAdapter = defineAdapter({
       else document.documentElement.removeAttribute("data-forma-brand");
       if (props.reveal && typeof props.reveal.seq === "number" && props.reveal.seq !== lastReveal) {
         lastReveal = props.reveal.seq;
-        requestAnimationFrame(() => reveal(slot, props.reveal.id));
+        pendingReveal = props.reveal.id;
+      }
+      if (pendingReveal !== null) {
+        const target = pendingReveal;
+        requestAnimationFrame(() => { if (pendingReveal === target && reveal(slot, target)) pendingReveal = null; });
       }
       // A print request is a counter the engine increments; only an increase
       // after mount opens the browser's print dialog.

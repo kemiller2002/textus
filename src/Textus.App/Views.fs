@@ -725,6 +725,10 @@ let private statusView (ctx: ReportCtx) =
 // ---------------------------------------------------------------------------
 // Session-level states (before a publication exists)
 
+/// A repository path shown relative to the folder being browsed.
+let private relativeTo (folder: string) (path: string) =
+    if folder <> "" && path.StartsWith(folder + "/") then path.Substring(folder.Length + 1) else path
+
 let private plainPage (brand: Brand.BrandProfile) (title: string) (body: Node list) =
     appRoot
         brand
@@ -810,13 +814,13 @@ let private selectView (model: Model) (browse: Browse) =
                         "li"
                         [ cls "tx-selected" ]
                         [ el "span" [ cls "tx-selected__order" ] [ text $"{i + 1}." ]
-                          el "code" [ cls "tx-selected__path" ] [ text p ]
+                          el "code" [ cls "tx-selected__path" ] [ text (relativeTo browse.Path p) ]
                           el
                               "span"
                               [ cls "tx-selected__actions" ]
-                              [ button "select-up" p "" ([ attr "aria-label" $"Move {p} earlier"; attr "data-forma-variant" "tertiary" ] @ (if i = 0 then [ attr "disabled" "" ] else [])) "Up"
-                                button "select-down" p "" ([ attr "aria-label" $"Move {p} later"; attr "data-forma-variant" "tertiary" ] @ (if i = browse.Selected.Length - 1 then [ attr "disabled" "" ] else [])) "Down"
-                                button "select-toggle" p "" [ attr "aria-label" $"Remove {p}"; attr "data-forma-variant" "tertiary" ] "Remove" ] ])
+                              [ button "select-up" p "" ([ attr "aria-label" $"Move {relativeTo browse.Path p} earlier"; attr "data-forma-variant" "tertiary" ] @ (if i = 0 then [ attr "disabled" "" ] else [])) "Up"
+                                button "select-down" p "" ([ attr "aria-label" $"Move {relativeTo browse.Path p} later"; attr "data-forma-variant" "tertiary" ] @ (if i = browse.Selected.Length - 1 then [ attr "disabled" "" ] else [])) "Down"
+                                button "select-toggle" p "" [ attr "aria-label" $"Remove {relativeTo browse.Path p}"; attr "data-forma-variant" "tertiary" ] "Remove" ] ])
 
             configList
             @ [ el "h2" [] [ text $"Markdown documents ({markdown.Length})" ]
@@ -835,7 +839,7 @@ let private selectView (model: Model) (browse: Browse) =
                                   "div"
                                   [ cls "forma-checkbox" ]
                                   [ el "input" ([ attr "type" "checkbox"; attr "id" id ] @ onActivate "select-toggle" p @ (if List.contains p browse.Selected then [ attr "checked" "" ] else [])) []
-                                    el "label" [ attr "for" id ] [ el "code" [] [ text p ] ] ]) ]
+                                    el "label" [ attr "for" id ] [ el "code" [] [ text (relativeTo browse.Path p) ] ] ]) ]
                 el
                     "form"
                     ([ cls "forma-form tx-select-form"; attr "aria-label" "Report settings" ] @ onActivate "select-open" "")

@@ -17,7 +17,7 @@ type Node =
 let allowedTags =
     set
         [ "a"; "abbr"; "article"; "aside"; "b"; "blockquote"; "br"; "button"; "caption"; "code"; "dd"; "del"
-          "details"; "div"; "dl"; "dt"; "em"; "figcaption"; "figure"; "footer"; "form"; "h1"; "h2"; "h3"; "h4"
+          "details"; "div"; "dl"; "dt"; "em"; "fieldset"; "legend"; "figcaption"; "figure"; "footer"; "form"; "h1"; "h2"; "h3"; "h4"
           "h5"; "h6"; "header"; "hr"; "i"; "img"; "input"; "label"; "li"; "main"; "mark"; "nav"; "ol"; "option"
           "p"; "pre"; "progress"; "s"; "section"; "select"; "small"; "span"; "strong"; "sub"; "summary"; "sup"
           "table"; "tbody"; "td"; "textarea"; "tfoot"; "th"; "thead"; "time"; "tr"; "ul"

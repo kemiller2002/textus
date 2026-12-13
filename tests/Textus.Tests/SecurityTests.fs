@@ -60,3 +60,20 @@ let ``hostile nesting is bounded, visible and within the projection depth`` (kin
     let tree = Html.el "div" [] (Textus.Core.Render.documentBody (renderContextFor doc) doc)
     use json = System.Text.Json.JsonDocument.Parse(Html.toJson tree, System.Text.Json.JsonDocumentOptions(MaxDepth = 48))
     Assert.Equal(System.Text.Json.JsonValueKind.Array, json.RootElement.ValueKind)
+
+[<Fact>]
+let ``every element the projections emit is on the allowlist`` () =
+    // A projected element missing from the allowlist would render as text;
+    // keep the vocabulary and the allowlist in step.
+    let sources = [ "src/Textus.App/Views.fs"; "src/Textus.Core/Render.fs" ] |> List.map (fun p -> System.IO.File.ReadAllText(System.IO.Path.Combine(repoRoot, p)))
+    let tags =
+        sources
+        |> List.collect (fun s -> System.Text.RegularExpressions.Regex.Matches(s, "\\bel\\s+\"([a-z0-9-]+)\"") |> Seq.map (fun m -> m.Groups[1].Value) |> List.ofSeq)
+        |> List.distinct
+    Assert.NotEmpty tags
+    Assert.All(tags, fun t -> Assert.True(Html.allowedTags.Contains t, t))
+
+[<Fact>]
+let ``the browser adapter allowlist covers the F# allowlist`` () =
+    let adapter = System.IO.File.ReadAllText(System.IO.Path.Combine(repoRoot, "web/tree-adapter.js"))
+    Assert.All(Html.allowedTags, fun t -> Assert.True(adapter.Contains($"\"{t}\""), t))

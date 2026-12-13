@@ -1,0 +1,39 @@
+import { test as base, expect } from "@playwright/test";
+import { serve } from "./static-server.mjs";
+import { GitHubDouble, filesFrom } from "./github-double.mjs";
+
+export const FIXTURE_ROOT = "examples/helix-note-synthetic";
+export const CONFIG = `${FIXTURE_ROOT}/textus.report.yaml`;
+export const HARBOR = `${FIXTURE_ROOT}/textus.report.harbor.yaml`;
+export const reportHash = (config = CONFIG, extra = "") =>
+  `#/report?gh=kemiller2002/textus&ref=main&config=${encodeURIComponent(config)}${extra}`;
+
+export const test = base.extend({
+  site: [async ({}, use) => {
+    const { server, url } = await serve({ root: "site-dist", base: "/textus/" });
+    await use(url);
+    server.close();
+  }, { scope: "worker" }],
+  github: async ({ context }, use) => {
+    const github = new GitHubDouble({
+      owner: "kemiller2002",
+      repository: "textus",
+      files: filesFrom(FIXTURE_ROOT, FIXTURE_ROOT),
+    });
+    await github.install(context);
+    await use(github);
+  },
+  open: async ({ page, site, github }, use) => {
+    await use(async (hash) => {
+      void github;
+      await page.goto(site + hash);
+      await expect(page.locator(".tx-app")).toBeVisible();
+    });
+  },
+});
+
+export { expect };
+
+/** Wait until the report reports that every document has loaded. */
+export const loaded = async (page) =>
+  expect(page.locator(".tx-coverage").first()).toHaveText(/All \d+ documents loaded/);
