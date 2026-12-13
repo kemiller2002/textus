@@ -213,7 +213,7 @@ let schedule (model: Model) : Model * Effect list =
 
                     let req, credentials =
                         match session.Source, config.Source with
-                        | Source.Protected reportId, _ -> protectedRequest $"{apiBase}/reports/{reportId}/documents/{Paths.encodePath entry.Path}", true
+                        | Source.Protected reportId, _ -> protectedRequest $"{apiBase}/reports/{reportId}/documents/{Paths.encodePath entry.Path}?rev={sha}", true
                         | _, SourceConfig.GitHub g -> GitHub.rawRequest g.Owner g.Repository sha repoPath, false
                         | _, SourceConfig.Supplied -> protectedRequest "", false
 

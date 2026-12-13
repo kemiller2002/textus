@@ -89,4 +89,10 @@ and correlation id. Logs never contain tokens, paths or document text.
   report URL currently shows "sign-in required". This needs a deployed Fides
   exchange (Fides 0.3.0 ships the exchange, but nothing is deployed) and a
   GitHub App. It is the next task once those exist.
+- **Images and attachments.** `<img>` and attachment links cannot carry an
+  `Authorization` header. Once sign-in exists, the server should exchange a
+  verified Fides token for a short-lived `__Host-` cookie (`HttpOnly`,
+  `Secure`, `SameSite=Strict`) sealed with Fides `CookieSeal`. `authenticate`
+  would then accept either. Until then, protected assets need the bearer
+  header, and the reader shows them as unavailable.
 - **Hosting.** No approved environment (B-001).

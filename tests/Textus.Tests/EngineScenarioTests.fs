@@ -197,3 +197,63 @@ let ``ad-hoc selection publishes chosen files in chosen order`` () =
     let model, _ = openRoute gh hash
     Assert.Equal<string list>([ "findings"; "summary" ], ids model)
     Assert.Equal("example-harbor", (publication model).Brand.Id)
+
+/// A protected server double: the manifest and documents of the fixture, at
+/// one revision, refusing any other revision as the real server does.
+let private protectedAnswer (sha: string) (url: string) =
+    let files = fixtureFiles ()
+    let prefix = fixtureRoot + "/"
+
+    let json (text: string) = System.Text.Json.JsonSerializer.Serialize text
+
+    match url.Split('?') with
+    | [| "api/reports/case-1/manifest" |] ->
+        let tree =
+            files
+            |> Map.toList
+            |> List.map (fun (p, b) -> $"""{{"path":{json (p.Substring prefix.Length)},"type":"blob","sha":"{blobSha b}","size":{b.Length}}}""")
+            |> String.concat ","
+
+        let body =
+            $"""{{"sha":"{sha}","configuration":{json (fixtureText "textus.report.yaml")},"listing":{{"truncated":false,"tree":[{tree}]}}}}"""
+
+        HttpAnswer.Response(200L, body, Map.empty)
+    | [| path; query |] when path.StartsWith "api/reports/case-1/documents/" ->
+        if query <> $"rev={sha}" then
+            HttpAnswer.Response(409L, "{\"error\":\"revision_changed\"}", Map.empty)
+        else
+            let relative = System.Uri.UnescapeDataString(path.Substring "api/reports/case-1/documents/".Length)
+            HttpAnswer.Response(200L, System.Text.Encoding.UTF8.GetString files[prefix + relative], Map.empty)
+    | _ -> HttpAnswer.Response(404L, "", Map.empty)
+
+let rec private settleProtected sha (model: Model, effects: Effect list) (seen: Effect list) =
+    match effects |> List.choose (function Effect.Http (c, r, same) -> Some(c, r.Url, same) | _ -> None) with
+    | [] -> model, seen @ effects
+    | requests ->
+        let model, more =
+            requests
+            |> List.fold
+                (fun (m, acc) (c, url, _) ->
+                    let m, e = Update.update now (Msg.Answered(c, protectedAnswer sha url)) m
+                    m, acc @ e)
+                (model, [])
+
+        settleProtected sha (model, more) (seen @ effects)
+
+[<Fact>]
+let ``a protected report reads documents and assets at the manifest revision, relative to its root`` () =
+    let sha = System.String('d', 40)
+    let model = State.initial location (Route.parse "#/") now
+    let model, effects = settleProtected sha (Update.update now (Msg.Located "#/private/case-1") model) []
+
+    let requests = effects |> List.choose (function Effect.Http (_, r, same) -> Some(r.Url, same) | _ -> None)
+    Assert.All(requests, fun (url, same) -> Assert.True(same && url.StartsWith "api/reports/case-1/"))
+
+    let documentUrls = requests |> List.map fst |> List.filter (fun u -> u.Contains "/documents/")
+    Assert.Equal(6, documentUrls.Length)
+    Assert.All(documentUrls, fun u -> Assert.EndsWith($"?rev={sha}", u))
+
+    let model, _ = settleProtected sha (Update.update now (Msg.Located "#/private/case-1?view=doc&doc=supporting-evidence") model) []
+    let html = rendered model
+    Assert.Contains($"api/reports/case-1/assets/assets/photo-ceiling-stain.png?rev={sha}", html)
+    Assert.DoesNotContain("api/reports/case-1/assets/examples/", html)
