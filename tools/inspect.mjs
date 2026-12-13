@@ -1,0 +1,14 @@
+import { chromium } from "@playwright/test";
+import { serve } from "../tests/browser/support/static-server.mjs";
+import { GitHubDouble, filesFrom } from "../tests/browser/support/github-double.mjs";
+const { server, url } = await serve({ root: "site-dist", base: "/textus/" });
+const gh = new GitHubDouble({ owner: "kemiller2002", repository: "textus", files: filesFrom("examples/helix-note-synthetic", "examples/helix-note-synthetic") });
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 320, height: 640 } });
+await gh.install(context);
+const page = await context.newPage();
+await page.goto(url + process.argv[2]);
+await page.waitForSelector("main h1");
+await page.waitForTimeout(Number(process.env.WAIT ?? 500));
+console.log(await page.evaluate(process.argv[3]));
+await browser.close(); server.close();

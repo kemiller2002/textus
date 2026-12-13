@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTrimmable>true</IsTrimmable>
+    <Description>Textus application authority: routes, the single application state, transitions and view projection. Pure F#; effects are returned as data.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Route.fs" />
+    <Compile Include="State.fs" />
+    <Compile Include="Update.fs" />
+    <Compile Include="Views.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Textus.Core/Textus.Core.fsproj" />
+  </ItemGroup>
+</Project>

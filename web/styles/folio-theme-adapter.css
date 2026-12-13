@@ -1,0 +1,24 @@
+/* Textus Folio theme adapter.
+ *
+ * Folio exposes its print design through --ef-print-* custom properties.
+ * Textus sets them from the same Forma brand tokens that style the screen, so
+ * one brand configuration drives both. Declared on the report root, where
+ * data-forma-brand scopes the brand, so the values follow the active brand.
+ * No literal colour or font appears here.
+ */
+.tx-app {
+  --ef-print-font-family: var(--forma-type-family-body, var(--forma-primitive-font-family-sans));
+  --ef-print-code-font-family: var(--forma-type-family-mono, var(--forma-primitive-font-family-mono));
+  --ef-print-text: var(--forma-color-text-primary);
+  --ef-print-muted: var(--forma-color-text-secondary);
+  --ef-print-rule: var(--forma-color-border-functional);
+  --ef-print-accent: var(--forma-color-accent-primary);
+  --ef-print-surface: var(--forma-color-surface-secondary);
+  --ef-print-code-surface: var(--forma-color-surface-secondary);
+  --ef-print-callout-accent: var(--forma-color-accent-primary);
+  --ef-print-callout-surface: var(--forma-color-surface-secondary);
+  --ef-print-note-accent: var(--forma-color-accent-secondary);
+  --ef-print-caption-color: var(--forma-color-text-secondary);
+  --tx-print-display-font: var(--forma-type-family-display, var(--forma-primitive-font-family-display));
+  --tx-print-heading: var(--forma-color-text-heading);
+}

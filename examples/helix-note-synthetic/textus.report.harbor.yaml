@@ -1,0 +1,58 @@
+# Textus report configuration (version 1). Synthetic HelixNote-shaped
+# fixture; all content is fictional. Document order below is authoritative
+# and deliberately differs from file-name order.
+version: 1
+report:
+  id: hx-syn-0001-harbor
+  title: Water Damage Review, Records Room R-2
+  subtitle: Synthetic HelixNote case HX-SYN-0001
+  description: A fictional investigation used to verify Textus report publishing.
+  organization: Riverside Outpatient Clinic (fictional)
+  date: 2026-04-30
+  brand: example-harbor
+  visibility: public
+source:
+  provider: github
+  owner: kemiller2002
+  repository: textus
+  ref: main
+  root: examples/helix-note-synthetic
+documents:
+  - path: summary.md
+    title: Executive Summary
+  - path: a-background.md
+    title: Background
+  - path: chronology.md
+    title: Chronology
+  - path: findings.md
+    title: Findings
+  - path: evidence/supporting-evidence.md
+    title: Supporting Evidence
+  - path: 10-conclusions.md
+    title: Conclusions
+  - path: appendix-draft-notes.md
+    title: Draft notes
+    include: false
+assets:
+  - path: assets/photo-ceiling-stain.png
+    title: Photograph P-01
+    required: true
+  - path: exhibits/exhibit-a-maintenance-log.pdf
+    title: Exhibit A
+    required: true
+  - path: assets/photo-ceiling-void.png
+    title: Photograph P-02
+presentation:
+  defaultView: individual
+  combinedView: true
+  tableOfContents: true
+  sourceReferences: true
+refresh:
+  policy: living
+  cacheDurationSeconds: 300
+print:
+  enabled: true
+  coverPage: true
+  tableOfContents: true
+  preserveSourceReferences: true
+  incomplete: block

@@ -1,0 +1,262 @@
+/// Projections of the typed document model into semantic element trees:
+/// Forma screen markup and Folio print markup. Both projections consume the
+/// same Document and the same link resolution; they differ only in
+/// presentation vocabulary. No colour, font or spacing value is emitted here:
+/// presentation comes from Forma/Folio classes and CSS custom properties.
+module Textus.Core.Render
+
+open Textus.Core.Html
+open Textus.Core.Composition
+
+[<RequireQualifiedAccess>]
+type Mode =
+    | Screen
+    | Print
+
+[<NoComparison; NoEquality>]
+type Context =
+    { Publication: Publication
+      Occurrence: Occurrence
+      Mode: Mode
+      /// Heading-level shift: 0 in the individual view, 1 in combined/print.
+      Shift: int
+      /// href of a document (and optional anchor suffix) in the current projection.
+      DocumentHref: string -> string option -> string
+      /// Browser URL of a repository-relative asset at the report revision.
+      AssetUrl: string -> string
+      /// Human-readable source location of a repository-relative path.
+      SourceUrl: string -> string option }
+
+let private visuallyHidden s = el "span" [ cls "forma-visually-hidden" ] [ text s ]
+
+let private marker (kind: string) (message: string) (content: Node list) =
+    el "span" [ cls "tx-marker"; attr "data-tx-marker" kind ] (content @ [ el "span" [ cls "tx-marker__label" ] [ text $" [{message}]" ] ])
+
+let private fileKind (path: string) =
+    match Paths.extensionOf path with
+    | "pdf" -> "PDF"
+    | "" -> "file"
+    | ext -> ext.ToUpperInvariant()
+
+let headingId (ctx: Context) anchor = Ids.heading ctx.Occurrence.Entry.Id anchor
+
+let rec inlines (ctx: Context) (content: Inline list) : Node list = content |> List.collect (inlineNode ctx)
+
+and private link (ctx: Context) (target: Target) (title: string option) (content: Node list) : Node list =
+    let titleAttr = title |> Option.map (attr "title") |> Option.toList
+
+    match resolveLink ctx.Publication ctx.Occurrence.Entry.Id target with
+    | LinkResolution.External url ->
+        [ el "a" ([ attr "href" url; attr "rel" "noopener noreferrer external"; attr "data-tx-link" "external" ] @ titleAttr) (content @ [ visuallyHidden " (external link)" ]) ]
+    | LinkResolution.Document (occurrenceId, anchor) ->
+        [ el "a" ([ attr "href" (ctx.DocumentHref occurrenceId anchor); attr "data-tx-link" "document" ] @ titleAttr) content ]
+    | LinkResolution.Asset (path, AssetState.Missing) -> [ marker "missing" $"missing: {path}" content ]
+    | LinkResolution.Asset (path, state) ->
+        let unverified = if state = AssetState.Unknown then " (unverified)" else ""
+
+        [ el
+              "a"
+              ([ attr "href" (ctx.AssetUrl path); attr "data-tx-link" "evidence"; attr "rel" "noopener noreferrer" ] @ titleAttr)
+              (content @ [ el "span" [ cls "tx-evidence-kind" ] [ text $" ({fileKind path}, original{unverified})" ] ]) ]
+    | LinkResolution.OutsideReport (path, AssetState.Missing) -> [ marker "missing" $"missing document: {path}" content ]
+    | LinkResolution.OutsideReport (path, _) ->
+        match ctx.SourceUrl path with
+        | Some url ->
+            [ el "a" [ attr "href" url; attr "rel" "noopener noreferrer"; attr "data-tx-link" "outside" ] (content @ [ el "span" [ cls "tx-evidence-kind" ] [ text " (source document outside this report)" ] ]) ]
+        | None -> [ marker "outside" $"outside this report: {path}" content ]
+    | LinkResolution.Excluded path -> [ marker "excluded" $"excluded from this report: {path}" content ]
+    | LinkResolution.Unresolved (raw, reason) -> [ marker "unresolved" $"unresolved reference '{raw}': {reason}" content ]
+
+and private inlineNode (ctx: Context) (node: Inline) : Node list =
+    match node with
+    | Inline.Text t -> [ text t ]
+    | Inline.Emphasis xs -> [ el "em" [] (inlines ctx xs) ]
+    | Inline.Strong xs -> [ el "strong" [] (inlines ctx xs) ]
+    | Inline.Strikethrough xs -> [ el "del" [] (inlines ctx xs) ]
+    | Inline.Code c -> [ el "code" [] [ text c ] ]
+    | Inline.LineBreak -> [ el "br" [] [] ]
+    | Inline.SoftBreak -> [ text "\n" ]
+    | Inline.RawHtml h -> [ el "code" [ cls "tx-raw-source"; attr "title" "HTML shown as source; not rendered" ] [ text h ] ]
+    | Inline.Link (target, title, content) -> link ctx target title (inlines ctx content)
+    | Inline.Image (target, alt, title) -> image ctx target alt title false
+    | Inline.FootnoteRef (label, ordinal) ->
+        let id = Ids.footnoteRef ctx.Occurrence.Entry.Id label
+        let targetAnchor = "fn:" + label
+
+        let href =
+            match ctx.Mode with
+            | Mode.Screen -> ctx.DocumentHref ctx.Occurrence.Entry.Id (Some targetAnchor)
+            | Mode.Print -> "#" + Ids.footnote ctx.Occurrence.Entry.Id label
+
+        [ el "sup" [ cls "tx-footnote-ref"; attr "id" id ] [ el "a" [ attr "href" href; attr "aria-label" $"Note {ordinal}" ] [ text (string ordinal) ] ] ]
+
+/// Images resolve against the source revision. Only raster images from the
+/// report source are loaded; external and SVG images are never fetched
+/// (no third-party requests, no active SVG) and are offered as links.
+and image (ctx: Context) (target: Target) (alt: string) (title: string option) (asFigure: bool) : Node list =
+    let altText = if alt = "" then "(no description in source)" else alt
+
+    let caption =
+        title
+        |> Option.map (fun t -> [ el "figcaption" [] [ text t ] ])
+        |> Option.defaultValue []
+
+    let wrap (nodes: Node list) =
+        if asFigure then
+            let figure = el "figure" [ cls "tx-figure" ] (nodes @ caption)
+
+            match ctx.Mode with
+            | Mode.Print -> [ el "ef-print-figure" [] [ figure ] ]
+            | Mode.Screen -> [ figure ]
+        else
+            nodes
+
+    match resolveLink ctx.Publication ctx.Occurrence.Entry.Id target with
+    | LinkResolution.Asset (path, AssetState.Missing) ->
+        wrap [ el "span" [ cls "tx-missing-asset"; attr "role" "img"; attr "aria-label" $"Missing image: {altText}" ] [ el "strong" [] [ text "Image missing at this revision" ]; text $" - {path}"; el "br" [] []; text $"Source description: {altText}" ] ]
+    | LinkResolution.Asset (path, state) when Paths.isImage path ->
+        let url = ctx.AssetUrl path
+
+        let img =
+            el "img" [ attr "src" url; attr "alt" alt; attr "loading" (if ctx.Mode = Mode.Print then "eager" else "lazy"); attr "decoding" "async"; attr "referrerpolicy" "no-referrer" ] []
+
+        let original =
+            match ctx.Mode with
+            | Mode.Screen ->
+                [ el "a" [ cls "tx-original-link"; attr "href" url; attr "rel" "noopener noreferrer"; attr "data-tx-link" "evidence" ] [ text ("Open original image" + (if state = AssetState.Unknown then " (unverified)" else "")) ] ]
+            | Mode.Print -> []
+
+        if asFigure then wrap (img :: original) else [ img ]
+    | LinkResolution.Asset (path, _) ->
+        wrap [ el "span" [ cls "tx-unsupported-asset" ] [ text $"Image format not displayed inline ({fileKind path}). "; yield! link ctx target None [ text $"Open original: {altText}" ] ] ]
+    | LinkResolution.External url ->
+        wrap [ el "span" [ cls "tx-unsupported-asset" ] [ text $"External image not loaded ({altText}). "; el "a" [ attr "href" url; attr "rel" "noopener noreferrer external" ] [ text url ] ] ]
+    | _ -> wrap (link ctx target title [ text altText ])
+
+let private headingTag level = $"h{min 6 (max 1 level)}"
+
+let rec block (ctx: Context) (node: Block) : Node list =
+    match node with
+    | Block.Heading (level, anchor, content) ->
+        let shifted = level + ctx.Shift
+
+        let extra =
+            if shifted > 6 then [ attr "aria-level" (string shifted); attr "data-tx-level" (string shifted) ] else []
+
+        [ el (headingTag shifted) ([ attr "id" (headingId ctx anchor); attr "data-tx-source-level" (string level) ] @ extra) (inlines ctx content) ]
+    | Block.Paragraph [ Inline.Image (target, alt, title) ] -> image ctx target alt title true
+    | Block.Paragraph content -> [ el "p" [] (inlines ctx content) ]
+    | Block.List (ordered, start, items) ->
+        let tag = if ordered then "ol" else "ul"
+
+        let startAttr =
+            match start with
+            | Some n when ordered && n <> 1 -> [ attr "start" (string n) ]
+            | _ -> []
+
+        let hasTasks = items |> List.exists (fun i -> i.Task.IsSome)
+
+        let item (i: ListItem) =
+            let content = i.Blocks |> List.collect (block ctx)
+
+            match i.Task with
+            | Some isDone ->
+                let box =
+                    el "input" ([ attr "type" "checkbox"; attr "disabled" ""; attr "aria-label" (if isDone then "Completed" else "Not completed") ] @ (if isDone then [ attr "checked" "" ] else [])) []
+
+                el "li" [ cls "tx-task"; attr "data-tx-task" (if isDone then "done" else "open") ] (box :: content)
+            | None -> el "li" [] content
+
+        [ el tag (startAttr @ (if hasTasks then [ cls "tx-task-list" ] else [])) (items |> List.map item) ]
+    | Block.Quote blocks -> [ el "blockquote" [] (blocks |> List.collect (block ctx)) ]
+    | Block.Code (info, code) ->
+        let lang = info |> Option.map (fun i -> i.Split(' ').[0]) |> Option.filter ((<>) "")
+        let pre = el "pre" [ cls "tx-code" ] [ el "code" (lang |> Option.map (attr "data-language") |> Option.toList) [ text code ] ]
+
+        match ctx.Mode with
+        | Mode.Print -> [ el "ef-print-code" [] [ pre ] ]
+        | Mode.Screen -> [ pre ]
+    | Block.Table (alignments, header, rows) ->
+        let alignAttr i =
+            match List.tryItem i alignments with
+            | Some Alignment.Right -> [ attr "data-forma-align" "end"; attr "data-align" "number" ]
+            | Some Alignment.Center -> [ attr "data-tx-align" "center" ]
+            | _ -> []
+
+        let cell tag (rowAttrs: (string * string) list) i (content: Inline list) = el tag (rowAttrs @ alignAttr i) (inlines ctx content)
+
+        let table =
+            el
+                "table"
+                [ cls "forma-table tx-table" ]
+                [ if not header.IsEmpty then
+                      el "thead" [] [ el "tr" [] (header |> List.mapi (cell "th" [ attr "scope" "col" ])) ]
+                  el "tbody" [] (rows |> List.map (fun r -> el "tr" [] (r |> List.mapi (cell "td" [])))) ]
+
+        match ctx.Mode with
+        | Mode.Print -> [ el "ef-print-table" [] [ table ] ]
+        | Mode.Screen ->
+            let label = header |> List.map Markdown.plainText |> String.concat ", "
+            [ el "div" [ cls "forma-table-region tx-table-region"; attr "role" "region"; attr "tabindex" "0"; attr "aria-label" $"Table: {label}" ] [ table ] ]
+    | Block.ThematicBreak -> [ el "hr" [] [] ]
+    | Block.Alert (kind, blocks) ->
+        let label, tone =
+            match kind with
+            | AlertKind.Note -> "Note", None
+            | AlertKind.Tip -> "Tip", None
+            | AlertKind.Important -> "Important", Some "decision"
+            | AlertKind.Warning -> "Warning", Some "caution"
+            | AlertKind.Caution -> "Caution", Some "caution"
+
+        let body = el "p" [ cls "forma-callout__label tx-alert-label" ] [ text label ] :: (blocks |> List.collect (block ctx))
+
+        match ctx.Mode with
+        | Mode.Screen ->
+            [ el "aside" ([ cls "forma-callout tx-alert"; attr "data-tx-alert" (label.ToLowerInvariant()) ] @ (tone |> Option.map (attr "data-forma-callout") |> Option.toList)) body ]
+        | Mode.Print -> [ el "ef-print-callout" [ attr "data-tx-alert" (label.ToLowerInvariant()) ] body ]
+    | Block.RawHtml raw ->
+        [ el "figure" [ cls "tx-unsupported" ] [ el "figcaption" [] [ text "HTML in the source is shown as text and not rendered." ]; el "pre" [] [ el "code" [] [ text raw ] ] ] ]
+    | Block.Unsupported (kind, raw) ->
+        [ el "figure" [ cls "tx-unsupported" ] [ el "figcaption" [] [ text $"Unsupported content ({kind}) is shown as source text." ]; el "pre" [] [ el "code" [] [ text raw ] ] ] ]
+
+let footnotes (ctx: Context) (notes: Footnote list) : Node list =
+    if notes.IsEmpty then
+        []
+    else
+        let item (f: Footnote) =
+            let backHref =
+                match ctx.Mode with
+                | Mode.Screen -> ctx.DocumentHref ctx.Occurrence.Entry.Id (Some("fnref:" + f.Label))
+                | Mode.Print -> "#" + Ids.footnoteRef ctx.Occurrence.Entry.Id f.Label
+
+            el
+                "li"
+                [ attr "id" (Ids.footnote ctx.Occurrence.Entry.Id f.Label); attr "data-tx-footnote-label" f.Label ]
+                [ yield! f.Blocks |> List.collect (block ctx)
+                  if ctx.Mode = Mode.Screen then
+                      el "a" [ cls "tx-footnote-back"; attr "href" backHref; attr "aria-label" $"Back to reference {f.Ordinal}" ] [ text "Back to text" ] ]
+
+        let list = el "ol" [ cls "tx-footnote-list" ] (notes |> List.map item)
+        let heading = el "p" [ cls "tx-footnotes-heading" ] [ text "Notes" ]
+
+        match ctx.Mode with
+        | Mode.Screen -> [ el "section" [ cls "tx-footnotes"; attr "aria-label" "Footnotes" ] [ heading; list ] ]
+        | Mode.Print -> [ el "ef-print-note" [ cls "tx-footnotes" ] [ heading; list ] ]
+
+/// The source content of one document. A generated title heading is added
+/// only when the source has no level-1 heading, and is marked as generated.
+let documentBody (ctx: Context) (doc: Document) : Node list =
+    let hasH1 = doc.Blocks |> List.exists (fun b -> match b.Block with Block.Heading (1, _, _) -> true | _ -> false)
+    let title, _ = displayTitle ctx.Occurrence
+
+    let generatedTitle =
+        if hasH1 then []
+        else [ el (headingTag (1 + ctx.Shift)) [ attr "id" (headingId ctx "title"); attr "data-tx-generated" "title" ] [ text title ] ]
+
+    generatedTitle @ (doc.Blocks |> List.collect (fun b -> block ctx b.Block)) @ footnotes ctx doc.Footnotes
+
+/// The heading outline of a document as table-of-contents entries.
+let outline (ctx: Context) (doc: Document) (maxLevel: int) =
+    doc.Headings
+    |> List.filter (fun h -> h.Level <= maxLevel)
+    |> List.map (fun h -> h, ctx.DocumentHref ctx.Occurrence.Entry.Id (Some h.Anchor))

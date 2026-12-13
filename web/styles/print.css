@@ -1,0 +1,86 @@
+/* Textus print rules (media="print"), layered over Folio's print.css.
+ *
+ * - Application chrome (.tx-chrome) never prints.
+ * - When the engine has blocked printing (content missing and not accepted),
+ *   only a notice prints; incomplete content is never printed unlabelled.
+ * - Page numbers: Folio 0.4.3 marks page numbers as a renderer capability
+ *   (P1, Chromium page-margin boxes) without shipping that adapter. Textus
+ *   provides the P1 mapping here; browsers without margin-box support simply
+ *   print no number. Recorded upstream as a Folio gap.
+ */
+@page {
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: var(--ef-print-font-family, sans-serif);
+    font-size: 8pt;
+    color: var(--ef-print-muted, currentColor);
+  }
+}
+
+@page :first {
+  @bottom-right { content: none; }
+}
+
+.tx-chrome,
+.forma-skip-link,
+.tx-masthead,
+.tx-footer,
+.tx-nav,
+.tx-outline,
+.tx-pager,
+.tx-notice,
+.tx-diagnostics,
+.tx-print-toolbar,
+.tx-view-switch,
+.tx-original-link,
+.tx-slot > .forma-startup { display: none !important; }
+
+html, body, .tx-app { background: none !important; }
+
+.tx-app { display: block; min-block-size: 0; }
+
+.tx-body, .tx-main, .tx-print-stage { padding: 0 !important; margin: 0 !important; max-inline-size: none !important; }
+.forma-doc { display: block !important; padding: 0 !important; }
+
+.tx-print-blocked .tx-print-stage > :not(.tx-print-blocked-note) { display: none !important; }
+.tx-print-blocked .tx-print-blocked-note { display: block !important; font-size: 14pt; }
+
+/* The print document. */
+.tx-print h1, .tx-print h2, .tx-print h3, .tx-print h4 {
+  font-family: var(--tx-print-display-font);
+  color: var(--tx-print-heading);
+  break-after: avoid;
+}
+
+.tx-print-cover { min-block-size: 9in; display: flex !important; flex-direction: column; }
+.tx-print-cover h1 { font-size: 30pt; line-height: 1.1; margin: 1.6in 0 0.15in; }
+.tx-print-cover__subtitle { font-size: 14pt; color: var(--ef-print-muted); margin: 0 0 0.4in; }
+.tx-print-cover__identity { display: flex; align-items: center; gap: 0.12in; font-size: 11pt; }
+.tx-print-cover__identity .tx-identity__mark { inline-size: 0.35in; block-size: 0.35in; }
+.tx-print-cover__identity .tx-identity__name { font-family: var(--tx-print-display-font); font-size: 14pt; }
+.tx-print-cover__identity .tx-identity__descriptor { color: var(--ef-print-muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 8pt; border-inline-start: 1px solid var(--ef-print-rule); padding-inline-start: 0.1in; }
+.tx-print-cover__meta { display: grid; grid-template-columns: max-content 1fr; gap: 0.06in 0.3in; margin: 0 0 0.3in; padding-block-start: 0.15in; border-block-start: 2pt solid var(--ef-print-accent); }
+.tx-print-cover__meta dt { color: var(--ef-print-muted); }
+.tx-print-cover__meta dd { margin: 0; }
+.tx-print-cover ef-print-footer { margin-block-start: auto; color: var(--ef-print-muted); font-size: 8.5pt; }
+
+.tx-print-incomplete {
+  border: 2pt solid currentColor;
+  padding: 0.12in;
+  font-weight: 700;
+}
+
+.tx-print .tx-boundary { border-block-start: 2pt solid var(--ef-print-accent); padding-block-start: 0.08in; margin-block-end: 0.2in; }
+.tx-print-kicker { color: var(--ef-print-accent); text-transform: uppercase; letter-spacing: 0.06em; font-size: 8pt; font-weight: 700; margin: 0; }
+.tx-print .tx-source-line { color: var(--ef-print-muted); font-size: 8.5pt; margin: 0.04in 0 0; }
+
+.tx-print table { border-collapse: collapse; inline-size: 100%; font-size: 9pt; }
+.tx-print th, .tx-print td { border-block-end: 0.5pt solid var(--ef-print-rule); padding: 0.04in 0.06in; text-align: start; vertical-align: top; }
+.tx-print thead { display: table-header-group; }
+.tx-print tr { break-inside: avoid; }
+.tx-print img { max-block-size: 6in; }
+.tx-print a { color: inherit; }
+.tx-print .tx-marker { border: 0.75pt dashed var(--ef-print-muted); padding: 0 0.03in; }
+.tx-print .tx-missing-asset, .tx-print .tx-raw-source, .tx-print .tx-unsupported { border: 1pt dashed var(--ef-print-muted); padding: 0.1in; }
+.tx-print .tx-footnotes { border-block-start: 0.5pt solid var(--ef-print-rule); margin-block-start: 0.2in; font-size: 8.5pt; }
+.tx-print-versions { color: var(--ef-print-muted); font-size: 8pt; }

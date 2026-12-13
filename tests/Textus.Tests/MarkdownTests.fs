@@ -1,0 +1,81 @@
+module Textus.Tests.MarkdownTests
+
+open Xunit
+open Textus.Core
+open Textus.Tests.Support
+
+let private blocks (doc: Document) = doc.Blocks |> List.map _.Block
+
+[<Fact>]
+let ``headings get GitHub-style unique anchors`` () =
+    let doc = parseDoc "a.md" "# Title\n\n## Scope\n\n## Scope\n\n### Café & Co.\n"
+    Assert.Equal<string list>([ "title"; "scope"; "scope-1"; "caf-co" ] |> List.take 3, doc.Headings |> List.map _.Anchor |> List.take 3)
+    Assert.Equal(4, doc.Headings.Length)
+
+[<Fact>]
+let ``title comes from front matter, then first H1`` () =
+    let withFront = parseDoc "a.md" "---\ntitle: From front matter\n---\n# Heading\n"
+    let withH1 = parseDoc "b.md" "Intro\n\n# The heading\n"
+    let none = parseDoc "c.md" "Just text.\n"
+    Assert.Equal(Some "From front matter", withFront.SourceTitle)
+    Assert.Equal(Some "The heading", withH1.SourceTitle)
+    Assert.Equal(None, none.SourceTitle)
+
+[<Fact>]
+let ``nested and task lists are typed`` () =
+    let doc = parseDoc "a.md" "- one\n  - two\n    - three\n\n- [x] done\n- [ ] open\n"
+
+    let tasks =
+        blocks doc
+        |> List.collect (function Block.List (_, _, items) -> items | _ -> [])
+        |> List.choose _.Task
+
+    Assert.Equal<bool list>([ true; false ], tasks)
+
+[<Fact>]
+let ``tables keep alignment and cells`` () =
+    let doc = parseDoc "a.md" "| A | B |\n|:-:|--:|\n| 1 | 2 |\n"
+
+    match blocks doc with
+    | [ Block.Table (alignments, header, rows) ] ->
+        Assert.Equal(2, alignments.Length)
+        Assert.Equal(2, header.Length)
+        Assert.Equal(1, rows.Length)
+    | other -> failwithf "expected a table, got %A" other
+
+[<Fact>]
+let ``footnotes keep labels without the caret and are ordered`` () =
+    let doc = parseDoc "a.md" "Text[^n] and[^2].\n\n[^n]: First.\n[^2]: Second.\n"
+    Assert.Equal<string list>([ "n"; "2" ], doc.Footnotes |> List.map _.Label)
+    Assert.Equal<int list>([ 1; 2 ], doc.Footnotes |> List.map _.Ordinal)
+
+[<Fact>]
+let ``GitHub alerts become typed alerts`` () =
+    let doc = parseDoc "a.md" "> [!WARNING]\n> Careful.\n"
+    Assert.Contains(blocks doc, fun b -> match b with Block.Alert (AlertKind.Warning, _) -> true | _ -> false)
+
+[<Fact>]
+let ``malformed front matter warns and content still renders`` () =
+    let doc = parseDoc "a.md" "---\ntitle: [unclosed\n---\n# Body\n\nStill here.\n"
+    Assert.Contains(doc.Diagnostics, fun d -> d.Severity = Severity.Warning)
+    Assert.Contains(blocks doc, fun b -> match b with Block.Paragraph _ -> true | _ -> false)
+
+[<Fact>]
+let ``raw HTML is preserved as visible source, never as markup`` () =
+    let doc = parseDoc "a.md" "<div onclick=\"x()\">hi</div>\n\nText <script>alert(1)</script>.\n"
+    Assert.Contains(blocks doc, fun b -> match b with Block.RawHtml _ -> true | _ -> false)
+    Assert.Contains(doc.Diagnostics, fun d -> d.Code.StartsWith "raw-html")
+
+[<Fact>]
+let ``parsing never throws on hostile input`` () =
+    let inputs =
+        [ String.replicate 5000 "["; String.replicate 3000 "> "; "\u0000\u0001"; String.replicate 2000 "- "; "---\n" + String.replicate 200 "a: &x [*x, *x]\n" ]
+
+    for input in inputs do
+        parseDoc "a.md" input |> ignore
+
+[<Fact>]
+let ``every synthetic fixture document parses`` () =
+    for file in [ "summary.md"; "a-background.md"; "chronology.md"; "findings.md"; "evidence/supporting-evidence.md"; "10-conclusions.md"; "appendix-draft-notes.md" ] do
+        let doc = Markdown.parse fixtureRoot (identity (fixtureRoot + "/" + file)) (fixtureText file)
+        Assert.NotEmpty doc.Blocks

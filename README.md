@@ -2,7 +2,7 @@
 
 Textus is the Echelon runtime knowledge publishing engine. Point a reusable website at Markdown documents in GitHub and render them into a navigable, searchable publication without rebuilding the site when documents change.
 
-**Status:** requirements and architecture baseline; implementation and deployment not yet verified.
+**Status:** public reader implemented and tested locally (F# engine in WebAssembly, Limen boundary, Forma screen, Folio print, two brands). Not yet deployed: GitHub Pages must be enabled (see [blockers](docs/implementation/BLOCKERS.md)). Protected (private) publishing is not implemented; private reports fail closed.
 
 ## Start here
 
@@ -10,6 +10,22 @@ Textus is the Echelon runtime knowledge publishing engine. Point a reusable webs
 - [Helix Note report publishing](docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md) — 21 additional P0 requirements for the first report use case: individual/combined views, shared Forma/Folio branding and print.
 - [Architecture](docs/architecture/ARCHITECTURE.md) — F# WASM runtime, shared document model, security and deployment boundaries.
 - [Release plan](docs/implementation/RELEASE-PLAN.md) — milestones, acceptance tests, decision register and open choices.
+
+- [Implementation register](docs/implementation/IMPLEMENTATION-REGISTER.md) — status and evidence per requirement; [traceability](docs/implementation/TRACEABILITY.md), [decisions](docs/implementation/DECISIONS.md), [blockers](docs/implementation/BLOCKERS.md).
+
+## Build and test
+
+Requires .NET SDK 10 with the `wasm-tools` workload and Node 22.
+
+```sh
+npm ci
+tools/fetch-dotnet-deps.sh          # pinned Limen packages, checksum-verified
+dotnet test tests/Textus.Tests      # F# unit and engine scenario tests
+tools/build-site.sh                 # publishes WASM and assembles site-dist/
+npx playwright test --trace off     # browser tests against site-dist under /textus/
+```
+
+The synthetic report lives in [`examples/helix-note-synthetic`](examples/helix-note-synthetic). Its configuration (`textus.report.yaml`) is read at runtime from GitHub; editing it or the documents on `main` changes the live report without rebuilding the site.
 
 ## Design principles
 
@@ -19,4 +35,4 @@ The first public preview must render a real public repository at runtime, not a 
 
 ## Next action
 
-Implement M0 and M1 in the release plan with the Helix Note report vertical slice as the first visible deliverable. Verify pinned dependency contracts, run the first end-to-end runtime test and deploy a public synthetic fixture. Do not claim private publication support before protected-mode tests pass.
+Enable GitHub Pages (Source: GitHub Actions), merge to `main`, and verify the live shell. Then build the protected backend once hosting and a read-only GitHub App are approved. Do not claim private publication support before protected-mode tests pass.
