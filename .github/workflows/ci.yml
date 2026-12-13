@@ -34,6 +34,8 @@ jobs:
           ./tools/fetch-dotnet-deps.sh
       - name: Unit, integration and scenario tests (F#)
         run: dotnet test tests/Textus.Tests --nologo
+      - name: Protected server tests
+        run: dotnet test tests/Textus.Server.Tests --nologo
       - name: Build the public shell
         run: ./tools/build-site.sh
       - name: Browser tests (Chromium)

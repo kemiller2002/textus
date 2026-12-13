@@ -23,7 +23,7 @@ until that section says otherwise, nothing here is **deployed**.
 | ID | Status | Files | Evidence | Defects / notes | Next |
 |---|---|---|---|---|---|
 | TXT-001 | verified | `Core/Provider.fs`, `App/Update.fs` | EngineScenario S01, S05; browser S01, S05 | Read-only: only GET requests are issued (`Bridge.httpEffect`) | — |
-| TXT-002 | implemented (public) / blocked (private) | `Core/ReportConfig.fs` (visibility), `App/Update.fs` (`apiBase`) | S18 fails closed when protected backend is absent | Private retrieval needs protected backend (B-001, B-002) | Stage 7 server |
+| TXT-002 | tested (public, server) / blocked (live private) | `Core/ReportConfig.fs`, `App/Update.fs` (`apiBase`), `src/Textus.Server` | S18; server ApiTests | Needs hosting, App, sign-in (B-001, B-002, B-007) | Deploy |
 | TXT-003 | tested | `Core/ReportConfig.fs`, `App/Views.fs` (picker), `App/Route.fs` | Config tests; browser "repository selection works without a terminal"; screenshot 09 | Branch/tag/commit via `ref`; single file via picker selection | — |
 | TXT-004 | implemented | `Core/Provider.fs` (recursive tree, `Truncated`) | S16 never claims complete; unit tests on listing | Include/exclude filters are per-document; glob filters not yet | Glob include/exclude |
 | TXT-005 | planned | — | — | One source per report | Multi-source config |
@@ -54,19 +54,19 @@ until that section says otherwise, nothing here is **deployed**.
 | TXT-030 | planned | — | — | P1 | — |
 | TXT-031 | verified | `Engine/*`, `Wasm/Program.cs`, `web/main.js`, `web/tree-adapter.js` | LimenBridge tests; all browser tests run the real WASM | JS is kernel wiring plus one governed adapter (D-002) | — |
 | TXT-032 | implemented | `.github/workflows/pages.yml`, `tools/build-site.sh` | Local `/textus/` base-path server in browser tests | Pages not enabled (B-004) | Deploy + live check |
-| TXT-033 | blocked | — | S18 (client fails closed) | Needs Fides server + hosting (B-001) | Stage 7 |
+| TXT-033 | tested (server) / blocked (deploy, sign-in) | `src/Textus.Server/*` (Fides 0.3.0 identity, `Access.decide`) | `Textus.Server.Tests` ApiTests: every route 401/403/503 called directly; per-kind authorization; no reads before authorization | Reader sign-in via Fides.Client not wired (B-007); not deployed (B-001) | Fides.Client in shell |
 | TXT-034 | tested | `Core/Html.fs`, `web/tree-adapter.js`, CSP in `web/index.html` | Security tests; browser S17 | — | — |
-| TXT-035 | tested (public) | `Engine/Bridge.fs` (`Credentials Omit`) | "a report route requests GitHub without credentials"; "routes never carry credentials" | Server half blocked (B-002) | Stage 7 |
+| TXT-035 | tested | `Engine/Bridge.fs` (`Credentials Omit`); `Server/GitHubPorts.fs` (Fides `ServiceToken.mint`, one repository, `contents`/`metadata` read) | "a report route requests GitHub without credentials"; server "logs never carry tokens" | App key read from a mounted file only; real App not created (B-002) | — |
 | TXT-036 | verified | `Engine/Bridge.fs` (GET only) | LimenBridge tests | — | — |
 | TXT-037 | tested | `tests/**`, `.github/workflows/ci.yml` | 71 F# + 19 browser tests pass locally | Deployment smoke test pending deploy | Live smoke |
-| TXT-038 | tested | `tools/fetch-dotnet-deps.sh` (sha256 pins), `package.json`, `package-lock.json` | Build fails on checksum mismatch | Fides not yet consumed (no server) | Stage 7 |
+| TXT-038 | tested | `tools/fetch-dotnet-deps.sh` (sha256 pins: Limen 0.9.1, Fides 0.3.0, Fides.Hosting 0.3.0), `package.json`, `package-lock.json` | Build fails on checksum mismatch | — | — |
 | TXT-039 | verified | `Views.fs` picker, `Update.fs` | browser phone selection test; screenshot 09 | — | — |
 | TXT-040 | tested | `Update.fs` session generations | S05, S05b, S07, S20 | — | — |
 | TXT-041 | tested | `Core/ReportConfig.fs` | Config tests (version, unknown keys, defaults private) | — | — |
 | TXT-042 | tested | `Views.fs` states | S16, S18, rate-limit tests (unit + browser) | Offline/stale shown as fetch failure | — |
 | TXT-043 | partial | `App/State.fs` counters | — | Fetch/cache counters exist; no baseline numbers recorded | Perf baseline |
-| TXT-044 | implemented (public) | — | No database; Git is the store | Backend pending (B-001) | Stage 7 |
-| TXT-045 | tested (client) | `Update.fs` cache policy | S18, S19 | Server-side leak tests pending | Stage 7 |
+| TXT-044 | implemented | `src/Textus.Server` (single ASP.NET Core process) | Host test; no database | Not deployed (B-001) | Host |
+| TXT-045 | tested | `Update.fs` cache policy; `Server/Api.fs` headers | S18, S19; server: no-store/noindex on every response, manifest hides unlisted files, traversal 404, cross-publication 403 | Live verification pending deploy | — |
 | TXT-046 | verified | `examples/helix-note-synthetic` | Fixture is fictional; Pages guard rejects .md/.yaml in site | — | — |
 
 ## HelixNote report publishing (TXT-047 – TXT-067)
@@ -93,11 +93,11 @@ until that section says otherwise, nothing here is **deployed**.
 | TXT-064 | tested | `Render.fs`, `Validation.fs` | S09 (missing asset blocks), screenshot 05 | Originals linked; previews labelled | — |
 | TXT-065 | verified | `Views.printView`, `print.css` | S08/S09 PDFs | Page numbers renderer-dependent (U-002) | — |
 | TXT-066 | verified | `Validation.fs`, `Views.fs` | "validation reports what the fixture is missing and blocks formal print"; screenshot 05 | — | — |
-| TXT-067 | tested (client) / blocked (server) | `Update.fs`, `ReportConfig` (private default) | S18, S19 | B-001, B-002 | Stage 7 |
+| TXT-067 | tested (server) / blocked (deploy) | `Update.fs`, `ReportConfig` (private default), `src/Textus.Server` | S18, S19; server ApiTests | B-001, B-002, B-007 | Deploy |
 
 ## Deployment
 
 | Target | Status | Evidence | Blocker |
 |---|---|---|---|
 | Public shell, GitHub Pages (`/textus/`) | not yet deployed | — | B-004 (Pages not enabled) |
-| Protected backend | blocked | — | B-001, B-002 |
+| Protected backend | built and tested, not deployed | `tests/Textus.Server.Tests` (37 tests); [PROTECTED-MODE.md](../deployment/PROTECTED-MODE.md) | B-001, B-002, B-007 |
