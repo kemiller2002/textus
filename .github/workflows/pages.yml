@@ -1,0 +1,64 @@
+name: Deploy public shell to GitHub Pages
+
+# The shell is redeployed only when Textus itself changes. Report sources
+# (examples/**) and documentation are read at runtime, so editing them never
+# requires a deployment.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "examples/**"
+      - "docs/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: dotnet workload install wasm-tools
+      - run: |
+          npm ci
+          ./tools/fetch-dotnet-deps.sh
+      - run: dotnet test tests/Textus.Tests --nologo
+      - run: ./tools/build-site.sh
+      - name: Refuse to publish report content
+        # The public shell must contain no Markdown sources or report data.
+        run: |
+          if find site-dist -name '*.md' -o -name '*.yaml' -o -name '*.yml' | grep -q .; then
+            echo "site-dist contains report sources" >&2; exit 1
+          fi
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
