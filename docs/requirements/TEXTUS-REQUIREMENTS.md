@@ -2,6 +2,10 @@
 
 Status: initial implementation baseline, 2026-12-13. Requirements are normative unless marked proposed or deferred. Preserve identifiers when revising. P0 = required for initial production release; P1 = subsequent expansion. Milestones may deliver subsets of P0 but must not claim full release compliance.
 
+## First use case
+
+The [Helix Note report publishing requirements](HELIX-NOTE-REPORT-PUBLISHING.md), TXT-047–067, supplement this baseline and govern the first report slice. Where explicitly stated, their P0 priorities supersede earlier P1 deferrals for footnotes and basic report cover/TOC. Full release gates remain in force.
+
 ## Purpose and boundaries
 
 Textus is the Echelon runtime knowledge publishing engine. Markdown remains canonical; the engine discovers and retrieves documents from existing repositories, interprets them without modifying them, and produces a coherent navigable HTML publication through Forma and print publications through Folio. Changes to source Markdown must not require rebuilding or redeploying Textus. Textus is read-only, not a CMS, document editor, AI summarizer or replacement for the Echelon Knowledge Store. Use one typed F# intermediate representation for both presentations. Public documentation and authorized private evidence are distinct publication audiences.
