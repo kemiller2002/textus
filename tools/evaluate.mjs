@@ -50,7 +50,8 @@ const CONFIG = `${FIXTURE_ROOT}/textus.report.yaml`;
 const HARBOR = `${FIXTURE_ROOT}/textus.report.harbor.yaml`;
 const ORDINARY_ROOT = "examples/ordinary-markdown-synthetic";
 const ORDINARY = `${ORDINARY_ROOT}/textus.report.yaml`;
-const LIVE_SITE = argValue("live", "https://kemiller2002.github.io/textus/");
+// The Pages site is served on its custom domain; kemiller2002.github.io/textus/ redirects to it.
+const LIVE_SITE = argValue("live", "https://textus.echelonfoundry.com/");
 const REGISTER = JSON.parse(readFileSync("docs/implementation/readiness.json", "utf8"));
 const DOCUMENTS = ["summary", "a-background", "chronology", "findings", "supporting-evidence", "10-conclusions"];
 

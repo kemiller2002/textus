@@ -8,7 +8,7 @@
 // browser would. It is run by hand (it depends on the network and on
 // GitHub's anonymous rate limit), never as a required CI step.
 //
-//   node tools/verify-real-github.mjs [--out docs/evidence/real-github]
+//   node tools/verify-real-github.mjs [--out docs/evidence/real-github] [--site https://textus.echelonfoundry.com/]
 //
 // Targets are public directories only. Nothing is written to any
 // repository: the shell issues GET requests and nothing else.
@@ -171,12 +171,15 @@ const markdown = (results, when) => [
 ].join("\n");
 
 await mkdir(OUT, { recursive: true });
-const { server, url: site } = await serve({ root: "site-dist", base: "/textus/" });
+// With --site the deployed shell is verified instead of the local build.
+const LIVE = argument("--site", null);
+const local = LIVE === null ? await serve({ root: "site-dist", base: "/textus/" }) : null;
+const site = LIVE ?? local.url;
 const browser = await chromium.launch(proxy ? { proxy: { server: proxy, bypass: "127.0.0.1,localhost" } } : {});
 const results = [];
 for (const target of TARGETS) results.push(await verify(browser, site, target));
 await browser.close();
-server.close();
+local?.server.close();
 
 const when = new Date().toISOString();
 const failed = results.flatMap((result) => result.checks.filter((item) => !item.pass).map((item) => `${result.name}: ${item.name} (${item.detail})`));
