@@ -72,10 +72,14 @@ let private assetUrl (ctx: ReportCtx) (repoPath: string) =
     | Source.Protected id, Some (Origin.GitHub (g, sha)) ->
         // The protected API addresses assets relative to the report root, at
         // the revision this session resolved.
-        let relative =
-            if g.Root <> "" && repoPath.StartsWith(g.Root + "/") then repoPath.Substring(g.Root.Length + 1) else repoPath
-
-        $"{apiBase}/reports/{id}/assets/{Paths.encodePath relative}?rev={sha}"
+        // A protected publication serves only what it declares, so a file
+        // outside the report's directory has no address there.
+        if g.Root = "" then
+            $"{apiBase}/reports/{id}/assets/{Paths.encodePath repoPath}?rev={sha}"
+        elif repoPath.StartsWith(g.Root + "/") then
+            $"{apiBase}/reports/{id}/assets/{Paths.encodePath (repoPath.Substring(g.Root.Length + 1))}?rev={sha}"
+        else
+            "#"
     | Source.Protected _, _ -> "#"
     | _, Some (Origin.GitHub (g, sha)) -> Provider.GitHub.rawUrl g.Owner g.Repository sha repoPath
     | _ -> "#"

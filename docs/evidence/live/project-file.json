@@ -1,0 +1,22 @@
+{
+  "when": "2026-12-14T15:42:31.874Z",
+  "site": "https://textus.echelonfoundry.com/",
+  "directory": "examples/ordinary-markdown-synthetic",
+  "projectFileRead": true,
+  "app": "Textus",
+  "home": "#/",
+  "markLoaded": true,
+  "tagline": "Example Harbor · Review report",
+  "title": "Damp Investigation, Lot 14",
+  "contents": [
+    "monitoring-report.mdloading",
+    "Site A notesloading",
+    "Site B notesloading",
+    "Reading notes 2024.mdloading",
+    "visit-summary.mdloading",
+    "API Reference.mdloading",
+    "evidence-summary.mdloading",
+    "Überlieferung – 1887.mdloading",
+    "Legacy notesloading"
+  ]
+}

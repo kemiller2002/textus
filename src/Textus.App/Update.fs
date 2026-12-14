@@ -199,6 +199,22 @@ let pinToDirectory (source: Source) (outcome: ConfigOutcome) : ConfigOutcome =
         Ok pinned, diagnostics
     | _ -> outcome
 
+/// Markdown files the directory holds that its project file does not list
+/// are named in report status, so leaving one out is never silent.
+let noteUnlisted (source: Source) (listing: TreeListing option) (outcome: ConfigOutcome) : ConfigOutcome =
+    match source, listing, outcome with
+    | Source.GitHubDirectory _, Some listing, (Ok config, diagnostics) ->
+        let listed = config.Documents |> List.map (fun (d: DocumentEntry) -> d.Path) |> Set.ofList
+        let found = (Discovery.discover Discovery.Depth.Recursive (listing.Entries |> List.map (fun e -> e.Path))).Included
+
+        let notes =
+            found
+            |> List.filter (fun path -> not (listed.Contains path))
+            |> List.map (fun path -> Diagnostic.info "project-unlisted" (Some path) $"'{path}' is not part of the report: it is not listed in {projectFileName}.")
+
+        Ok config, diagnostics @ notes
+    | _ -> outcome
+
 /// After a directory's listing: derive its report (TXT-069). The same
 /// derivation runs on every refresh, so files added to or removed from the
 /// directory join or leave the report with the new revision (TXT-073).
@@ -516,7 +532,7 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
         | Some session ->
             let config =
                 match decodeFailure result with
-                | Ok body -> Remote.Ready(ReportConfig.parse body |> pinToDirectory session.Source)
+                | Ok body -> Remote.Ready(ReportConfig.parse body |> pinToDirectory session.Source |> noteUnlisted session.Source (Remote.toOption session.Listing))
                 | Error failure -> Remote.Failed failure
 
             let session, model, effects = advance model { session with Config = config }

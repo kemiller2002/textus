@@ -86,3 +86,34 @@ let ``every synthetic fixture document parses`` () =
     for file in [ "summary.md"; "a-background.md"; "chronology.md"; "findings.md"; "evidence/supporting-evidence.md"; "10-conclusions.md"; "appendix-draft-notes.md" ] do
         let doc = Markdown.parse fixtureRoot (identity (fixtureRoot + "/" + file)) (fixtureText file)
         Assert.NotEmpty doc.Blocks
+
+// A table written straight after a paragraph line, as GitHub accepts.
+
+[<Fact>]
+let ``a table directly after a paragraph line is a table, not running text`` () =
+    let doc = parseDoc "a.md" "Slots 27-30 are unfilled.\n| Authority | Requirement |\n|---|---|\n| 408.38 | Dead-front enclosure |\n| 110.27(A) | Guard live parts |\n\nAfter.\n"
+
+    match blocks doc with
+    | [ Block.Paragraph _; Block.Table (_, header, rows); Block.Paragraph _ ] ->
+        Assert.Equal(2, header.Length)
+        Assert.Equal(2, rows.Length)
+    | other -> failwithf "expected a paragraph, a table and a paragraph, got %A" other
+
+[<Fact>]
+let ``pipes inside a code fence, and prose that merely contains a pipe, are left alone`` () =
+    let fenced = "Text.\n```\nabove\n| A | B |\n|---|---|\n```\n"
+    Assert.Equal(fenced, fst (Markdown.separateTables fenced))
+    let prose = "Use a | b to choose.\nNext line.\n"
+    Assert.Equal(prose, fst (Markdown.separateTables prose))
+    let already = "Text.\n\n| A | B |\n|---|---|\n| 1 | 2 |\n"
+    Assert.Equal(already, fst (Markdown.separateTables already))
+
+[<Fact>]
+let ``a note after an added blank line still names the line the author wrote`` () =
+    let source = "Intro.\n| A | B |\n|---|---|\n| 1 | 2 |\n\nSee <span>this</span>.\n"
+    let prepared, added = Markdown.separateTables source
+    Assert.Equal<int list>([ 2 ], added)
+    Assert.Equal("Intro.\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\nSee <span>this</span>.\n", prepared)
+    let doc = parseDoc "a.md" source
+    let html = doc.Diagnostics |> List.find (fun d -> d.Code = "raw-html-inline")
+    Assert.Equal(Some 6, html.Line)

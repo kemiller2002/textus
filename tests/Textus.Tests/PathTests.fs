@@ -20,6 +20,13 @@ let ``external and unsafe schemes are classified`` () =
     Assert.True(match resolve "data:text/html,x" with Target.Unsafe _ -> true | _ -> false)
 
 [<Fact>]
+let ``a document may point at a file above the report's directory, within the repository`` () =
+    // The report's directory is "docs"; the document is docs/sub/page.md.
+    Assert.Equal(Target.Internal("photos/site.png", None), resolve "../../photos/site.png")
+    Assert.Equal(Target.Internal("photos/site.png", None), resolve "/photos/site.png")
+    Assert.Equal(Target.Internal("other/notes.md", Some "x"), resolve "../../other/notes.md#x")
+
+[<Fact>]
 let ``paths cannot escape the repository`` () =
     Assert.True(match resolve "../../../../etc/passwd" with Target.Invalid _ -> true | _ -> false)
     Assert.True(Result.isError (Paths.normalize "../x"))

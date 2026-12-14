@@ -19,7 +19,7 @@ type private Block = Textus.Core.Block
 type private Inline = Textus.Core.Inline
 
 let parserName = "markdig"
-let parserVersion = "markdig-1.6.0+textus-1"
+let parserVersion = "markdig-1.6.0+textus-2"
 
 /// The largest Markdown document Textus will parse (bytes of UTF-16 text).
 let maxDocumentChars = 2 * 1024 * 1024
@@ -35,6 +35,51 @@ let private pipeline =
         .UseAutoLinks()
         .UseEmphasisExtras(Markdig.Extensions.EmphasisExtras.EmphasisExtraOptions.Strikethrough)
         .Build()
+
+let private delimiterRow = RegularExpressions.Regex(@"^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+let private fenceLine = RegularExpressions.Regex(@"^ {0,3}(`{3,}|~{3,})")
+let private listOrQuote = RegularExpressions.Regex(@"^\s*([-*+]|\d+[.)]|>)(\s|$)")
+
+/// GitHub starts a table on the line straight after a paragraph; Markdig
+/// needs a blank line between them and otherwise shows the table as running
+/// text. This adds that blank line, outside code fences, so a table written
+/// the way GitHub accepts is a table here too. Returns the text to parse and
+/// the 1-based numbers, in that text, of the lines that were added.
+let separateTables (source: string) : string * int list =
+    let lines = source.Split('\n')
+    let isDelimiter (line: string) = line.Contains '|' && delimiterRow.IsMatch(line.TrimEnd('\r'))
+
+    let step (fence: string option, out: string list, added: int list) (index: int) =
+        let line = lines.[index]
+        let opener = fenceLine.Match line
+
+        let fenceAfter =
+            match fence with
+            | None when opener.Success -> Some(opener.Groups.[1].Value.Substring(0, 1))
+            | Some mark when opener.Success && opener.Groups.[1].Value.StartsWith mark && line.Trim().Trim(mark.[0]) = "" -> None
+            | current -> current
+
+        let startsTable =
+            fence.IsNone
+            && not opener.Success
+            && index > 0
+            && index + 1 < lines.Length
+            && line.Contains '|'
+            && not (isDelimiter line)
+            && isDelimiter lines.[index + 1]
+            && lines.[index - 1].Trim() <> ""
+            && not (lines.[index - 1].Contains '|')
+            && not (listOrQuote.IsMatch lines.[index - 1])
+            && not (lines.[index - 1].StartsWith "    ")
+
+        if startsTable then
+            // `out` is newest first; the added line's number is its position in the output.
+            fenceAfter, line :: "" :: out, (out.Length + 1) :: added
+        else
+            fenceAfter, line :: out, added
+
+    let _, out, added = List.fold step (None, [], []) [ 0 .. lines.Length - 1 ]
+    String.Join("\n", List.rev out), List.rev added
 
 /// GitHub-compatible heading slug: lower case, punctuation removed, spaces to
 /// hyphens. Letters and digits of any script are kept.
@@ -76,7 +121,10 @@ type private Context =
       /// accidental deep nesting is bounded so conversion, rendering and the
       /// browser projection stay within fixed stack and depth limits.
       InlineDepth: int
-      BlockDepth: int }
+      BlockDepth: int
+      /// Lines of the parsed text that Textus added (see `separateTables`),
+      /// so a note still names the line the author wrote.
+      AddedLines: int list }
 
 /// Deeper inline nesting than this is kept as literal text.
 let maxInlineDepth = 12
@@ -115,8 +163,12 @@ let private sourceSlice (ctx: Context) (span: SourceSpan) =
     else
         ""
 
-let private note (ctx: Context) severity code line message =
-    ctx.Diagnostics.Add(Diagnostic.make severity code (Some ctx.Path) line message)
+/// The author's line number for a line of the parsed text.
+let private authoredLine (ctx: Context) (line: int) =
+    line - (ctx.AddedLines |> List.filter (fun added -> added < line) |> List.length)
+
+let private note (ctx: Context) severity code (line: int option) message =
+    ctx.Diagnostics.Add(Diagnostic.make severity code (Some ctx.Path) (line |> Option.map (authoredLine ctx)) message)
 
 let rec private convertInline (ctx: Context) (node: Markdig.Syntax.Inlines.Inline) : Inline list =
     match node with
@@ -346,7 +398,8 @@ let parse (root: string) (identity: DocumentIdentity) (source: string) : Documen
           Diagnostics = diagnostics
           Footnotes = Collections.Generic.Dictionary(HashIdentity.Reference)
           InlineDepth = 0
-          BlockDepth = 0 }
+          BlockDepth = 0
+          AddedLines = [] }
 
     let empty =
         { Identity = identity
@@ -364,7 +417,9 @@ let parse (root: string) (identity: DocumentIdentity) (source: string) : Documen
             Diagnostics = [ Diagnostic.error "document-too-large" (Some identity.Path) $"Document exceeds the {maxDocumentChars}-character limit and was not parsed." ] }
     else
         try
-            let document = Markdown.Parse(source, pipeline)
+            let prepared, addedLines = separateTables source
+            let ctx = { ctx with Source = prepared; AddedLines = addedLines }
+            let document = Markdown.Parse(prepared, pipeline)
             let frontMatter = frontMatterOf ctx document
 
             let footnoteGroup =
@@ -385,7 +440,7 @@ let parse (root: string) (identity: DocumentIdentity) (source: string) : Documen
 
             let blocks =
                 document
-                |> Seq.collect (fun b -> convertBlock ctx anchors b |> List.map (fun converted -> { Line = b.Line + 1; Block = converted }))
+                |> Seq.collect (fun b -> convertBlock ctx anchors b |> List.map (fun converted -> { Line = authoredLine ctx (b.Line + 1); Block = converted }))
                 |> List.ofSeq
 
             let footnotes =

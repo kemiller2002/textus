@@ -185,6 +185,18 @@ let ``a directory with a project file opens in the order the file gives`` () =
     Assert.Contains(effects, function Effect.Http (_, r, _) -> r.Url.EndsWith "textus.report.yaml" | _ -> false)
 
 [<Fact>]
+let ``a Markdown file the project file does not list is left out and named in report status`` () =
+    let files = filesUnder ordinaryRoot |> Map.add (ordinaryRoot + "/drafts/not-listed.md") (Encoding.UTF8.GetBytes "# Not listed\n\nUNLISTED-BODY-TEXT\n")
+    let gh = FakeGitHub.create files
+    let model, _ = openRoute gh directoryHash
+    Assert.Equal(9, (publication model).Occurrences.Length)
+    let combined, _ = navigate gh (directoryHash + "&view=combined") model
+    Assert.DoesNotContain("UNLISTED-BODY-TEXT", rendered combined)
+    let status, _ = navigate gh (directoryHash + "&view=status") model
+    Assert.Contains("drafts/not-listed.md", rendered status)
+    Assert.Contains("it is not listed in textus.report.yaml", rendered status)
+
+[<Fact>]
 let ``a project file cannot move the report away from the address that was opened`` () =
     let text =
         (Encoding.UTF8.GetString (filesUnder ordinaryRoot).[ordinaryRoot + "/textus.report.yaml"])
@@ -320,3 +332,17 @@ let ``a living directory report offers a fixed snapshot of the revision shown, w
     Assert.Equal<string list>(expectedIds, (publication later).Occurrences |> List.map _.Entry.Id)
     let latest, _ = openRoute moved directoryHash
     Assert.Equal("aaa-new-first", (publication latest).Occurrences.Head.Entry.Id)
+
+// Files outside the opened directory, in the same repository (TXT-126).
+
+[<Fact>]
+let ``an image two directories above the opened directory is shown`` () =
+    let gh = FakeGitHub.create (filesUnder ordinaryRoot)
+    let hash = "#/report?gh=kemiller2002/textus&ref=main&dir=examples/ordinary-markdown-synthetic/construction/site-a&brand=textus&view=combined"
+    let model, _ = openRoute gh hash
+    let html = rendered model
+    // notes.md points at ../../figures/crack%20gauge.png, outside the opened directory.
+    Assert.Contains("examples/ordinary-markdown-synthetic/figures/crack%20gauge.png", html)
+    Assert.Contains("<img", html)
+    Assert.DoesNotContain("outside the report source root", html)
+    Assert.DoesNotContain("Image missing at this revision", html)

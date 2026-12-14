@@ -83,10 +83,10 @@ let private schemeOf (href: string) =
 let private safeSchemes = set [ "http"; "https"; "mailto" ]
 
 /// Interprets an authored href against the document that contains it.
-/// `root` is the permitted source root; relative paths resolving outside it
-/// are Invalid. A leading '/' is relative to the repository root (GitHub's
-/// rendering convention) and must still fall within `root`.
-let resolve (root: string) (documentPath: string) (href: string) : Target =
+/// `root` is the report's directory. It no longer limits what a document may
+/// point at: a relative path may resolve anywhere in the repository, and a
+/// leading '/' is relative to the repository root (GitHub's convention).
+let resolve (_root: string) (documentPath: string) (href: string) : Target =
     let href = href.Trim()
 
     if String.IsNullOrEmpty href then
@@ -126,10 +126,12 @@ let resolve (root: string) (documentPath: string) (href: string) : Target =
                     if p.StartsWith('/') then p.TrimStart('/')
                     else combine (directoryOf documentPath) p
 
+                // The repository is the limit, not the report's directory
+                // (TXT-126): a document may point at a file anywhere in its
+                // repository. `normalize` still refuses a path that climbs
+                // above the repository itself.
                 match normalize candidate with
                 | Error reason -> Target.Invalid(href, reason)
-                | Ok normalized when not (isWithin root normalized) ->
-                    Target.Invalid(href, "path is outside the report source root")
                 | Ok normalized -> Target.Internal(normalized, f)
 
 /// Percent-encodes each path segment for use in a URL, preserving '/'.

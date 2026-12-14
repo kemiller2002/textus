@@ -74,6 +74,7 @@ html, body, .tx-app { background: none !important; }
 
 .tx-print table { border-collapse: collapse; inline-size: 100%; font-size: var(--tx-print-table-size); }
 .tx-print th, .tx-print td { border-block-end: var(--tx-print-rule-hairline) solid var(--ef-print-rule); padding: var(--tx-print-table-cell-padding); text-align: start; vertical-align: top; }
+.tx-print :is(th, td)[data-tx-cell="token"] { white-space: nowrap; }
 .tx-print thead { display: table-header-group; }
 .tx-print tr { break-inside: avoid; }
 .tx-print img { max-block-size: var(--tx-print-figure-max-block); }

@@ -57,6 +57,7 @@
   .tx-article :is(td, th),
   .tx-article :is(td, th) a { overflow-wrap: normal; word-break: normal; hyphens: manual; }
   .tx-article .forma-table-region { overflow-x: auto; }
+  .tx-article :is(td, th)[data-tx-cell="token"] { white-space: nowrap; }
   /* An attachment link is a flex row (Forma's target size); in a narrow cell
      its kind label drops below the link text instead of splitting it. */
   .tx-article a[data-tx-link="evidence"] { flex-wrap: wrap; column-gap: var(--tx-inline-gap); align-content: center; }
@@ -152,6 +153,8 @@
   @container forma-main (inline-size >= 62rem) {
     .tx-layout { grid-template-columns: minmax(var(--tx-rail-nav-min), var(--tx-rail-nav-max)) minmax(0, 1fr) minmax(var(--tx-rail-outline-min), var(--tx-rail-outline-max)); }
     .tx-layout > .forma-doc__aside { grid-column: 3; grid-row: 1; }
+    /* A view with no outline (the cover, search, status) reads across both columns. */
+    .tx-layout > .tx-main:last-child { grid-column: 2 / -1; }
   }
 
   @container forma-main (inline-size >= 62rem) {

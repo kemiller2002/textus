@@ -1,6 +1,6 @@
 {
   "meta": {
-    "at": "2026-12-14T14:37:05.942Z",
+    "at": "2026-12-14T16:01:59.761Z",
     "site": "site-dist",
     "browser": "158.0.8127.88"
   },
@@ -16,10 +16,10 @@
       "id": "functional",
       "title": "Functional completeness",
       "status": "incomplete",
-      "score": 67,
+      "score": 66,
       "measured": 100,
       "p0Met": 25,
-      "p0Total": 49,
+      "p0Total": 50,
       "open": [
         {
           "id": "TXT-004",
@@ -162,8 +162,14 @@
         {
           "id": "TXT-125",
           "gate": "unmet",
-          "note": "Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests against a provider double; not yet exercised in a browser test or against real GitHub on the deployed site. Unlisted Markdown files are left out and are not yet named as such in report status.",
-          "next": "Browser test and live check; list unlisted files in report status."
+          "note": "Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests, in the browser suite on three engines, and once on the deployed site against real GitHub (title and order from the file). Unlisted Markdown files are left out and are not yet named as such in report status.",
+          "next": "List unlisted files in report status; then review for acceptance."
+        },
+        {
+          "id": "TXT-126",
+          "gate": "unmet",
+          "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Not yet exercised in a browser or on the deployed site.",
+          "next": "Browser and live check; owner decision on the protected server (SR-012)."
         }
       ],
       "checks": [
@@ -512,17 +518,17 @@
       "title": "Startup and loading",
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
-        "firstContentfulPaintMs": 240,
-        "engineReadyMs": 2446,
-        "coverMs": 2784,
-        "allDocumentsMs": 3561,
-        "uncompressedCoverMs": 5803,
-        "highLatencyCoverMs": 2457,
-        "unthrottledEngineMs": 492,
+        "firstContentfulPaintMs": 232,
+        "engineReadyMs": 2439,
+        "coverMs": 2597,
+        "allDocumentsMs": 3499,
+        "uncompressedCoverMs": 5704,
+        "highLatencyCoverMs": 2184,
+        "unthrottledEngineMs": 473,
         "startupPlaceholderShown": true
       },
       "findings": [],
-      "ms": 15197,
+      "ms": 14645,
       "score": 100
     },
     {
@@ -532,16 +538,16 @@
       "description": "Bytes the site itself serves for a cold report open, raw and gzip-estimated (GitHub Pages compresses text), and the largest files.",
       "metrics": {
         "requests": 62,
-        "rawKiB": 5993,
-        "gzipKiB": 2425,
-        "frameworkGzipKiB": 2177,
+        "rawKiB": 5996,
+        "gzipKiB": 2426,
+        "frameworkGzipKiB": 2178,
         "cssGzipKiB": 93,
         "fontGzipKiB": 110,
         "largest": [
           "_framework/dotnet.native.zgtzza9s78.wasm 487 KiB gz",
           "_framework/System.Private.CoreLib.vk6btkb53u.wasm 480 KiB gz",
           "_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz",
-          "_framework/Textus.Core.9q2wxviglz.wasm 167 KiB gz",
+          "_framework/Textus.Core.tf2sht9ds6.wasm 167 KiB gz",
           "_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz",
           "_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"
         ]
@@ -552,7 +558,7 @@
           "message": "62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1754,
+      "ms": 1648,
       "score": 100
     },
     {
@@ -582,7 +588,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3434,
+      "ms": 3179,
       "score": 100
     },
     {
@@ -596,7 +602,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 19418,
+      "ms": 18645,
       "score": 100
     },
     {
@@ -610,7 +616,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 23269,
+      "ms": 22278,
       "score": 100
     },
     {
@@ -619,20 +625,20 @@
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 29,
-        "documentSwitchMaxMs": 41,
-        "combinedSwitchMs": 49,
+        "documentSwitchP50Ms": 32,
+        "documentSwitchMaxMs": 35,
+        "combinedSwitchMs": 59,
         "samples": [
-          33,
-          19,
-          41,
-          25,
+          34,
+          23,
+          32,
+          35,
           29,
-          28
+          31
         ]
       },
       "findings": [],
-      "ms": 1635,
+      "ms": 1574,
       "score": 100
     },
     {
@@ -642,22 +648,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1245,
-        "allDocumentsMs": 3780,
-        "documentSwitchMedianMs": 40,
+        "coverMs": 1018,
+        "allDocumentsMs": 3483,
+        "documentSwitchMedianMs": 41,
         "documentSwitchSamples": [
-          67,
-          40,
-          39,
-          38
+          50,
+          41,
+          36,
+          35
         ],
-        "combinedViewMs": 763,
-        "combinedDomNodes": 14798,
+        "combinedViewMs": 754,
+        "combinedDomNodes": 14802,
         "combinedToDocumentMs": 53,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 4840,
+      "ms": 4518,
       "score": 100
     },
     {
@@ -666,8 +672,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 987,
-        "queryMs": 63,
+        "allDocumentsSearchedMs": 966,
+        "queryMs": 53,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -675,7 +681,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 1195,
+      "ms": 1128,
       "score": 100
     },
     {
@@ -686,11 +692,11 @@
       "metrics": {
         "elementsWithIds": 48,
         "inPageLinks": 1,
-        "routeLinks": 62,
+        "routeLinks": 64,
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 1800,
+      "ms": 1584,
       "score": 100
     },
     {
@@ -708,7 +714,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 2081,
+      "ms": 1886,
       "score": 100
     },
     {
@@ -724,7 +730,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 7059,
+      "ms": 7092,
       "score": 100
     },
     {
@@ -739,11 +745,11 @@
         "leftMarginPt": 50,
         "rightMarginPt": 50,
         "pdfKiB": 298,
-        "pdfMs": 40,
+        "pdfMs": 39,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2292,
+      "ms": 2253,
       "score": 100
     },
     {
@@ -755,13 +761,13 @@
         "documents": 9,
         "pdfPages": 19,
         "pdfKiB": 293,
-        "pdfMs": 123,
+        "pdfMs": 132,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 1804,
+      "ms": 1393,
       "score": 100
     },
     {
@@ -775,7 +781,7 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1508,
+      "ms": 1474,
       "score": 100
     },
     {
@@ -792,7 +798,7 @@
         "staleExceptions": 0
       },
       "findings": [],
-      "ms": 21,
+      "ms": 20,
       "score": 100
     },
     {
@@ -806,7 +812,7 @@
         "servesTextusShell": true
       },
       "findings": [],
-      "ms": 156,
+      "ms": 213,
       "score": 100
     }
   ],
@@ -814,7 +820,7 @@
     "ready": false,
     "verdict": "NOT READY FOR PRODUCTION",
     "p0Met": 59,
-    "p0Total": 119,
+    "p0Total": 120,
     "unmet": [
       "TXT-004",
       "TXT-020",
@@ -853,7 +859,8 @@
       "TXT-122",
       "TXT-123",
       "TXT-124",
-      "TXT-125"
+      "TXT-125",
+      "TXT-126"
     ],
     "blocked": [
       "TXT-002",
