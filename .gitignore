@@ -10,3 +10,4 @@ artifacts/tmp/
 artifacts/wasm/
 docs/evidence/evaluation/*.pdf
 docs/evidence/real-github/*.pdf
+docs/evidence/live/*.pdf

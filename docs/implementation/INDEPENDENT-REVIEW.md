@@ -2,7 +2,7 @@
 
 Review of the implementation at checkpoint `ba6251d` and of the evidence that claimed it was complete, followed by the remediation carried out in the same pass. Dates: 2026-12-13 to 2026-12-14.
 
-**Verdict: not ready for production.** 58 of 113 P0 requirements are met. 31 have work outstanding in this repository and 24 wait on an owner action or an upstream release. (The owner added 18 styling requirements, TXT-099 to TXT-116, after the first pass; 4 are met.) The per-requirement assessment is the [implementation register](IMPLEMENTATION-REGISTER.md), generated from [`readiness.json`](readiness.json), which is also what the evaluation reads; the two cannot disagree.
+**Verdict: not ready for production.** 60 of 113 P0 requirements are met. 31 have work outstanding in this repository and 22 wait on an owner action or an upstream release. (The owner added 18 styling requirements, TXT-099 to TXT-116, after the first pass; 4 are met.) The per-requirement assessment is the [implementation register](IMPLEMENTATION-REGISTER.md), generated from [`readiness.json`](readiness.json), which is also what the evaluation reads; the two cannot disagree.
 
 What works today, verified in CI and against real GitHub: a directory of ordinary Markdown in a public repository opens at runtime as a branded report, each document readable on its own, all together, searchable, and printable to a PDF whose text has been read back. What does not: nothing is deployed, and private reports cannot be read by anyone.
 
@@ -38,7 +38,7 @@ Severity is about the distance between what was claimed and what was true.
 | R-12 | Medium | Every view recomputes over all loaded documents. 250 documents take 46 s to load fully and later views take tens of seconds; 1,000 does not complete. | **Measured, open.** [Performance](../evidence/PERFORMANCE.md). Stated as a limit in the author guide. |
 | R-13 | Medium | Tests run in Chromium only. Firefox and WebKit, which is the iPhone's engine, are never exercised. | **Open** (TXT-037). iPhone evidence is Chromium at an iPhone viewport, and is labelled so. |
 | R-14 | Medium | The evaluator's fidelity check compared `textContent`, which joins adjacent blocks and produced false failures; and it had no check that source words survive rendering. | **Fixed.** Word-level comparison of every source document against the rendered text. |
-| R-15 | Medium | GitHub Pages has never served the site. The deploy workflow fails at the publish step. | **Blocked** (B-004). The evaluation fetches the public address on every run and reports the HTTP status it gets (404 today). |
+| R-15 | Medium | GitHub Pages had never served the site. The deploy workflow failed at the publish step. | **Resolved.** The owner enabled Pages; the shell is deployed at `https://textus.echelonfoundry.com/` and verified there against real GitHub ([DEPLOYMENT-VERIFICATION.md](../evidence/DEPLOYMENT-VERIFICATION.md)). |
 | R-16 | Low | The manifest does not record asset hashes, so a snapshot's images are not verifiable (TXT-029). | Open. |
 | R-17 | Info | Dependencies were already at their latest tags. Forma 1.6.0 is newer than the set registered in `echelon-registry`, and Textus is not registered there. | Recorded: [DEPENDENCIES.md](DEPENDENCIES.md), B-009. |
 | R-18 | Info | Helix Note produces Typst PDFs from its database and no Markdown. There is nothing for Textus to read yet. | Contract proposed: [HELIX-NOTE-INTEGRATION.md](../requirements/HELIX-NOTE-INTEGRATION.md). |
@@ -78,7 +78,7 @@ Added by the owner on 2026-12-13. The requirements document itself observed that
 | The validator inferred token types from names and misjudged rule widths as colours | The inference was checked against the shipped default of all 614 tokens and corrected. | `ThemeTests` "a rule or border accent is a width" |
 | Reflection-based JSON in the theme encoder passed the F# tests and failed in the trimmed WebAssembly build | Explicit encoding. This is the kind of defect only the browser tests catch. | `theme.spec` |
 
-What remains is in the register: no registry, so the theme source is one approved directory rather than a per-report setting (B-012, B-013); no theme manifests, logos or fonts; snapshots do not pin a theme; nothing stops a theme choosing low-contrast colours; no deployed demonstration (B-004).
+What remains is in the register: no registry, so the theme source is one approved directory rather than a per-report setting (B-012, B-013); no theme manifests, logos or fonts; snapshots do not pin a theme; nothing stops a theme choosing low-contrast colours; no demonstration with a separate theme repository (B-013).
 
 ## Cross-browser result
 
@@ -136,7 +136,7 @@ In the order the mission sets: operational first, then protected, then missing f
 
 ## What was not done, and why
 
-- **No deployment was verified**, because none exists. The evaluation and README say "not deployed" rather than inferring from a successful build.
+- **Deployment was not verified during the review itself**, because none existed. It has been since: the owner enabled Pages, and the deployed public shell is verified against real GitHub. The protected backend is still not deployed.
 - **No private repository was read**, no GitHub App or credential was created, and no hosting was provisioned. Those need the owner's authorization.
 - **No Helix Note artwork was created.** The report carries a text wordmark and the approved parent mark.
 - **No real case material was used.** Every fixture is invented and labelled synthetic.

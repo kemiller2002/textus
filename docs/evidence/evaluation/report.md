@@ -1,10 +1,10 @@
 # Textus evaluation
 
-Generated 2026-12-14T04:18:08.680Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-14T12:47:40.827Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
-58 of 113 P0 requirements are met. 31 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115); 24 wait on an owner action or an upstream release (TXT-002, TXT-018, TXT-032, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
+60 of 113 P0 requirements are met. 31 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115); 22 wait on an owner action or an upstream release (TXT-002, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
 
 A category's score is the lower of what was measured and the share of its P0 requirements that are met (a requirement that is partly built and tested but not accepted counts half; a planned or wholly blocked one counts nothing). Requirement status comes from [`readiness.json`](../../implementation/readiness.json).
 
@@ -17,7 +17,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | Runtime performance | incomplete | 80 | 100 | 3/5 | TXT-094, TXT-095 |
 | Accessibility | incomplete | 50 | 100 | 0/2 | TXT-020, TXT-106 |
 | Security | incomplete | 61 | 100 | 5/14 | TXT-002, TXT-033, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-111, TXT-119 |
-| Deployment readiness | blocked | 43 | 100 | 0/7 | TXT-018, TXT-032, TXT-044, TXT-078, TXT-079, TXT-088, TXT-116 |
+| Deployment readiness | blocked | 64 | 100 | 2/7 | TXT-044, TXT-078, TXT-079, TXT-088, TXT-116 |
 | Operational usability | incomplete | 60 | — | 2/5 | TXT-074, TXT-081, TXT-090 |
 
 ### Open P0 requirements
@@ -69,20 +69,18 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-091 | blocked | The server policy distinguishes readers per publication and resource kind. There are no manager or administrator roles and no management operations to authorize. | Registry and host. |
 | TXT-111 | unmet | The theme is fetched separately from content and parsed in F# as data: only :root blocks of inventory tokens with typed, bounded values; selectors, rules, imports, URLs, unknown tokens and cycles refuse the whole file. Delivery is a constructed stylesheet under the unchanged CSP. A reader can select among approved themes by address for a public directory report; restricting that choice to managers needs the registry. | Registry-held theme choice (B-012). |
 | TXT-119 | blocked | Authenticated retrieval of images and attachments in protected reports. | Design decision plus Fides resource session (U-004, B-008). |
-| TXT-018 | blocked | Hash routes, reload, back/forward tested under /textus/ locally. Never exercised on the real Pages origin. | Owner enables Pages (B-004); then run the live smoke test. |
-| TXT-032 | blocked | Workflow builds and tests the shell; the deploy step fails because Pages is not enabled. | Owner: Settings > Pages > Source: GitHub Actions, then re-run 'Deploy public shell to GitHub Pages' (B-004). |
 | TXT-044 | blocked | One ASP.NET Core process, no database. No approved host exists for it. | Owner chooses a host (B-001). |
-| TXT-078 | blocked | A one-step quickstart is documented (MAKING-A-REPORT.md) and the phone workflow is tested against the built shell. There is no deployed example to run, and no protected directory example. | Owner enables Pages (B-004). |
+| TXT-078 | blocked | A one-step quickstart is documented (MAKING-A-REPORT.md), and it works on the deployed site at an iPhone viewport against real GitHub. There is no protected directory example. | Protected host and sign-in (B-001, B-007). |
 | TXT-079 | blocked | Any public owner/repository/ref/directory is read at runtime and the shell artifact contains no report content (the Pages build rejects Markdown and YAML). Not demonstrated against a repository other than this one, because no separate synthetic content repository exists. | Owner creates or authorizes a public synthetic content repository (B-011). |
-| TXT-088 | blocked | The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site. | Owner provides two synthetic content repositories (B-011) and enables Pages (B-004). |
-| TXT-116 | blocked | The sequence is demonstrated against the GitHub double with the real WASM build: edit only the theme file, Get latest styling, computed styles and PDF change, no content request, same address. Not demonstrated on a deployed shell, with a separate theme repository, through mobile settings, or with theme assets. | Pages (B-004); registry (B-012); approved theme repository (B-013). |
+| TXT-088 | blocked | The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). The same checks pass on the deployed site (docs/evidence/live/result.md). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site. | Owner provides two synthetic content repositories (B-011) and enables Pages (B-004). |
+| TXT-116 | blocked | On the deployed shell, against real GitHub, one unchanged report takes two themes from the theme source at a resolved commit; reading text, page size and margins follow the theme, and Get latest styling asks only for the theme revision. Not demonstrated: a separate theme repository, editing through mobile settings, theme assets. | Registry (B-012); approved theme repository (B-013). |
 | TXT-074 | unmet | Public directory reports have shareable, reloadable links, and the derived configuration can be copied and reads back identically. Missing: import of a saved configuration from the device, any remembered list of reports, and opaque identifiers for private reports (needs the protected deployment). | Download/import through limen.files; remembered reports in registered mode. |
 | TXT-081 | unmet | The home form takes an address or repository, branch (default: the provider's default branch) and brand, and opens the report without code or deployment. There is no report key and nothing is saved. | Registered mode (TXT-089). |
 | TXT-090 | blocked | No administration interface. | Registry and host (B-001). |
 
 ## Measured quality of what is built
 
-Mean of the check scores: 100/100 — 0 fail, 0 warn, 1 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
+Mean of the check scores: 100/100 — 0 fail, 0 warn, 0 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
 
 | Check | Category | Score | Findings |
 |---|---|---:|---|
@@ -101,7 +99,7 @@ Mean of the check scores: 100/100 — 0 fail, 0 warn, 1 blocked, 3 info. This nu
 | Print of a complete report | print | 100 | — |
 | Keyboard | accessibility | 100 | — |
 | Token hygiene (static) | visual | 100 | — |
-| Live public deployment | deployment | 100 | 1 |
+| Live public deployment | deployment | 100 | — |
 
 ## Startup and loading (100)
 
@@ -109,13 +107,13 @@ Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 252 |
-| engineReadyMs | 2487 |
-| coverMs | 2695 |
-| allDocumentsMs | 3632 |
-| uncompressedCoverMs | 5757 |
-| highLatencyCoverMs | 2483 |
-| unthrottledEngineMs | 535 |
+| firstContentfulPaintMs | 224 |
+| engineReadyMs | 2498 |
+| coverMs | 2642 |
+| allDocumentsMs | 3544 |
+| uncompressedCoverMs | 5696 |
+| highLatencyCoverMs | 2206 |
+| unthrottledEngineMs | 496 |
 | startupPlaceholderShown | true |
 
 No findings.
@@ -127,7 +125,7 @@ Bytes the site itself serves for a cold report open, raw and gzip-estimated (Git
 | Metric | Value |
 |---|---|
 | requests | 62 |
-| rawKiB | 5983 |
+| rawKiB | 5984 |
 | gzipKiB | 2421 |
 | frameworkGzipKiB | 2173 |
 | cssGzipKiB | 93 |
@@ -182,10 +180,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 31 |
-| documentSwitchMaxMs | 35 |
-| combinedSwitchMs | 69 |
-| samples | `[35,22,34,29,28,31]` |
+| documentSwitchP50Ms | 32 |
+| documentSwitchMaxMs | 33 |
+| combinedSwitchMs | 78 |
+| samples | `[33,30,33,32,30,30]` |
 
 No findings.
 
@@ -196,13 +194,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1166 |
-| allDocumentsMs | 4099 |
-| documentSwitchMedianMs | 47 |
-| documentSwitchSamples | `[60,47,46,45]` |
-| combinedViewMs | 897 |
+| coverMs | 1114 |
+| allDocumentsMs | 3876 |
+| documentSwitchMedianMs | 45 |
+| documentSwitchSamples | `[53,40,42,45]` |
+| combinedViewMs | 784 |
 | combinedDomNodes | 14790 |
-| combinedToDocumentMs | 63 |
+| combinedToDocumentMs | 50 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -213,8 +211,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1099 |
-| queryMs | 74 |
+| allDocumentsSearchedMs | 1389 |
+| queryMs | 56 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -278,7 +276,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 298 |
-| pdfMs | 53 |
+| pdfMs | 44 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -292,7 +290,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 19 |
 | pdfKiB | 293 |
-| pdfMs | 166 |
+| pdfMs | 132 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |
@@ -328,12 +326,12 @@ No findings.
 
 ## Live public deployment (100)
 
-Whether the public shell is actually being served at https://kemiller2002.github.io/textus/. This check reads the live address; it does not deploy anything. If the address cannot be reached from where the evaluation runs, the result is recorded as not verified rather than as a pass.
+Whether the public shell is actually being served at https://textus.echelonfoundry.com/. This check reads the live address; it does not deploy anything. If the address cannot be reached from where the evaluation runs, the result is recorded as not verified rather than as a pass.
 
 | Metric | Value |
 |---|---|
-| url | https://kemiller2002.github.io/textus/ |
-| httpStatus | 404 |
-| servesTextusShell | false |
+| url | https://textus.echelonfoundry.com/ |
+| httpStatus | 200 |
+| servesTextusShell | true |
 
-- **blocked** The public shell is not deployed: the Pages address returns 404. The owner must enable GitHub Pages (Settings > Pages > Source: GitHub Actions) and re-run the deploy workflow (B-004).
+No findings.

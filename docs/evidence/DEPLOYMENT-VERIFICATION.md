@@ -2,34 +2,41 @@
 
 Checked on 2026-12-14.
 
-## Public shell on GitHub Pages: not deployed
+## Public shell on GitHub Pages: deployed and verified
+
+The owner enabled GitHub Pages on 2026-12-14 with a custom domain.
 
 | Check | Result |
 |---|---|
-| `https://kemiller2002.github.io/textus/` | **HTTP 404** (requested by `tools/evaluate.mjs` check `deployment`, from CI and from the review container) |
-| Workflow "Deploy public shell to GitHub Pages" on `main` | Builds and passes every test, then fails at `actions/configure-pages`: "Create Pages site failed … Resource not accessible by integration" |
-| Cause | GitHub Pages is not enabled for the repository, and a workflow token is not allowed to enable it |
-| Pages API from this session | Not reachable (the session's proxy refuses the Pages endpoints), so the setting could not be read or changed from here |
+| Address | `https://textus.echelonfoundry.com/` — `https://kemiller2002.github.io/textus/` answers 301 to it |
+| Workflow "Deploy public shell to GitHub Pages" on `main` | build and deploy succeed (first on the earlier `main`, then on the merge of pull request 4) |
+| Base path | The shell uses relative addresses only, so it runs at the domain root as it does under `/textus/` in tests |
+| Evaluation check `deployment` | reads the live address and finds the shell |
+| Three real directories on the deployed site | all checks pass: [live/result.md](live/result.md) |
+| Two runtime themes on the deployed site | all checks pass: [live/theme.md](live/theme.md) |
 
-**Exact owner action (B-004).** In the repository on GitHub: Settings → Pages → Build and deployment → Source: **GitHub Actions**. Then Actions → "Deploy public shell to GitHub Pages" → Run workflow on `main`. No other step, secret or cost is involved.
+What was checked on the deployed origin, in Chromium, with no provider double:
 
-**After that, verify** (none of this has been possible yet):
+- A GitHub directory address pasted at an iPhone 13 viewport opens a report holding every Markdown file GitHub lists; a branch whose name contains a slash resolves; a link with no branch uses the default branch.
+- The combined report holds every document once and does not scroll sideways; search finds matches; print reaches a stated outcome and the PDF has pages and text.
+- A report that names a theme fetches `themes/<key>/variables.css` from the theme source at a resolved commit. Reading text is 18px under one theme and 15px under the other; the PDFs are A4 with a one-inch margin and Letter with a half-inch margin.
+- "Get latest styling" asks GitHub for the theme revision and fetches no document.
+- Only GET requests leave the browser, to `api.github.com` and `raw.githubusercontent.com`.
 
-1. `node tools/evaluate.mjs --only deployment` reports the shell is served.
-2. Open `https://kemiller2002.github.io/textus/#/report?gh=kemiller2002/textus&dir=examples/ordinary-markdown-synthetic&brand=example-harbor` on a phone; reload; open a document; print.
-3. Confirm real GitHub behaviour that the doubles only imitate: CORS on `api.github.com` and `raw.githubusercontent.com`, the unauthenticated rate limit (60 API calls per hour per address; opening a report uses 2), and `HEAD` resolving to the default branch.
-4. Edit a document on `main`, use "Get latest", and confirm the change appears with no deployment.
+Not checked on the deployed site: Firefox and Safari (they run in CI against the built shell), a real phone, and the anonymous rate limit under load. The first live run had one timeout on one target; the address was reproduced by hand, worked, and the rerun passed, so it is recorded as transient and unexplained.
+
+Editing a theme or an example does not redeploy the shell (`themes/**`, `examples/**` and documentation are excluded from the deploy trigger).
 
 ## Protected backend: not deployed, and not deployable as a product yet
 
 Built and tested in CI (`tests/Textus.Server.Tests`). It cannot serve a reader today because the shell cannot sign in (SR-002) and protected images cannot be authenticated (SR-003). Deployment additionally needs an approved host (B-001), a read-only GitHub App (B-002) and a Fides exchange (B-007). No infrastructure was created and no credential exists. [PROTECTED-MODE.md](../deployment/PROTECTED-MODE.md) describes the intended deployment.
 
-## What "works" means until then
+## What the other evidence is
 
-Every statement about behaviour in this repository is about the built shell under `/textus/` on a local static server, talking to a GitHub double. That is strong evidence for the engine and weak evidence for the deployment.
+Apart from the live checks above, statements about behaviour in this repository are about the built shell under `/textus/` on a local static server, talking to a GitHub double. That is the evidence for the engine across browsers; the live checks are the evidence that the deployed site and the real provider behave the same way.
 
-## Real GitHub, without a deployment
+## Real GitHub, with the local build
 
 The shell does not need Pages to be checked against the real provider. `node tools/verify-real-github.mjs` serves the CI build locally under `/textus/` and lets the browser read `api.github.com` and `raw.githubusercontent.com` directly, with no double. The latest run and its checks are in [real-github/result.md](real-github/result.md): three public directories of this repository (the default branch by pasted address, a branch whose name contains a slash, and a link that names no branch) were discovered, read together, searched and printed, and compared with GitHub's own listing. Only GET requests were issued.
 
-This is evidence that the built reader works against GitHub. It is not evidence of deployment: the origin was `127.0.0.1`, not `kemiller2002.github.io`.
+That run used the origin `127.0.0.1`. The same tool with `--site https://textus.echelonfoundry.com/` runs against the deployment.
