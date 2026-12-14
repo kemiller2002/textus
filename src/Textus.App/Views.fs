@@ -29,16 +29,20 @@ let private alert (tone: string) (title: string) (body: Node list) =
 // ---------------------------------------------------------------------------
 // Identity
 
+/// Forma's site-header identity: brand link (mark and name) and tagline.
 let private identity (brand: Brand.BrandProfile) (href: string) =
     el
-        "a"
-        [ cls "tx-identity"; attr "href" href ]
-        [ yield!
-              brand.Mark
-              |> Option.map (fun mark -> [ el "img" [ cls "tx-identity__mark"; attr "src" mark; attr "alt" ""; attr "aria-hidden" "true" ] [] ])
-              |> Option.defaultValue []
-          el "span" [ cls "tx-identity__name" ] [ text brand.Name ]
-          el "span" [ cls "tx-identity__descriptor" ] [ text brand.Descriptor ] ]
+        "div"
+        [ cls "forma-site-header__identity" ]
+        [ el
+              "a"
+              [ cls "forma-site-header__brand"; attr "href" href ]
+              [ yield!
+                    brand.Mark
+                    |> Option.map (fun mark -> [ el "img" [ cls "forma-site-header__mark"; attr "src" mark; attr "alt" ""; attr "aria-hidden" "true" ] [] ])
+                    |> Option.defaultValue []
+                el "span" [ cls "forma-site-header__name" ] [ text brand.Name ] ]
+          el "p" [ cls "forma-site-header__tagline" ] [ text brand.Descriptor ] ]
 
 let private brandAttrs (brand: Brand.BrandProfile) =
     [ attr "data-tx-brand" brand.Id ] @ (brand.FormaBrand |> Option.map (attr "data-forma-brand") |> Option.toList)
@@ -168,42 +172,48 @@ let private viewSwitch (ctx: ReportCtx) =
     let isCombined = match current with Some (View.Combined _) -> true | _ -> false
     let isDocument = match current with Some (View.Document _) -> true | _ -> false
 
-    el
-        "nav"
-        [ cls "tx-view-switch"; attr "aria-label" "Report view" ]
-        [ el "a" ([ attr "href" (href ctx documentTarget) ] @ (if isDocument then [ attr "aria-current" "page" ] else [])) [ text "By document" ]
-          if ctx.Publication.Config.Presentation.CombinedView then
-              el "a" ([ attr "href" (href ctx combinedTarget) ] @ (if isCombined then [ attr "aria-current" "page" ] else [])) [ text "Complete report" ] ]
+    [ yield ("By document", href ctx documentTarget, isDocument)
+      if ctx.Publication.Config.Presentation.CombinedView then
+          yield ("Complete report", href ctx combinedTarget, isCombined) ]
 
 let private printTargetFor (ctx: ReportCtx) =
     match ctx.Model.Route with
     | Route.Route.Report (_, View.Document (id, _)) -> View.Print(PrintScope.Document id)
     | _ -> View.Print PrintScope.All
 
+/// The report header is Forma's site header with its collapsible
+/// navigation: one row on a phone (identity and a Menu toggle), the full
+/// list of destinations from 48rem. The menu closes when the route changes.
 let private masthead (ctx: ReportCtx) =
     let config = ctx.Publication.Config
+    let isCover = match ctx.Model.Route with Route.Route.Report (_, View.Cover) -> true | _ -> false
+    let isSearch = match ctx.Model.Route with Route.Route.Report (_, View.Search _) -> true | _ -> false
+
+    let link (label: string, target: string, current: bool) (extra: (string * string) list) =
+        el "li" [] [ el "a" ([ cls "forma-site-nav__link"; attr "href" target ] @ (if current then [ attr "aria-current" "page" ] else []) @ extra) [ text label ] ]
 
     el
         "header"
-        [ cls "tx-masthead tx-chrome" ]
+        [ cls "forma-site-header tx-chrome"; attr "data-forma-nav" "disclosure" ]
         [ el
               "div"
-              [ cls "tx-masthead__bar" ]
+              [ cls "forma-site-header__inner" ]
               [ identity ctx.Publication.Brand (href ctx View.Cover)
-                el "a" [ cls "tx-masthead__title"; attr "href" (href ctx View.Cover) ] [ text config.Title ]
                 el
-                    "div"
-                    [ cls "tx-masthead__actions" ]
-                    [ viewSwitch ctx
-                      el
-                          "a"
-                          ([ cls "forma-button tx-action"; attr "href" (href ctx (View.Search "")); attr "data-forma-variant" "tertiary" ]
-                           @ (match ctx.Model.Route with
-                              | Route.Route.Report (_, View.Search _) -> [ attr "aria-current" "page" ]
-                              | _ -> []))
-                          [ text "Search" ]
-                      if config.Print.Enabled then
-                          el "a" [ cls "forma-button tx-action"; attr "href" (href ctx (printTargetFor ctx)); attr "data-forma-variant" "secondary" ] [ text "Print" ] ] ] ]
+                    "nav"
+                    [ cls "forma-site-nav"; attr "aria-label" "Report" ]
+                    [ el
+                          "details"
+                          [ cls "forma-site-nav__disclosure"; attr "data-tx-collapse-key" (Route.toHash ctx.Model.Route) ]
+                          [ el "summary" [ cls "forma-site-nav__toggle" ] [ text "Menu" ]
+                            el
+                                "ul"
+                                [ cls "forma-site-nav__list" ]
+                                [ yield link ("Overview", href ctx View.Cover, isCover) []
+                                  yield! viewSwitch ctx |> List.map (fun item -> link item [])
+                                  yield link ("Search", href ctx (View.Search ""), isSearch) []
+                                  if config.Print.Enabled then
+                                      yield link ("Print", href ctx (printTargetFor ctx), false) [ attr "data-forma-variant" "action" ] ] ] ] ] ]
 
 let private documentNav (ctx: ReportCtx) (currentId: string option) =
     let item (o: Occurrence) =
@@ -953,7 +963,7 @@ let private plainPage (brand: Brand.BrandProfile) (title: string) (body: Node li
     appRoot
         brand
         "tx-plain"
-        [ el "header" [ cls "tx-masthead" ] [ el "div" [ cls "tx-masthead__bar" ] [ identity brand "#/" ] ]
+        [ el "header" [ cls "forma-site-header tx-chrome" ] [ el "div" [ cls "forma-site-header__inner" ] [ identity brand "#/" ] ]
           el "main" [ cls "tx-plain__main"; attr "id" "tx-main"; attr "tabindex" "-1" ] (el "h1" [] [ text title ] :: body) ]
 
 /// GitHub answers "not found" for a private repository read without access,

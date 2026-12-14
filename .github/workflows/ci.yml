@@ -40,6 +40,10 @@ jobs:
           node tools/token-hygiene.mjs
       - name: The theme token inventory matches the installed Forma and Folio releases
         run: node tools/token-inventory.mjs --check
+      - name: Canonical Forma components (no unknown, competing, cloned or restyled component outside the reviewed register)
+        run: |
+          node tools/forma-conformance.mjs --self-test
+          node tools/forma-conformance.mjs --check-doc
       - name: Unit, integration and scenario tests (F#)
         run: dotnet test tests/Textus.Tests --nologo
       - name: Protected server tests
@@ -73,6 +77,7 @@ jobs:
             docs/evidence/print
             docs/evidence/performance
             docs/evidence/theme
+            docs/evidence/professional-report
             test-results
           if-no-files-found: ignore
 
@@ -111,5 +116,6 @@ jobs:
           path: |
             test-results
             docs/evidence/theme
+            docs/evidence/professional-report
           if-no-files-found: ignore
           retention-days: 7

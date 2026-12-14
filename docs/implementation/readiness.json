@@ -1290,10 +1290,10 @@
    "category": "visual",
    "status": "partial",
    "gate": "unmet",
-   "files": "`src/Textus.App/Views.fs`, `web/styles/textus.css`, `package.json`",
-   "evidence": "Source inspection only",
-   "note": "Forma is the declared screen system; custom report composition and view controls remain.",
-   "next": "Audit component usage against pinned Forma and replace redundant rules."
+   "files": "`src/Textus.App/Views.fs`, `web/styles/textus.css`, `web/tree-adapter.js`, `tools/forma-conformance.config.json`",
+   "evidence": "`docs/architecture/FORMA-CONFORMANCE.md` (generated inventory); `tests/browser/professional-report.spec.mjs`; CI all three browsers",
+   "note": "Inventory done: 46 Forma classes in use, 76 local appearance classes of which 48 have a Forma equivalent and are not yet migrated and 28 are recorded gaps; 6 reviewed restyles. The report header is migrated to Forma's site header with its collapsible navigation and the local masthead and view-switch rules are removed. Upstream issues for the gaps have not been filed (needs access to the Forma repository).",
+   "next": "Migrate the 48 listed components (root to forma-site, disclosures, index, pagination, footer, code); file upstream issues for the gaps."
   },
   {
    "id": "TXT-121",
@@ -1301,10 +1301,10 @@
    "category": "visual",
    "status": "partial",
    "gate": "unmet",
-   "files": "`web/styles/tokens.css`, `docs/architecture/TOKEN-INVENTORY.md`",
-   "evidence": "Existing inventory; new upstream audit pending",
-   "note": "Local publication tokens remain; their necessity has not been reviewed against current compatible upstream releases.",
-   "next": "Map to upstream and track justified gaps."
+   "files": "`web/styles/tokens.css`, `docs/architecture/TOKEN-INVENTORY.md`, `tools/forma-conformance.config.json`",
+   "evidence": "Governed list of 81 local tokens enforced by `tools/forma-conformance.mjs`; three masthead/view-switch tokens removed",
+   "note": "Local tokens are now a closed, checked list, so none can be added unreviewed. The token-by-token comparison against upstream Forma/Folio equivalents has not been done.",
+   "next": "Audit each of the 81 tokens against upstream; replace equivalents; propose upstream additions for the rest."
   },
   {
    "id": "TXT-122",
@@ -1312,32 +1312,32 @@
    "category": "visual",
    "status": "partial",
    "gate": "unmet",
-   "files": "`themes/professional-report/variables.css`",
-   "evidence": "72 distinct token names checked against inventory; commit 4532959",
-   "note": "Runtime theme committed; new theme's browser/PDF behavior not verified.",
-   "next": "Run theme validation and visual/print checks."
+   "files": "`themes/professional-report/variables.css`, `web/styles/textus.css`, `tests/browser/professional-report.spec.mjs`",
+   "evidence": "`docs/evidence/professional-report/screen.json`, `print.json`: 17px body at 1.65 leading, 46rem measure, Letter 612x792pt with 54pt margins, against a provider double",
+   "note": "Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Retrieval from real GitHub on the deployed site is recorded separately and is pending this change being deployed.",
+   "next": "Run the live check against the deployed site and record it."
   },
   {
    "id": "TXT-123",
    "priority": "P0",
    "category": "visual",
-   "status": "planned",
+   "status": "partial",
    "gate": "unmet",
-   "files": "—",
-   "evidence": "—",
-   "note": "Prior screenshots informed theme; actual new theme not visually verified.",
-   "next": "Capture actual desktop, mobile and PDF evidence; address remaining visual defects."
+   "files": "`tests/browser/professional-report.spec.mjs`, `src/Textus.App/Views.fs`",
+   "evidence": "`docs/evidence/professional-report/*.png` and `layout-*.json` (desktop, tablet, iPhone, 320px); axe on six views; keyboard, 200% zoom, table containment; PDF text and geometry readback",
+   "note": "Phone header reduced from about 316px to 69px through Forma's collapsible navigation. Reviewed: cover, document, complete report, search, status, print preview. Not yet reviewed with this theme: error and loading states, source selection and settings; cover title size and narrow table columns not yet addressed; no before/after pairs kept beyond the header measurement. Browsers: Chromium, Firefox and WebKit engines in CI only; real Safari, iOS and Edge untested.",
+   "next": "Review remaining views, address cover title and cramped columns through Forma patterns, keep before/after pairs."
   },
   {
    "id": "TXT-124",
    "priority": "P0",
    "category": "visual",
-   "status": "planned",
+   "status": "partial",
    "gate": "unmet",
-   "files": "`tools/token-hygiene.mjs`",
-   "evidence": "Existing token scan is not a component conformance audit.",
-   "note": "New conformance checks and end-to-end professional theme evidence outstanding.",
-   "next": "Implement audit, negative tests and real-provider acceptance."
+   "files": "`tools/forma-conformance.mjs`, `tools/forma-conformance.config.json`, `.github/workflows/ci.yml`",
+   "evidence": "CI step runs 16 negative self-tests and the generated-document check; `tests/browser/professional-report.spec.mjs` in CI",
+   "note": "Conformance check in CI detects unknown Forma classes, competing frameworks, restyled Forma components, unregistered local components, unapproved tokens and stale register entries. It passes only because 48 outstanding migrations are registered; strict mode fails by design until they are done. Theme acceptance so far uses a provider double; live retrieval pending.",
+   "next": "Complete migrations so strict mode passes; record live retrieval."
   }
  ]
 }

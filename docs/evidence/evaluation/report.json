@@ -1,6 +1,6 @@
 {
   "meta": {
-    "at": "2026-12-14T12:47:40.827Z",
+    "at": "2026-12-14T14:11:50.555Z",
     "site": "site-dist",
     "browser": "158.0.8127.88"
   },
@@ -195,10 +195,10 @@
       "id": "visual",
       "title": "Visual presentation",
       "status": "incomplete",
-      "score": 81,
+      "score": 74,
       "measured": 100,
       "p0Met": 10,
-      "p0Total": 16,
+      "p0Total": 21,
       "open": [
         {
           "id": "TXT-059",
@@ -235,6 +235,36 @@
           "gate": "unmet",
           "note": "Two synthetic themes differ in typography, spacing, reading width, colours, borders and print geometry. One unchanged report is asserted under both, on what the browser laid out: reading text size (18px and 15px), rendered reading width, spacing, rule width, colours and typeface on screen; page size (A4 and Letter), margins and printed type size in complete PDFs. Refusal of hostile CSS, switch without content fetch, fallback and isolation are tested. In CI the report and themes come from the GitHub double; snapshot theme pinning is unbuilt; WebKit evidence depends on the non-gating cross-browser job.",
           "next": "Real-GitHub theme run; snapshot pinning; WebKit result."
+        },
+        {
+          "id": "TXT-120",
+          "gate": "unmet",
+          "note": "Inventory done: 46 Forma classes in use, 76 local appearance classes of which 48 have a Forma equivalent and are not yet migrated and 28 are recorded gaps; 6 reviewed restyles. The report header is migrated to Forma's site header with its collapsible navigation and the local masthead and view-switch rules are removed. Upstream issues for the gaps have not been filed (needs access to the Forma repository).",
+          "next": "Migrate the 48 listed components (root to forma-site, disclosures, index, pagination, footer, code); file upstream issues for the gaps."
+        },
+        {
+          "id": "TXT-121",
+          "gate": "unmet",
+          "note": "Local tokens are now a closed, checked list, so none can be added unreviewed. The token-by-token comparison against upstream Forma/Folio equivalents has not been done.",
+          "next": "Audit each of the 81 tokens against upstream; replace equivalents; propose upstream additions for the rest."
+        },
+        {
+          "id": "TXT-122",
+          "gate": "unmet",
+          "note": "Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Retrieval from real GitHub on the deployed site is recorded separately and is pending this change being deployed.",
+          "next": "Run the live check against the deployed site and record it."
+        },
+        {
+          "id": "TXT-123",
+          "gate": "unmet",
+          "note": "Phone header reduced from about 316px to 69px through Forma's collapsible navigation. Reviewed: cover, document, complete report, search, status, print preview. Not yet reviewed with this theme: error and loading states, source selection and settings; cover title size and narrow table columns not yet addressed; no before/after pairs kept beyond the header measurement. Browsers: Chromium, Firefox and WebKit engines in CI only; real Safari, iOS and Edge untested.",
+          "next": "Review remaining views, address cover title and cramped columns through Forma patterns, keep before/after pairs."
+        },
+        {
+          "id": "TXT-124",
+          "gate": "unmet",
+          "note": "Conformance check in CI detects unknown Forma classes, competing frameworks, restyled Forma components, unregistered local components, unapproved tokens and stale register entries. It passes only because 48 outstanding migrations are registered; strict mode fails by design until they are done. Theme acceptance so far uses a provider double; live retrieval pending.",
+          "next": "Complete migrations so strict mode passes; record live retrieval."
         }
       ],
       "checks": [
@@ -324,9 +354,9 @@
       "id": "security",
       "title": "Security",
       "status": "incomplete",
-      "score": 61,
+      "score": 57,
       "measured": 100,
-      "p0Met": 5,
+      "p0Met": 4,
       "p0Total": 14,
       "open": [
         {
@@ -340,6 +370,12 @@
           "gate": "blocked",
           "note": "Server authorization tested on every route. The browser shell sends no bearer token, so no reader can sign in (B-007). Not deployed.",
           "next": "Fides.Client sign-in in the shell; hosting (B-001)."
+        },
+        {
+          "id": "TXT-035",
+          "gate": "unmet",
+          "note": "Textus ships no credential, and none appears in source, configuration, addresses, storage, cache keys or logs; server-side installation tokens are tested. By owner direction (D-024) a reader may enter their own GitHub personal access token to read a private repository: it is held in the tab's memory and sent only to api.github.com. That is a repository credential in the browser, so this requirement is not met as written while the stopgap exists (SR-011).",
+          "next": "Owner amends TXT-035 to admit a reader-supplied token, or the stopgap is withdrawn once protected sign-in is deployed (B-001, B-002, B-007)."
         },
         {
           "id": "TXT-045",
@@ -470,17 +506,17 @@
       "title": "Startup and loading",
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
-        "firstContentfulPaintMs": 224,
-        "engineReadyMs": 2498,
-        "coverMs": 2642,
-        "allDocumentsMs": 3544,
-        "uncompressedCoverMs": 5696,
-        "highLatencyCoverMs": 2206,
-        "unthrottledEngineMs": 496,
+        "firstContentfulPaintMs": 220,
+        "engineReadyMs": 2495,
+        "coverMs": 2865,
+        "allDocumentsMs": 3690,
+        "uncompressedCoverMs": 5619,
+        "highLatencyCoverMs": 2392,
+        "unthrottledEngineMs": 542,
         "startupPlaceholderShown": true
       },
       "findings": [],
-      "ms": 14651,
+      "ms": 15228,
       "score": 100
     },
     {
@@ -490,16 +526,16 @@
       "description": "Bytes the site itself serves for a cold report open, raw and gzip-estimated (GitHub Pages compresses text), and the largest files.",
       "metrics": {
         "requests": 62,
-        "rawKiB": 5984,
-        "gzipKiB": 2421,
-        "frameworkGzipKiB": 2173,
+        "rawKiB": 5993,
+        "gzipKiB": 2425,
+        "frameworkGzipKiB": 2177,
         "cssGzipKiB": 93,
         "fontGzipKiB": 110,
         "largest": [
-          "_framework/dotnet.native.lni1myfp24.wasm 487 KiB gz",
-          "_framework/System.Private.CoreLib.8ht0704tve.wasm 480 KiB gz",
+          "_framework/dotnet.native.zgtzza9s78.wasm 487 KiB gz",
+          "_framework/System.Private.CoreLib.vk6btkb53u.wasm 480 KiB gz",
           "_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz",
-          "_framework/Textus.Core.b5r5jmx49b.wasm 167 KiB gz",
+          "_framework/Textus.Core.9q2wxviglz.wasm 167 KiB gz",
           "_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz",
           "_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"
         ]
@@ -510,7 +546,7 @@
           "message": "62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1406,
+      "ms": 1736,
       "score": 100
     },
     {
@@ -540,7 +576,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3185,
+      "ms": 3240,
       "score": 100
     },
     {
@@ -554,7 +590,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 18808,
+      "ms": 20277,
       "score": 100
     },
     {
@@ -568,7 +604,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 22237,
+      "ms": 22625,
       "score": 100
     },
     {
@@ -577,20 +613,20 @@
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 32,
-        "documentSwitchMaxMs": 33,
-        "combinedSwitchMs": 78,
+        "documentSwitchP50Ms": 31,
+        "documentSwitchMaxMs": 35,
+        "combinedSwitchMs": 44,
         "samples": [
-          33,
-          30,
-          33,
-          32,
-          30,
-          30
+          28,
+          31,
+          35,
+          34,
+          27,
+          29
         ]
       },
       "findings": [],
-      "ms": 1490,
+      "ms": 1553,
       "score": 100
     },
     {
@@ -600,22 +636,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1114,
-        "allDocumentsMs": 3876,
-        "documentSwitchMedianMs": 45,
+        "coverMs": 785,
+        "allDocumentsMs": 4337,
+        "documentSwitchMedianMs": 57,
         "documentSwitchSamples": [
-          53,
-          40,
-          42,
-          45
+          65,
+          45,
+          57,
+          55
         ],
-        "combinedViewMs": 784,
-        "combinedDomNodes": 14790,
-        "combinedToDocumentMs": 50,
+        "combinedViewMs": 1154,
+        "combinedDomNodes": 14798,
+        "combinedToDocumentMs": 78,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 4938,
+      "ms": 5858,
       "score": 100
     },
     {
@@ -624,8 +660,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 1389,
-        "queryMs": 56,
+        "allDocumentsSearchedMs": 1625,
+        "queryMs": 60,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -633,7 +669,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 1572,
+      "ms": 1821,
       "score": 100
     },
     {
@@ -648,7 +684,7 @@
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 1622,
+      "ms": 1841,
       "score": 100
     },
     {
@@ -666,7 +702,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 1894,
+      "ms": 1907,
       "score": 100
     },
     {
@@ -682,7 +718,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 6999,
+      "ms": 7082,
       "score": 100
     },
     {
@@ -697,11 +733,11 @@
         "leftMarginPt": 50,
         "rightMarginPt": 50,
         "pdfKiB": 298,
-        "pdfMs": 44,
+        "pdfMs": 38,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2247,
+      "ms": 2337,
       "score": 100
     },
     {
@@ -713,13 +749,13 @@
         "documents": 9,
         "pdfPages": 19,
         "pdfKiB": 293,
-        "pdfMs": 132,
+        "pdfMs": 129,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 1946,
+      "ms": 1852,
       "score": 100
     },
     {
@@ -733,7 +769,7 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1553,
+      "ms": 1651,
       "score": 100
     },
     {
@@ -750,7 +786,7 @@
         "staleExceptions": 0
       },
       "findings": [],
-      "ms": 26,
+      "ms": 28,
       "score": 100
     },
     {
@@ -764,19 +800,20 @@
         "servesTextusShell": true
       },
       "findings": [],
-      "ms": 243,
+      "ms": 183,
       "score": 100
     }
   ],
   "readiness": {
     "ready": false,
     "verdict": "NOT READY FOR PRODUCTION",
-    "p0Met": 60,
-    "p0Total": 113,
+    "p0Met": 59,
+    "p0Total": 118,
     "unmet": [
       "TXT-004",
       "TXT-020",
       "TXT-029",
+      "TXT-035",
       "TXT-037",
       "TXT-038",
       "TXT-070",
@@ -804,7 +841,12 @@
       "TXT-111",
       "TXT-112",
       "TXT-113",
-      "TXT-115"
+      "TXT-115",
+      "TXT-120",
+      "TXT-121",
+      "TXT-122",
+      "TXT-123",
+      "TXT-124"
     ],
     "blocked": [
       "TXT-002",

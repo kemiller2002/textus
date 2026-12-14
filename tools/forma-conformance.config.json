@@ -1,0 +1,577 @@
+{
+ "screenStylesheets": [
+  "web/styles/textus.css",
+  "web/styles/print-preview.css"
+ ],
+ "approvedDependencies": [
+  "@echelon-foundry/design-system",
+  "@echelon-foundry/echelon-theme",
+  "@echelon-foundry/limen",
+  "@echelon-foundry/print-components",
+  "@axe-core/playwright",
+  "@playwright/test",
+  "postcss",
+  "postcss-value-parser"
+ ],
+ "approvedShellAssets": [
+  "vendor/forma/",
+  "vendor/echelon/",
+  "vendor/folio/",
+  "styles/",
+  "main.js"
+ ],
+ "restyledForma": [
+  {
+   "selector": ".tx-article .forma-table-region",
+   "reason": "Layout only: a wide table scrolls inside its region instead of widening the page."
+  },
+  {
+   "selector": ".tx-layout > .forma-doc__aside",
+   "reason": "Layout only: places Forma's aside in the third column of the report grid."
+  },
+  {
+   "selector": ".tx-boundary .forma-eyebrow",
+   "reason": "Outstanding: recolours and respaces the eyebrow at a document boundary. To be removed with the boundary migration."
+  },
+  {
+   "selector": ".tx-footer :is(p, a, button, .forma-button[data-forma-variant])",
+   "reason": "Outstanding: recolours controls in the footer. To be removed when the footer moves to forma-site-footer."
+  },
+  {
+   "selector": ".tx-footer .forma-button",
+   "reason": "Outstanding: recolours buttons in the footer. To be removed when the footer moves to forma-site-footer."
+  },
+  {
+   "selector": ".tx-file-picker .forma-checkbox",
+   "reason": "Layout only: gives each checkbox row Forma's minimum target height."
+  }
+ ],
+ "localComponents": [
+  {
+   "class": "tx-app",
+   "status": "migrate",
+   "forma": "forma-site",
+   "reason": "Re-declares the page surface, text colour and body font that Forma's site shell sets. Moving the root to forma-site also brings Forma's heading and paragraph defaults, which needs a visual pass on every view."
+  },
+  {
+   "class": "tx-main",
+   "status": "gap",
+   "reason": "Removes the focus outline from the main region when it is focused by script after navigation (tabindex -1). Interactive controls keep Forma's indicator."
+  },
+  {
+   "class": "tx-identity__name",
+   "status": "gap",
+   "reason": "Brand name on the print-preview cover. On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component."
+  },
+  {
+   "class": "tx-identity__descriptor",
+   "status": "gap",
+   "reason": "Brand descriptor on the print-preview cover. On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component."
+  },
+  {
+   "class": "tx-nav__disclosure",
+   "status": "migrate",
+   "forma": "forma-disclosure",
+   "reason": "Collapsible document list on narrow screens; Forma's disclosure supplies the summary and rules."
+  },
+  {
+   "class": "tx-outline__disclosure",
+   "status": "migrate",
+   "forma": "forma-disclosure",
+   "reason": "Collapsible section outline; the same pattern as the document list."
+  },
+  {
+   "class": "tx-nav__summary",
+   "status": "migrate",
+   "forma": "forma-disclosure",
+   "reason": "Summary styling of the document-list disclosure."
+  },
+  {
+   "class": "tx-nav__list",
+   "status": "migrate",
+   "forma": "forma-doc__nav",
+   "reason": "Document navigation list. Forma's documentation layout has a navigation region with link styling; the ordinal and state columns need checking against it."
+  },
+  {
+   "class": "tx-nav__ordinal",
+   "status": "gap",
+   "reason": "Document ordinal beside each navigation link. Forma's documentation navigation has no numbered variant."
+  },
+  {
+   "class": "tx-nav__state",
+   "status": "migrate",
+   "forma": "forma-status-lozenge",
+   "reason": "Per-document state label (unavailable, loading) in the navigation."
+  },
+  {
+   "class": "tx-nav__extras",
+   "status": "migrate",
+   "forma": "forma-doc__nav",
+   "reason": "Secondary navigation links (overview, search, status) under the document list."
+  },
+  {
+   "class": "tx-doc-kicker",
+   "status": "migrate",
+   "forma": "forma-eyebrow",
+   "reason": "Colour override on the document eyebrow; the eyebrow's own colour should be used."
+  },
+  {
+   "class": "tx-cover__kicker",
+   "status": "migrate",
+   "forma": "forma-eyebrow",
+   "reason": "Colour override on the cover eyebrow."
+  },
+  {
+   "class": "tx-article",
+   "status": "gap",
+   "reason": "Reading text takes its size and leading from --forma-type-size-body and --forma-type-leading-body on screen. Outside Forma's site shell nothing consumes those tokens (U-010), so a theme could not change body size or leading without this rule. Goes away when the root moves to forma-site.",
+   "upstream": "U-010"
+  },
+  {
+   "class": "tx-generated",
+   "status": "gap",
+   "reason": "Marks text Textus generated (not from the source document) in a muted colour, so the reader can tell it from authored content."
+  },
+  {
+   "class": "tx-figure",
+   "status": "gap",
+   "reason": "Figure caption size and colour inside Markdown content. Forma has a code figure but no image figure pattern."
+  },
+  {
+   "class": "tx-original-link",
+   "status": "migrate",
+   "forma": "forma-button",
+   "reason": "Small link to the source file; a tertiary Forma button or plain link would do."
+  },
+  {
+   "class": "tx-code",
+   "status": "migrate",
+   "forma": "forma-code",
+   "reason": "Code blocks in Markdown content."
+  },
+  {
+   "class": "tx-footnotes",
+   "status": "gap",
+   "reason": "Footnote list separator and size. Forma has no footnote pattern."
+  },
+  {
+   "class": "tx-footnotes-heading",
+   "status": "gap",
+   "reason": "Footnote list heading. Forma has no footnote pattern."
+  },
+  {
+   "class": "tx-footnote-ref",
+   "status": "gap",
+   "reason": "Footnote reference link inside prose. Forma has no footnote pattern."
+  },
+  {
+   "class": "tx-marker",
+   "status": "migrate",
+   "forma": "forma-badge",
+   "reason": "Inline marker for something Textus could not render in place."
+  },
+  {
+   "class": "tx-marker__label",
+   "status": "migrate",
+   "forma": "forma-badge",
+   "reason": "Label inside the inline marker."
+  },
+  {
+   "class": "tx-missing-asset",
+   "status": "migrate",
+   "forma": "forma-inline-message",
+   "reason": "Block shown where a referenced image or file is missing."
+  },
+  {
+   "class": "tx-unsupported",
+   "status": "migrate",
+   "forma": "forma-inline-message",
+   "reason": "Block shown for Markdown that is not rendered (Mermaid, mathematics), with its source."
+  },
+  {
+   "class": "tx-raw-source",
+   "status": "migrate",
+   "forma": "forma-code",
+   "reason": "Raw HTML from the source shown as text."
+  },
+  {
+   "class": "tx-evidence-kind",
+   "status": "migrate",
+   "forma": "forma-badge",
+   "reason": "Short type label on an attachment link."
+  },
+  {
+   "class": "tx-diagnostics",
+   "status": "migrate",
+   "forma": "forma-disclosure",
+   "reason": "Collapsible list of diagnostics for a document."
+  },
+  {
+   "class": "tx-pager",
+   "status": "migrate",
+   "forma": "forma-pagination",
+   "reason": "Previous and next document links."
+  },
+  {
+   "class": "tx-pager__label",
+   "status": "migrate",
+   "forma": "forma-pagination",
+   "reason": "Label inside the previous and next links."
+  },
+  {
+   "class": "tx-cover",
+   "status": "migrate",
+   "forma": "forma-record-header",
+   "reason": "Cover title block: title, subtitle and metadata of the report. Sets its own title typography."
+  },
+  {
+   "class": "tx-combined-head",
+   "status": "migrate",
+   "forma": "forma-record-header",
+   "reason": "Title block of the complete-report view."
+  },
+  {
+   "class": "tx-cover__subtitle",
+   "status": "migrate",
+   "forma": "forma-lead",
+   "reason": "Report subtitle."
+  },
+  {
+   "class": "tx-cover__description",
+   "status": "migrate",
+   "forma": "forma-lead",
+   "reason": "Report description line height."
+  },
+  {
+   "class": "tx-cover__meta",
+   "status": "migrate",
+   "forma": "forma-facts",
+   "reason": "Report metadata under the title."
+  },
+  {
+   "class": "tx-cover__revision",
+   "status": "migrate",
+   "forma": "forma-freshness",
+   "reason": "Source revision line on the cover."
+  },
+  {
+   "class": "tx-coverage",
+   "status": "migrate",
+   "forma": "forma-operation-status",
+   "reason": "How many documents are loaded."
+  },
+  {
+   "class": "tx-combined-toc",
+   "status": "migrate",
+   "forma": "forma-index",
+   "reason": "Contents list of the complete report."
+  },
+  {
+   "class": "tx-cover__contents",
+   "status": "migrate",
+   "forma": "forma-index",
+   "reason": "Contents list on the cover."
+  },
+  {
+   "class": "tx-status-verdict",
+   "status": "migrate",
+   "forma": "forma-alert",
+   "reason": "Overall verdict box on the status page."
+  },
+  {
+   "class": "tx-status-none",
+   "status": "migrate",
+   "forma": "forma-empty-state",
+   "reason": "Muted 'nothing to report' text on the status page."
+  },
+  {
+   "class": "tx-manifest",
+   "status": "migrate",
+   "forma": "forma-code",
+   "reason": "Snapshot manifest and configuration text on the status page."
+  },
+  {
+   "class": "tx-notice",
+   "status": "migrate",
+   "forma": "forma-inline-message",
+   "reason": "Notice bar under the header (new revision available, refresh result)."
+  },
+  {
+   "class": "tx-footer",
+   "status": "migrate",
+   "forma": "forma-site-footer",
+   "reason": "Report footer."
+  },
+  {
+   "class": "tx-footer__brand",
+   "status": "migrate",
+   "forma": "forma-site-footer",
+   "reason": "Brand line in the report footer."
+  },
+  {
+   "class": "tx-plain__main",
+   "status": "migrate",
+   "forma": "forma-site__main",
+   "reason": "Main region of pages outside a report (opening page, errors). Re-declares type that Forma's site shell sets."
+  },
+  {
+   "class": "tx-lead",
+   "status": "migrate",
+   "forma": "forma-lead",
+   "reason": "Lead paragraph on the opening page."
+  },
+  {
+   "class": "tx-home-form",
+   "status": "migrate",
+   "forma": "forma-form",
+   "reason": "Font-size override on the opening-page form."
+  },
+  {
+   "class": "tx-select-form",
+   "status": "migrate",
+   "forma": "forma-form",
+   "reason": "Font-size override on the document-selection form."
+  },
+  {
+   "class": "tx-file-picker",
+   "status": "migrate",
+   "forma": "forma-choice-group",
+   "reason": "Bordered group of document checkboxes."
+  },
+  {
+   "class": "tx-print-picker",
+   "status": "migrate",
+   "forma": "forma-choice-group",
+   "reason": "Bordered group of print-scope choices."
+  },
+  {
+   "class": "tx-selected-list",
+   "status": "migrate",
+   "forma": "forma-ranking",
+   "reason": "Ordered list of chosen documents with move controls."
+  },
+  {
+   "class": "tx-selected__order",
+   "status": "migrate",
+   "forma": "forma-ranking",
+   "reason": "Position number in the chosen-documents list."
+  },
+  {
+   "class": "tx-print-toolbar__title",
+   "status": "gap",
+   "reason": "Title in the print-preview toolbar. Forma has a collection toolbar, which is for filtering a collection, not for a preview."
+  },
+  {
+   "class": "tx-print-scopes",
+   "status": "gap",
+   "reason": "Scope summary in the print-preview toolbar."
+  },
+  {
+   "class": "tx-print-ready",
+   "status": "migrate",
+   "forma": "forma-operation-status",
+   "reason": "'Ready to print' state."
+  },
+  {
+   "class": "tx-print-capability",
+   "status": "migrate",
+   "forma": "forma-inline-message",
+   "reason": "Note about what this browser can print."
+  },
+  {
+   "class": "tx-print-styling",
+   "status": "migrate",
+   "forma": "forma-inline-message",
+   "reason": "Note that the report's styling could not be read."
+  },
+  {
+   "class": "tx-print-stage",
+   "status": "migrate",
+   "forma": "forma-preview-surface",
+   "reason": "The surface the print preview sits on."
+  },
+  {
+   "class": "tx-print-cover",
+   "status": "gap",
+   "reason": "On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component."
+  },
+  {
+   "class": "tx-print-cover__subtitle",
+   "status": "gap",
+   "reason": "On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component."
+  },
+  {
+   "class": "tx-print-cover__meta",
+   "status": "gap",
+   "reason": "On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component."
+  },
+  {
+   "class": "tx-boundary",
+   "status": "gap",
+   "reason": "Rule and label between documents in the complete report and its preview. Forma's separator has no labelled document-boundary form."
+  },
+  {
+   "class": "tx-print-kicker",
+   "status": "gap",
+   "reason": "On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component."
+  },
+  {
+   "class": "tx-source-line",
+   "status": "gap",
+   "reason": "Source path and revision line under a document title. Forma's provenance trail is a multi-step chain, not a one-line citation."
+  },
+  {
+   "class": "tx-print-incomplete",
+   "status": "gap",
+   "reason": "On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component."
+  },
+  {
+   "class": "tx-print-versions",
+   "status": "gap",
+   "reason": "On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component."
+  },
+  {
+   "class": "tx-startup__identity",
+   "status": "migrate",
+   "forma": "forma-app-identity",
+   "reason": "Product name on the startup screen."
+  },
+  {
+   "class": "tx-search__hint",
+   "status": "gap",
+   "reason": "Search results list. Forma 1.6.0 has the search field but no results or highlighted-match pattern.",
+   "upstream": "U-007"
+  },
+  {
+   "class": "tx-search__coverage",
+   "status": "gap",
+   "reason": "Search coverage statement. No Forma search-results pattern.",
+   "upstream": "U-007"
+  },
+  {
+   "class": "tx-search__count",
+   "status": "gap",
+   "reason": "Result count. No Forma search-results pattern.",
+   "upstream": "U-007"
+  },
+  {
+   "class": "tx-search__hit",
+   "status": "gap",
+   "reason": "One search result. No Forma search-results pattern.",
+   "upstream": "U-007"
+  },
+  {
+   "class": "tx-search__link",
+   "status": "gap",
+   "reason": "Link of one search result. No Forma search-results pattern.",
+   "upstream": "U-007"
+  },
+  {
+   "class": "tx-search__place",
+   "status": "gap",
+   "reason": "Section name in a search result. No Forma search-results pattern.",
+   "upstream": "U-007"
+  },
+  {
+   "class": "tx-search__document",
+   "status": "gap",
+   "reason": "Document name in a search result. No Forma search-results pattern.",
+   "upstream": "U-007"
+  },
+  {
+   "class": "tx-search__snippet",
+   "status": "gap",
+   "reason": "Matched text with highlight. No Forma search-results pattern.",
+   "upstream": "U-007"
+  }
+ ],
+ "approvedTokens": [
+  "--tx-anchor-offset",
+  "--tx-compact-target",
+  "--tx-contents-number-column",
+  "--tx-evidence-kind-size",
+  "--tx-identity-mark-size",
+  "--tx-inline-code-size",
+  "--tx-inline-gap",
+  "--tx-input-font-floor",
+  "--tx-manifest-max-block",
+  "--tx-mark-padding",
+  "--tx-marker-label-gap",
+  "--tx-marker-label-size",
+  "--tx-marker-padding",
+  "--tx-nav-number-column",
+  "--tx-pager-item-min",
+  "--tx-preview-callout-rule",
+  "--tx-preview-cover-min",
+  "--tx-preview-cover-title-leading",
+  "--tx-preview-cover-title-size",
+  "--tx-preview-h1-size",
+  "--tx-preview-h2-size",
+  "--tx-preview-h3-size",
+  "--tx-preview-heading-leading",
+  "--tx-preview-leading",
+  "--tx-preview-mark-size",
+  "--tx-preview-page-padding",
+  "--tx-preview-page-width",
+  "--tx-preview-rule-accent",
+  "--tx-preview-warning-rule",
+  "--tx-print-block-padding",
+  "--tx-print-block-space",
+  "--tx-print-boundary-inset",
+  "--tx-print-cover-min",
+  "--tx-print-cover-subtitle-size",
+  "--tx-print-cover-subtitle-space-after",
+  "--tx-print-cover-title-leading",
+  "--tx-print-cover-title-size",
+  "--tx-print-cover-title-space-after",
+  "--tx-print-cover-title-space-before",
+  "--tx-print-display-font",
+  "--tx-print-figure-max-block",
+  "--tx-print-heading",
+  "--tx-print-identity-descriptor-inset",
+  "--tx-print-identity-gap",
+  "--tx-print-identity-name-size",
+  "--tx-print-identity-size",
+  "--tx-print-label-size",
+  "--tx-print-label-tracking",
+  "--tx-print-mark-size",
+  "--tx-print-marker-padding",
+  "--tx-print-meta-column-gap",
+  "--tx-print-meta-inset",
+  "--tx-print-meta-row-gap",
+  "--tx-print-meta-space-after",
+  "--tx-print-notice-size",
+  "--tx-print-page-number-color",
+  "--tx-print-page-number-font",
+  "--tx-print-page-number-size",
+  "--tx-print-rule-accent",
+  "--tx-print-rule-block",
+  "--tx-print-rule-hairline",
+  "--tx-print-rule-identity",
+  "--tx-print-rule-marker",
+  "--tx-print-small-size",
+  "--tx-print-source-line-space",
+  "--tx-print-table-cell-padding",
+  "--tx-print-table-size",
+  "--tx-print-warning-padding",
+  "--tx-print-weight-emphasis",
+  "--tx-progress-max",
+  "--tx-rail-clearance",
+  "--tx-rail-nav-max",
+  "--tx-rail-nav-min",
+  "--tx-rail-offset",
+  "--tx-rail-outline-max",
+  "--tx-rail-outline-min",
+  "--tx-search-measure",
+  "--tx-selected-path-basis",
+  "--tx-status-rule-width",
+  "--tx-underline-offset",
+  "--tx-weight-emphasis"
+ ],
+ "aliasLayers": [
+  {
+   "file": "web/styles/folio-theme-adapter.css",
+   "reason": "Defines two print aliases from Forma brand tokens on the report root, where the brand is scoped, so print follows the active brand. No literal value."
+  }
+ ]
+}
