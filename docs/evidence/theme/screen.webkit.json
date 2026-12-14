@@ -1,0 +1,36 @@
+{
+  "clinic-warm": {
+    "measureToken": "28rem",
+    "readingWidth": "448px",
+    "headingColour": "rgb(59, 29, 10)",
+    "headingFont": "Georgia, Times New Roman, serif",
+    "bodyFontSize": "12px",
+    "rootFontSize": "16px",
+    "surface": "rgb(251, 246, 238)",
+    "pageSurface": "rgb(251, 246, 238)",
+    "accent": "rgb(138, 59, 18)",
+    "inlineStyles": 0,
+    "styleElements": 0,
+    "proseFontSize": "18px",
+    "articleWidth": 448,
+    "mastheadRuleWidth": "2px",
+    "navSpacing": "20px"
+  },
+  "ledger-cool": {
+    "measureToken": "52rem",
+    "readingWidth": "832px",
+    "headingColour": "rgb(11, 42, 51)",
+    "headingFont": "Helvetica Neue, Arial, sans-serif",
+    "bodyFontSize": "12px",
+    "rootFontSize": "16px",
+    "surface": "rgb(243, 248, 249)",
+    "pageSurface": "rgb(243, 248, 249)",
+    "accent": "rgb(15, 92, 110)",
+    "inlineStyles": 0,
+    "styleElements": 0,
+    "proseFontSize": "15px",
+    "articleWidth": 557,
+    "mastheadRuleWidth": "1px",
+    "navSpacing": "14px"
+  }
+}

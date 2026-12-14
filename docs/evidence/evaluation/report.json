@@ -1,8 +1,8 @@
 {
   "meta": {
-    "at": "2026-12-14T03:03:25.347Z",
+    "at": "2026-12-14T04:07:13.383Z",
     "site": "site-dist",
-    "browser": "153.0.8010.12"
+    "browser": "158.0.8127.88"
   },
   "measured": 100,
   "counts": {
@@ -16,10 +16,10 @@
       "id": "functional",
       "title": "Functional completeness",
       "status": "incomplete",
-      "score": 74,
+      "score": 69,
       "measured": 100,
       "p0Met": 25,
-      "p0Total": 42,
+      "p0Total": 48,
       "open": [
         {
           "id": "TXT-004",
@@ -36,8 +36,8 @@
         {
           "id": "TXT-037",
           "gate": "unmet",
-          "note": "Unit, scenario, server, browser, accessibility and print tests run in CI on Chromium. No Firefox or WebKit run; no deployment smoke test because nothing is deployed.",
-          "next": "Add Firefox/WebKit projects; smoke test after B-004."
+          "note": "Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate non-gating job runs the browser tests in Firefox (34 pass, 7 PDF tests skipped) and WebKit (31 pass, 7 skipped, 3 fail). Two WebKit failures are the contents rail: it is painted and looks correct, but it is the forced-open content of a closed disclosure and WebKit reports it as not visible, so whether Safari exposes it to assistive technology is unverified. No deployment smoke test because nothing is deployed.",
+          "next": "Make the wide-screen contents rail a really open disclosure (or a plain list) and re-run WebKit; make the job gating once green; smoke test after B-004."
         },
         {
           "id": "TXT-038",
@@ -122,6 +122,42 @@
           "gate": "blocked",
           "note": "No programmatic contract. Helix Note today produces Typst PDFs from its database and no Markdown (see HELIX-NOTE-INTEGRATION.md).",
           "next": "Registry and host; Helix Note Markdown export."
+        },
+        {
+          "id": "TXT-109",
+          "gate": "blocked",
+          "note": "A report's configuration or address names an approved theme key next to its content source, and changing it needs no build. Choosing a theme repository, ref and path in report settings needs the registry, which does not exist.",
+          "next": "Registry and a protected host (B-012, B-001)."
+        },
+        {
+          "id": "TXT-110",
+          "gate": "unmet",
+          "note": "A standalone variables.css is retrieved at run time at a resolved commit of the approved theme source and checked against the installed Forma and Folio token inventory. A new theme needs no F# change and no rebuild. No manifest form, no separate screen and print files, no theme assets.",
+          "next": "Theme manifest and assets."
+        },
+        {
+          "id": "TXT-112",
+          "gate": "unmet",
+          "note": "Get latest (content only), Get latest styling (theme only, no document fetched or parsed, unchanged revision reuses the applied theme) and Get latest all (both, reported separately) exist and are tested. Get latest file does not exist.",
+          "next": "Get latest file (TXT-085)."
+        },
+        {
+          "id": "TXT-113",
+          "gate": "unmet",
+          "note": "Styling revision, check time and status are shown separately from content. Changed, unchanged, invalid and unavailable are distinguished; the last valid theme is kept on failure; a theme is never applied in part. Print waits for the first theme check and states when it prints without the named theme or with the last valid one. Unauthorized is not distinguished (public sources only), and there are no theme fonts or assets to wait for.",
+          "next": "Unauthorized status with protected mode; theme assets (TXT-110)."
+        },
+        {
+          "id": "TXT-114",
+          "gate": "blocked",
+          "note": "No persisted configuration. Theme state is held per session and keyed by theme key and revision.",
+          "next": "Registry (B-012)."
+        },
+        {
+          "id": "TXT-115",
+          "gate": "unmet",
+          "note": "A fixed snapshot pins content. Its theme still follows the theme source, and Get latest styling is offered on a snapshot.",
+          "next": "Pin theme commit and file hash in the snapshot address and manifest, verifying that the commit belongs to the approved source (fork commits are reachable through the parent repository)."
         }
       ],
       "checks": [
@@ -159,10 +195,10 @@
       "id": "visual",
       "title": "Visual presentation",
       "status": "incomplete",
-      "score": 89,
+      "score": 81,
       "measured": 100,
-      "p0Met": 7,
-      "p0Total": 9,
+      "p0Met": 10,
+      "p0Total": 16,
       "open": [
         {
           "id": "TXT-059",
@@ -175,6 +211,30 @@
           "gate": "unmet",
           "note": "The same directory opens under different trusted brands by link, with no content copied, and brand does not leak between reports (S10/S11). Independent keys and access policies need the registry.",
           "next": "Registry."
+        },
+        {
+          "id": "TXT-102",
+          "gate": "unmet",
+          "note": "Token contract version 1 and a generated inventory (name, default, type, medium, owner) exist and CI keeps the inventory current. Cascade order is documented. No brand asset manifest: a brand or theme cannot yet supply a logo or font file.",
+          "next": "Brand and theme asset manifest for logos and fonts (also needs an approved mark, B-003)."
+        },
+        {
+          "id": "TXT-103",
+          "gate": "unmet",
+          "note": "A report names an approved theme after its brand (brand@theme-key); the theme is retrieved at run time, validated and applied to screen and print with no build and no change to Markdown or markup. There is no registry in which to register a publication, and a snapshot does not pin its theme.",
+          "next": "Registry (B-012); snapshot theme pinning (TXT-115)."
+        },
+        {
+          "id": "TXT-104",
+          "gate": "unmet",
+          "note": "Theme and brand tokens are scoped to the report root and mirrored to the document root so page margin boxes resolve them. Unknown brand, unknown theme, invalid theme and unreachable theme each have a tested fallback, and a theme does not leak to the next report. Dark colour scheme under a theme and dialogs are not verified.",
+          "next": "Verify dark scheme and dialogs under both synthetic themes."
+        },
+        {
+          "id": "TXT-108",
+          "gate": "unmet",
+          "note": "Two synthetic themes differ in typography, spacing, reading width, colours, borders and print geometry. One unchanged report is asserted under both, on what the browser laid out: reading text size (18px and 15px), rendered reading width, spacing, rule width, colours and typeface on screen; page size (A4 and Letter), margins and printed type size in complete PDFs. Refusal of hostile CSS, switch without content fetch, fallback and isolation are tested. In CI the report and themes come from the GitHub double; snapshot theme pinning is unbuilt; WebKit evidence depends on the non-gating cross-browser job.",
+          "next": "Real-GitHub theme run; snapshot pinning; WebKit result."
         }
       ],
       "checks": [
@@ -185,12 +245,19 @@
     {
       "id": "print",
       "title": "Print quality",
-      "status": "verified",
-      "score": 100,
+      "status": "incomplete",
+      "score": 90,
       "measured": 100,
       "p0Met": 4,
-      "p0Total": 4,
-      "open": [],
+      "p0Total": 5,
+      "open": [
+        {
+          "id": "TXT-105",
+          "gate": "unmet",
+          "note": "Print uses Folio's components and tokens; Textus print rules hold no fixed size, margin, gap, rule width or image height. Page size, margins and text position are read back from real PDFs under two themes. Printing with backgrounds disabled and in grayscale is not tested.",
+          "next": "Backgrounds-off and grayscale PDF checks."
+        }
+      ],
       "checks": [
         "print",
         "complete-print"
@@ -233,13 +300,19 @@
       "score": 50,
       "measured": 100,
       "p0Met": 0,
-      "p0Total": 1,
+      "p0Total": 2,
       "open": [
         {
           "id": "TXT-020",
           "gate": "unmet",
           "note": "Automated axe and keyboard tests pass. No manual screen-reader or VoiceOver pass has been recorded, which WCAG 2.2 AA conformance requires.",
           "next": "Manual assistive-technology review on a real device."
+        },
+        {
+          "id": "TXT-106",
+          "gate": "unmet",
+          "note": "Reading width, rail dimensions, control sizes and touch targets are tokens; phone, tablet and desktop layouts and axe checks pass under the built-in brands. Nothing yet stops a theme from choosing low-contrast colours, and text zoom, reflow and reduced motion are not tested under a theme.",
+          "next": "Contrast check on theme colour pairs; zoom and reduced-motion tests under a theme."
         }
       ],
       "checks": [
@@ -251,10 +324,10 @@
       "id": "security",
       "title": "Security",
       "status": "incomplete",
-      "score": 58,
+      "score": 61,
       "measured": 100,
-      "p0Met": 4,
-      "p0Total": 12,
+      "p0Met": 5,
+      "p0Total": 14,
       "open": [
         {
           "id": "TXT-002",
@@ -299,6 +372,12 @@
           "next": "Registry and host."
         },
         {
+          "id": "TXT-111",
+          "gate": "unmet",
+          "note": "The theme is fetched separately from content and parsed in F# as data: only :root blocks of inventory tokens with typed, bounded values; selectors, rules, imports, URLs, unknown tokens and cycles refuse the whole file. Delivery is a constructed stylesheet under the unchanged CSP. A reader can select among approved themes by address for a public directory report; restricting that choice to managers needs the registry.",
+          "next": "Registry-held theme choice (B-012)."
+        },
+        {
           "id": "TXT-119",
           "gate": "blocked",
           "note": "Authenticated retrieval of images and attachments in protected reports.",
@@ -313,10 +392,10 @@
       "id": "deployment",
       "title": "Deployment readiness",
       "status": "blocked",
-      "score": 33,
+      "score": 43,
       "measured": 100,
       "p0Met": 0,
-      "p0Total": 6,
+      "p0Total": 7,
       "open": [
         {
           "id": "TXT-018",
@@ -351,8 +430,14 @@
         {
           "id": "TXT-088",
           "gate": "blocked",
-          "note": "Nothing has been verified against real GitHub or against two external repositories; all evidence is from provider doubles.",
-          "next": "B-004, B-011."
+          "note": "The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site.",
+          "next": "Owner provides two synthetic content repositories (B-011) and enables Pages (B-004)."
+        },
+        {
+          "id": "TXT-116",
+          "gate": "blocked",
+          "note": "The sequence is demonstrated against the GitHub double with the real WASM build: edit only the theme file, Get latest styling, computed styles and PDF change, no content request, same address. Not demonstrated on a deployed shell, with a separate theme repository, through mobile settings, or with theme assets.",
+          "next": "Pages (B-004); registry (B-012); approved theme repository (B-013)."
         }
       ],
       "checks": [
@@ -398,16 +483,16 @@
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
         "firstContentfulPaintMs": 232,
-        "engineReadyMs": 2456,
-        "coverMs": 2943,
-        "allDocumentsMs": 3645,
-        "uncompressedCoverMs": 5783,
-        "highLatencyCoverMs": 2272,
-        "unthrottledEngineMs": 595,
+        "engineReadyMs": 2480,
+        "coverMs": 2954,
+        "allDocumentsMs": 3658,
+        "uncompressedCoverMs": 5818,
+        "highLatencyCoverMs": 2505,
+        "unthrottledEngineMs": 537,
         "startupPlaceholderShown": true
       },
       "findings": [],
-      "ms": 15304,
+      "ms": 15154,
       "score": 100
     },
     {
@@ -416,28 +501,28 @@
       "title": "Payload",
       "description": "Bytes the site itself serves for a cold report open, raw and gzip-estimated (GitHub Pages compresses text), and the largest files.",
       "metrics": {
-        "requests": 61,
-        "rawKiB": 5877,
-        "gzipKiB": 2389,
-        "frameworkGzipKiB": 2145,
-        "cssGzipKiB": 91,
+        "requests": 62,
+        "rawKiB": 5983,
+        "gzipKiB": 2421,
+        "frameworkGzipKiB": 2173,
+        "cssGzipKiB": 93,
         "fontGzipKiB": 110,
         "largest": [
-          "_framework/dotnet.native.ne8ry7lqd5.wasm 487 KiB gz",
-          "_framework/System.Private.CoreLib.c66ix3ks8g.wasm 478 KiB gz",
+          "_framework/dotnet.native.lni1myfp24.wasm 487 KiB gz",
+          "_framework/System.Private.CoreLib.8ht0704tve.wasm 480 KiB gz",
           "_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz",
-          "_framework/Textus.Core.cs616s63hd.wasm 150 KiB gz",
-          "_framework/FSharp.Core.hrndrkddef.wasm 149 KiB gz",
-          "_framework/System.Text.RegularExpressions.bf0n6rknzm.wasm 116 KiB gz"
+          "_framework/Textus.Core.b5r5jmx49b.wasm 167 KiB gz",
+          "_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz",
+          "_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"
         ]
       },
       "findings": [
         {
           "severity": "info",
-          "message": "61 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
+          "message": "62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1955,
+      "ms": 1764,
       "score": 100
     },
     {
@@ -467,7 +552,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3472,
+      "ms": 3113,
       "score": 100
     },
     {
@@ -481,7 +566,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 21552,
+      "ms": 19806,
       "score": 100
     },
     {
@@ -495,7 +580,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 23333,
+      "ms": 22986,
       "score": 100
     },
     {
@@ -504,20 +589,20 @@
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 30,
-        "documentSwitchMaxMs": 40,
-        "combinedSwitchMs": 79,
+        "documentSwitchP50Ms": 32,
+        "documentSwitchMaxMs": 37,
+        "combinedSwitchMs": 68,
         "samples": [
-          40,
-          27,
-          39,
-          29,
-          23,
-          30
+          36,
+          30,
+          37,
+          26,
+          32,
+          31
         ]
       },
       "findings": [],
-      "ms": 1700,
+      "ms": 1795,
       "score": 100
     },
     {
@@ -527,22 +612,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1365,
-        "allDocumentsMs": 5039,
-        "documentSwitchMedianMs": 72,
+        "coverMs": 1169,
+        "allDocumentsMs": 4146,
+        "documentSwitchMedianMs": 53,
         "documentSwitchSamples": [
-          72,
-          60,
-          81,
-          60
+          58,
+          53,
+          49,
+          47
         ],
-        "combinedViewMs": 1102,
-        "combinedDomNodes": 14789,
-        "combinedToDocumentMs": 72,
+        "combinedViewMs": 876,
+        "combinedDomNodes": 14790,
+        "combinedToDocumentMs": 60,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 6561,
+      "ms": 5367,
       "score": 100
     },
     {
@@ -551,8 +636,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 1636,
-        "queryMs": 60,
+        "allDocumentsSearchedMs": 1113,
+        "queryMs": 71,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -560,7 +645,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 1836,
+      "ms": 1316,
       "score": 100
     },
     {
@@ -575,7 +660,7 @@
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 1914,
+      "ms": 1785,
       "score": 100
     },
     {
@@ -593,7 +678,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 2308,
+      "ms": 2161,
       "score": 100
     },
     {
@@ -609,7 +694,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 7263,
+      "ms": 7175,
       "score": 100
     },
     {
@@ -623,12 +708,12 @@
         "pageSizePt": "612×792",
         "leftMarginPt": 50,
         "rightMarginPt": 50,
-        "pdfKiB": 306,
-        "pdfMs": 46,
+        "pdfKiB": 298,
+        "pdfMs": 49,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2558,
+      "ms": 2488,
       "score": 100
     },
     {
@@ -640,13 +725,13 @@
         "documents": 9,
         "pdfPages": 19,
         "pdfKiB": 293,
-        "pdfMs": 176,
+        "pdfMs": 168,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 1858,
+      "ms": 1703,
       "score": 100
     },
     {
@@ -660,21 +745,24 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1929,
+      "ms": 1625,
       "score": 100
     },
     {
       "id": "brand",
       "category": "visual",
-      "title": "Brand hygiene (static)",
-      "description": "Textus CSS uses Forma/Folio tokens, not literal colours or font names, so a brand change needs no CSS change. F# view code emits no inline styles.",
+      "title": "Token hygiene (static)",
+      "description": "Every appearance-affecting value in Textus-owned CSS resolves through a Forma, Folio or Textus custom property; literals exist only in the token layer. No inline styles, style elements, script-written appearance or styled F# output. A static scan is necessary, not sufficient: computed styles and printed output are checked by the browser tests.",
       "metrics": {
-        "stylesheets": 4,
-        "literalValues": 0,
-        "inlineStyleSites": 0
+        "stylesheets": 5,
+        "scripts": 2,
+        "fsharpFiles": 28,
+        "findings": 0,
+        "reviewedExceptions": 0,
+        "staleExceptions": 0
       },
       "findings": [],
-      "ms": 3,
+      "ms": 28,
       "score": 100
     },
     {
@@ -693,15 +781,15 @@
           "message": "The public shell is not deployed: the Pages address returns 404. The owner must enable GitHub Pages (Settings > Pages > Source: GitHub Actions) and re-run the deploy workflow (B-004)."
         }
       ],
-      "ms": 110,
+      "ms": 349,
       "score": 100
     }
   ],
   "readiness": {
     "ready": false,
     "verdict": "NOT READY FOR PRODUCTION",
-    "p0Met": 54,
-    "p0Total": 95,
+    "p0Met": 58,
+    "p0Total": 113,
     "unmet": [
       "TXT-004",
       "TXT-020",
@@ -722,7 +810,18 @@
       "TXT-094",
       "TXT-095",
       "TXT-096",
-      "TXT-097"
+      "TXT-097",
+      "TXT-102",
+      "TXT-103",
+      "TXT-104",
+      "TXT-105",
+      "TXT-106",
+      "TXT-108",
+      "TXT-110",
+      "TXT-111",
+      "TXT-112",
+      "TXT-113",
+      "TXT-115"
     ],
     "blocked": [
       "TXT-002",
@@ -745,6 +844,9 @@
       "TXT-092",
       "TXT-093",
       "TXT-098",
+      "TXT-109",
+      "TXT-114",
+      "TXT-116",
       "TXT-119"
     ],
     "allChecksRun": true

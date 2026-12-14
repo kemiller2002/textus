@@ -2,7 +2,7 @@
 
 Review of the implementation at checkpoint `ba6251d` and of the evidence that claimed it was complete, followed by the remediation carried out in the same pass. Dates: 2026-12-13 to 2026-12-14.
 
-**Verdict: not ready for production.** 54 of 95 P0 requirements are met. 20 have work outstanding in this repository and 21 wait on an owner action or an upstream release. The per-requirement assessment is the [implementation register](IMPLEMENTATION-REGISTER.md), generated from [`readiness.json`](readiness.json), which is also what the evaluation reads; the two cannot disagree.
+**Verdict: not ready for production.** 58 of 113 P0 requirements are met. 31 have work outstanding in this repository and 24 wait on an owner action or an upstream release. (The owner added 18 styling requirements, TXT-099 to TXT-116, after the first pass; 4 are met.) The per-requirement assessment is the [implementation register](IMPLEMENTATION-REGISTER.md), generated from [`readiness.json`](readiness.json), which is also what the evaluation reads; the two cannot disagree.
 
 What works today, verified in CI and against real GitHub: a directory of ordinary Markdown in a public repository opens at runtime as a branded report, each document readable on its own, all together, searchable, and printable to a PDF whose text has been read back. What does not: nothing is deployed, and private reports cannot be read by anyone.
 
@@ -64,6 +64,37 @@ Built in this pass, in the existing architecture: discovery is a pure function i
 | Two independent external content repositories | Not available | B-011 |
 
 Real-GitHub result: [`docs/evidence/real-github/result.md`](../evidence/real-github/result.md).
+
+## Variable-driven styling (owner P0, TXT-099 to TXT-116)
+
+Added by the owner on 2026-12-13. The requirements document itself observed that the existing "brand hygiene 100/100" check looked only at colours and fonts. That was correct: the review found 185 literal visual values in Textus-owned rules, most of them in the print stylesheet.
+
+| What was found | What was done | Evidence |
+|---|---|---|
+| 185 literals at points of use, and literal `var()` fallbacks that had drifted apart | One token layer, `web/styles/tokens.css` (84 tokens). Every other rule consumes tokens. Screenshots and PDF facts were compared before and after and did not change. | `tools/token-hygiene.mjs`: 0 findings, empty exception list |
+| The hygiene check was a colour and font grep | A PostCSS-based check over CSS, HTML, the browser adapter and F#, with a self-test that injects each kind of violation. It gates CI and the evaluation. | CI step "Token hygiene" |
+| Brands were compiled in; styling could not change without a build | Runtime themes: a file of token definitions in an approved source, validated as data in F#, applied through one governed capability under the unchanged CSP. Get latest styling and Get latest all. | `ThemeTests` (22), `theme.spec` (6) |
+| The first theme test would have passed on token text alone | It now asserts what the browser laid out and what the PDF measures. That exposed two upstream limits (U-010, U-011) and one defect of mine: a screen type-size rule that leaked into print, found by the page count changing and corrected. | `docs/evidence/theme/` |
+| The validator inferred token types from names and misjudged rule widths as colours | The inference was checked against the shipped default of all 614 tokens and corrected. | `ThemeTests` "a rule or border accent is a width" |
+| Reflection-based JSON in the theme encoder passed the F# tests and failed in the trimmed WebAssembly build | Explicit encoding. This is the kind of defect only the browser tests catch. | `theme.spec` |
+
+What remains is in the register: no registry, so the theme source is one approved directory rather than a per-report setting (B-012, B-013); no theme manifests, logos or fonts; snapshots do not pin a theme; nothing stops a theme choosing low-contrast colours; no deployed demonstration (B-004).
+
+## Cross-browser result (first completed run)
+
+The Firefox and WebKit job completed for the first time during the styling work. It does not gate.
+
+| Engine | Passed | Skipped (PDF tests, Chromium only) | Failed |
+|---|---:|---:|---:|
+| Firefox | 34 | 7 | 0 |
+| WebKit | 31 | 7 | 3 |
+
+Theme tests pass in both engines with the same computed values as Chromium (`docs/evidence/theme/screen.firefox.json`, `screen.webkit.json`).
+
+The three WebKit failures:
+
+- **Startup test** — a test-harness difference, not a product defect: WebKit holds the load event, and then screenshots, while the test withholds the engine module. The assertions on the startup message pass; the test was adjusted and is expected to pass on the next run.
+- **S01 and S07 (contents rail)** — a real finding, **R-19, medium**. On wide screens the contents rail is the content of a closed `<details>`, forced visible with `::details-content { content-visibility: visible }`. WebKit paints it correctly (the failure screenshot shows the rail as designed) but reports the links as not visible, so the automated click never happens. A sighted pointer user is probably unaffected; whether Safari and VoiceOver expose a closed disclosure's forced-visible content is not verified and should not be assumed. The phone layout is not affected: there the reader opens the disclosure in the ordinary way. Remedy: on wide screens the rail should be a really open disclosure or a plain list, decided without CSS overriding the closed state. Not yet changed, because it cannot be checked in WebKit from this environment except through CI.
 
 ## Second requirements review
 

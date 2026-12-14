@@ -14,6 +14,8 @@ Severity: **high** exposes protected content or makes a protected function unusa
 | SR-006 | Low | No transport-security header from the application | Open |
 | SR-007 | Low | The shell's parsed-document cache is unbounded | Open |
 | SR-008 | Info | A symbolic link in a directory is treated as a document | Open |
+| SR-009 | Low | A reader can select any approved theme for a public directory report by address | Open, by design until the registry exists |
+| SR-010 | Info | A theme cannot be pinned to a commit taken from a link without proving the commit belongs to the approved source | Open; pinning not built |
 
 ## SR-001 Unrelated files under the report root were served (fixed)
 
@@ -48,6 +50,16 @@ Every authorized request makes GitHub API calls with the installation token and 
 - **SR-006.** The host sets `X-Robots-Tag`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and on API responses `Cache-Control: no-store, private`, `X-Content-Type-Options: nosniff`, `Vary: Authorization`; assets add `Content-Security-Policy: default-src 'none'; sandbox`. It does not set `Strict-Transport-Security`; the deployment guide should require it at the host or proxy.
 - **SR-007.** Public sessions cache parsed documents in memory by blob and parser version with no bound (TXT-094). Memory only, public content only, discarded with the tab.
 - **SR-008.** Git reports a symbolic link as a blob; directory discovery would show the link's target path as a one-line document. No traversal results (GitHub serves the link text, not the target), but it is wrong (TXT-076).
+
+## SR-009, SR-010 Runtime themes
+
+A theme is styling retrieved at run time, so it was reviewed as its own trust boundary (TXT-111).
+
+- **What a theme can do.** Set values of the 614 known custom properties. It cannot add a selector, a rule, an import, a font face or a URL: `Theme.parse` accepts only `:root` blocks of known tokens with restricted characters and functions, and refuses the whole file on any error. Only (token, value, medium) triples reach the browser, where each is set with `setProperty` on one constructed stylesheet, so a value cannot close the rule or open another. The CSP is unchanged (`style-src 'self'`). Tested in F# with selectors, `@import`, `@font-face`, `url()`, `</style><script>`, `expression()`, `attr()`, unbalanced parentheses, unknown tokens, cycles and oversized files, and in the browser with a foreign rule and an `@import` beside valid definitions.
+- **What a theme can still do.** Choose poor colours, including low contrast or text the colour of its background, and very large or small sizes within bounds. That is a legibility risk, not an injection risk; contrast checking is outstanding (TXT-106).
+- **Where a theme can come from.** One approved source, compiled in. The address supplies a key matching `[a-z0-9-]`, never a path, repository or URL; `..`, encoded separators and full URLs are refused before any request.
+- **SR-009.** With no registry there are no managers, so the theme key of a public directory report is part of its address and a reader may change it to another approved theme. They cannot leave the approved set. TXT-111 asks that only managers choose; that needs the registry (B-012).
+- **SR-010.** GitHub serves a commit from any fork through the parent repository's address. Content pinning is unaffected (the reader already chooses the content source), but a theme pinned by commit from a link could name a fork's commit and so leave the approved source while appearing to stay in it. Snapshot theme pinning (TXT-115) must verify ancestry before it is built; it is not built.
 
 ## What was checked and found sound
 

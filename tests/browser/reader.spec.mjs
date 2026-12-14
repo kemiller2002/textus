@@ -17,7 +17,7 @@ const DOCUMENTS = [
   ["10-conclusions", "Conclusions"],
 ];
 
-test("startup is never blank before WebAssembly is ready", async ({ page, site, github }) => {
+test("startup is never blank before WebAssembly is ready", async ({ page, site, github, browserName }) => {
   void github;
   // Hold the engine back so the pre-WASM state can be observed.
   let release;
@@ -28,7 +28,8 @@ test("startup is never blank before WebAssembly is ready", async ({ page, site, 
   const startup = page.locator("#tx-startup");
   await expect(startup).toBeVisible();
   await expect(startup).toContainText("Opening the report reader");
-  await page.screenshot({ path: `${SHOTS}/00-startup.png` });
+  // WebKit cannot take a screenshot while the withheld module is pending.
+  if (browserName === "chromium") await page.screenshot({ path: `${SHOTS}/00-startup.png` });
   release();
   await expect(page.locator(".tx-app")).toBeVisible();
   await expect(startup).toHaveCount(0);
