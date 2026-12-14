@@ -502,6 +502,28 @@ let snapshotText (model: Model) =
     |> Option.bind publicationOf
     |> Option.map (fun p -> Snapshot.manifest versions model.Now p (Validation.summarize p))
 
+/// Begins checking the source for a newer revision. The displayed session
+/// stays in place until the check settles (see `settleIncoming`).
+let private startRefresh (model: Model) (session: Session) now =
+    let incoming, model, effects = newSession model session.Source now
+    let incoming, model, more = advance model incoming
+    { model with Incoming = Some incoming; Notice = Some "Checking the source for changes..." }, effects @ more
+
+/// True when a living report's revision was resolved longer ago than its
+/// configured cache duration (TXT-009). A duration of zero disables the
+/// automatic check; pinned reports never go stale. Unreadable clock values
+/// are treated as fresh: a reader can always check manually.
+let isStale (now: string) (session: Session) =
+    let instant (text: string) =
+        match DateTimeOffset.TryParse(text, Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.RoundtripKind) with
+        | true, value -> Some value
+        | _ -> None
+
+    match configOf session, session.ResolvedAt |> Option.bind instant, instant now with
+    | Some config, Some resolved, Some current when config.Refresh.Policy = RevisionPolicy.Living && config.Refresh.CacheDurationSeconds > 0 ->
+        (current - resolved).TotalSeconds >= float config.Refresh.CacheDurationSeconds
+    | _ -> false
+
 /// The report definition as YAML, for keeping a report assembled in the
 /// browser. Only the reader who already has the report sees it; it is never
 /// placed in an address.
@@ -540,10 +562,7 @@ let private activate (model: Model) name (key: string) (value: string option) (f
         | _ -> { model with Notice = Some "Choose at least one Markdown document." }, []
     | "refresh" ->
         match model.Session with
-        | Some session when model.Incoming.IsNone ->
-            let incoming, model, effects = newSession model session.Source now
-            let incoming, model, more = advance model incoming
-            { model with Incoming = Some incoming; Notice = Some "Checking the source for changes..." }, effects @ more
+        | Some session when model.Incoming.IsNone -> startRefresh model session now
         | _ -> model, []
     | "retry" ->
         match model.Session with
@@ -604,7 +623,15 @@ let update (now: string) (msg: Msg) (model: Model) : Model * Effect list =
                 let previous = model.Route
                 let model, effects = enterRoute model route now
                 let reveal = if previous <> route then revealFor route else None
-                withReveal model reveal, effects
+                let model = withReveal model reveal
+
+                // Navigating within a living report whose revision is older
+                // than its cache duration revalidates the source (TXT-009).
+                match model.Session with
+                | Some session when model.Incoming.IsNone && isStale now session ->
+                    let model, more = startRefresh model session now
+                    model, effects @ more
+                | _ -> model, effects
         | Msg.Answered (correlation, result) ->
             match model.Pending.TryFind correlation with
             | None -> model, [] // cancelled or stale
