@@ -1,0 +1,89 @@
+/* Professional Report — a neutral, document-first publication theme.
+   Only published Forma screen tokens and Folio print tokens are defined.
+   Textus retrieves this file at runtime; no component rules or imports.
+   This is a publication style, not an official Helix Note brand identity. */
+:root {
+  --forma-color-surface-primary: #ffffff;
+  --forma-color-surface-secondary: #f3f6f7;
+  --forma-color-surface-raised: #ffffff;
+  --forma-color-surface-elevated: #ffffff;
+  --forma-color-surface-sunken: #edf1f3;
+  --forma-color-surface-chrome: #f5f7f8;
+  --forma-color-surface-inverse: #20333b;
+  --forma-color-surface-inverse-secondary: #304751;
+  --forma-color-text-primary: #24333b;
+  --forma-color-text-heading: #172c36;
+  --forma-color-text-secondary: #455963;
+  --forma-color-text-muted: #52636c;
+  --forma-color-text-on-chrome: #24333b;
+  --forma-color-text-on-secondary-surface: #24333b;
+  --forma-color-text-inverse: #ffffff;
+  --forma-color-accent-primary: #145d69;
+  --forma-color-accent-hover: #104653;
+  --forma-color-accent-secondary: #78552d;
+  --forma-color-border-subtle: #d3dde1;
+  --forma-color-border-functional: #73828b;
+  --forma-color-focus-ring: #145d69;
+  --forma-color-focus-gap: #ffffff;
+  --forma-type-family-display: Georgia, "Times New Roman", serif;
+  --forma-type-family-body: "Helvetica Neue", Arial, sans-serif;
+  --forma-type-size-body: 1.0625rem;
+  --forma-type-size-h1: clamp(2rem, 3.3vw, 2.75rem);
+  --forma-type-size-h2: clamp(1.4rem, 2.2vw, 1.75rem);
+  --forma-type-size-h3: 1.25rem;
+  --forma-type-size-h4: 1.125rem;
+  --forma-type-size-statement: clamp(2rem, 3.4vw, 3rem);
+  --forma-type-size-lead: 1.2rem;
+  --forma-type-size-small: 0.875rem;
+  --forma-type-size-label: 0.8125rem;
+  --forma-type-leading-body: 1.65;
+  --forma-type-leading-heading: 1.2;
+  --forma-type-leading-lead: 1.45;
+  --forma-type-weight-body: 400;
+  --forma-type-weight-heading: 600;
+  --forma-type-weight-label: 600;
+  --forma-type-weight-nav: 500;
+  --forma-type-weight-strong: 700;
+  --forma-type-tracking-label: 0.045em;
+  --forma-type-tracking-display: -0.018em;
+  --forma-layout-measure: 46rem;
+  --forma-layout-measure-narrow: 33rem;
+  --forma-layout-width-wide: 90rem;
+  --forma-layout-gutter: 1rem;
+  --forma-layout-grid-gap: 2rem;
+  --forma-layout-block-space: 1.25rem;
+  --forma-layout-section-space: 2rem;
+  --forma-layout-stack-space: 0.75rem;
+  --forma-layout-target-min: 2.75rem;
+  --forma-space-1: 0.25rem;
+  --forma-space-2: 0.5rem;
+  --forma-space-3: 0.75rem;
+  --forma-space-4: 1rem;
+  --forma-space-5: 1.5rem;
+  --forma-space-6: 2rem;
+  --forma-space-7: 3rem;
+  --forma-space-8: 4rem;
+  --forma-shape-border-width: 1px;
+  --forma-shape-border-width-accent: 3px;
+  --forma-shape-radius: 0.25rem;
+}
+
+@media print {
+  :root {
+    --forma-color-surface-primary: #ffffff;
+    --forma-color-surface-secondary: #f4f6f7;
+    --forma-color-text-primary: #17242b;
+    --forma-color-text-heading: #172c36;
+    --forma-color-text-secondary: #455963;
+    --forma-color-accent-primary: #145d69;
+    --ef-print-page-size: Letter;
+    --ef-print-page-margin: 0.75in;
+    --ef-print-font-size: 11pt;
+    --ef-print-line-height: 1.5;
+    --ef-print-text: #17242b;
+    --ef-print-muted: #455963;
+    --ef-print-rule: #73828b;
+    --ef-print-accent: #145d69;
+    --ef-print-surface: #f4f6f7;
+  }
+}
