@@ -46,6 +46,15 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends poppler-utils
           node tools/evaluate.mjs --strict
+      - name: Keep the built site (lets reviewers run browser checks without the .NET SDK)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: site-dist
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Keep visual evidence
         if: always()
         uses: actions/upload-artifact@v4
