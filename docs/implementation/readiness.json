@@ -389,11 +389,12 @@
    "id": "TXT-035",
    "priority": "P0",
    "category": "security",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Engine/Bridge.fs` (`Credentials Omit`); `Server/GitHubPorts.fs` (Fides `ServiceToken.mint`, one repository, `contents`/`metadata` read)",
-   "evidence": "\"a report route requests GitHub without credentials\"; server \"logs never carry tokens\"",
-   "note": "No credentials in the browser; installation tokens server-side."
+   "status": "partial",
+   "gate": "unmet",
+   "files": "`Engine/Bridge.fs` (`Credentials Omit`, `headersOf`); `Core/Provider.fs` (`GitHub.authorize`); `Server/GitHubPorts.fs` (Fides `ServiceToken.mint`, one repository, `contents`/`metadata` read)",
+   "evidence": "\"a report route requests GitHub without credentials\"; TokenTests (13); `tests/browser/token.spec.mjs`; server \"logs never carry tokens\"",
+   "note": "Textus ships no credential, and none appears in source, configuration, addresses, storage, cache keys or logs; server-side installation tokens are tested. By owner direction (D-024) a reader may enter their own GitHub personal access token to read a private repository: it is held in the tab's memory and sent only to api.github.com. That is a repository credential in the browser, so this requirement is not met as written while the stopgap exists (SR-011).",
+   "next": "Owner amends TXT-035 to admit a reader-supplied token, or the stopgap is withdrawn once protected sign-in is deployed (B-001, B-002, B-007)."
   },
   {
    "id": "TXT-036",

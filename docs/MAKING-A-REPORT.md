@@ -2,7 +2,7 @@
 
 For an author with a phone and a GitHub repository. No terminal, no build, no configuration file.
 
-Textus is at **https://textus.echelonfoundry.com/**. The steps below are tested in CI at an iPhone 13 viewport (`tests/browser/directory.spec.mjs`) and were checked on that address against real GitHub (`tools/verify-real-github.mjs --site`). Only public repositories can be read; private reports are not available yet.
+Textus is at **https://textus.echelonfoundry.com/**. The steps below are tested in CI at an iPhone 13 viewport (`tests/browser/directory.spec.mjs`) and were checked on that address against real GitHub (`tools/verify-real-github.mjs --site`). Public repositories need nothing. A private repository of your own can be read by entering a GitHub token (see below); private reports for other readers are not available yet.
 
 ## The short version
 
@@ -57,9 +57,26 @@ Press **Choose documents** instead of **Open as a report** to tick the files you
 
 **Report status → Keep this report → Copy configuration** gives a `textus.report.yaml` that reproduces the report. Commit it to the directory to fix the title, subtitle, order, required images and brand for everyone; the report then opens from the configuration instead of discovery. The configuration never contains a password, token or key, and Textus refuses a configuration that tries to.
 
+## Reading a private repository of your own
+
+This is a stopgap for the person who owns the repository, until sign-in exists. It does not let you share a private report with anyone else.
+
+1. On GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Choose **Only select repositories** and pick the one repository. Under **Repository permissions** set **Contents** to **Read-only**. Give it a short expiry. Grant nothing else.
+2. On the Textus opening page, under **Private repositories**, paste the token and press **Use token in this tab**.
+3. Paste the repository or directory address above it and press **Open as a report**.
+
+What to expect:
+
+- The token stays in that tab's memory. It is not stored, not put in the address, and sent only to `api.github.com`. Reloading or closing the tab forgets it, and you enter it again. **Forget token** removes it at once, with everything read with it.
+- An address you copy does not contain the token. Someone else opening it sees "not found" unless they enter a token of their own that can read the repository. The address does name the repository and path.
+- Images and attachments in a private repository are not shown.
+- Do not use a token with wider access than one repository, read-only. If a token may have leaked, revoke it on GitHub.
+
+This was tested against a stand-in for GitHub (`tests/browser/token.spec.mjs`), not with a real token. The security limits are in [SECURITY-REVIEW.md](implementation/SECURITY-REVIEW.md) (SR-011).
+
 ## Limits you should know
 
-- **Public repositories only**, until a protected server is hosted and sign-in is deployed (blockers B-001, B-002, B-007). Do not put private, medical, legal or client material in a public repository to make it readable.
+- **Private reports for other readers are not available**, until a protected server is hosted and sign-in is deployed (blockers B-001, B-002, B-007). Do not put private, medical, legal or client material in a public repository to make it readable.
 - **GitHub allows 60 anonymous requests an hour** from one network address. Opening a report costs two; documents and images do not count. A busy shared network can still run out, and Textus says so when it does.
 - **About 250 documents** is the practical ceiling today. A 60-document report is fully loaded in about six seconds; 250 takes about 46 seconds; 1,000 does not finish (see [performance](evidence/PERFORMANCE.md)).
 - **Mermaid diagrams and mathematics** are shown as their source text, not drawn.

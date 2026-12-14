@@ -38,7 +38,14 @@ const commitSha = (files, salt) =>
     .digest("hex");
 
 export class GitHubDouble {
-  constructor({ owner, repository, ref = "main", files }) {
+  /**
+   * With `token`, the repository is private: it answers only API requests
+   * that bear that token, and is "not found" to everything else, raw host
+   * included, as GitHub is.
+   */
+  constructor({ owner, repository, ref = "main", files, token = null }) {
+    this.token = token;
+    this.credentialed = []; // { url, authorization } for every request that carried one
     this.owner = owner;
     this.repository = repository;
     this.ref = ref;
@@ -73,6 +80,10 @@ export class GitHubDouble {
     await context.route("https://raw.githubusercontent.com/**", (route) => this.#raw(route));
   }
 
+  /** For tests that place several repositories on the same hosts. */
+  handleApi(route) { return this.#api(route); }
+  handleRaw(route) { return this.#raw(route); }
+
   async #reply(route, status, body, headers = {}) {
     if (this.delayMs > 0) await new Promise((r) => setTimeout(r, this.delayMs));
     await route.fulfill({ status, body, headers: { ...CORS, ...headers } });
@@ -80,9 +91,17 @@ export class GitHubDouble {
 
   async #api(route) {
     const request = route.request();
-    if (request.method() === "OPTIONS") return this.#reply(route, 204, "", { "access-control-allow-headers": "accept" });
+    if (request.method() === "OPTIONS") return this.#reply(route, 204, "", { "access-control-allow-headers": "accept, authorization" });
     const url = new URL(request.url());
     this.requests.push(url.href);
+    const authorization = request.headers()["authorization"] ?? null;
+    if (authorization !== null) this.credentialed.push({ url: url.href, authorization });
+    const own = url.pathname.startsWith(`/repos/${this.owner}/${this.repository}/`);
+    if (this.token !== null && own && authorization !== `Bearer ${this.token}`) {
+      return authorization === null
+        ? this.#reply(route, 404, JSON.stringify({ message: "Not Found" }), { "content-type": "application/json" })
+        : this.#reply(route, 401, JSON.stringify({ message: "Bad credentials" }), { "content-type": "application/json" });
+    }
     if (this.rateLimited) {
       return this.#reply(route, 403, JSON.stringify({ message: "API rate limit exceeded" }), {
         "content-type": "application/json", "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1893456000",
@@ -109,12 +128,24 @@ export class GitHubDouble {
         .map(([p, bytes]) => ({ path: p.slice(prefix.length), mode: "100644", type: "blob", sha: blobSha(bytes), size: bytes.length }));
       return this.#reply(route, 200, JSON.stringify({ sha, tree, truncated: false }), { "content-type": "application/json" });
     }
+    if (path.startsWith(`${base}/contents/`)) {
+      // The contents endpoint with the raw media type returns the file itself.
+      const file = path.slice(`${base}/contents/`.length);
+      const bytes = this.commits.get(url.searchParams.get("ref") ?? this.head)?.[file];
+      if (this.failures.has(file)) return this.#reply(route, this.failures.get(file), "failure");
+      return bytes === undefined || request.headers()["accept"] !== "application/vnd.github.raw+json"
+        ? this.#reply(route, 404, JSON.stringify({ message: "Not Found" }), { "content-type": "application/json" })
+        : this.#reply(route, 200, bytes, { "content-type": "application/vnd.github.raw+json; charset=utf-8" });
+    }
     return this.#reply(route, 404, JSON.stringify({ message: "Not Found" }), { "content-type": "application/json" });
   }
 
   async #raw(route) {
     const url = new URL(route.request().url());
     this.requests.push(url.href);
+    const authorization = route.request().headers()["authorization"] ?? null;
+    if (authorization !== null) this.credentialed.push({ url: url.href, authorization });
+    if (this.token !== null && url.pathname.startsWith(`/${this.owner}/${this.repository}/`)) return this.#reply(route, 404, "404: Not Found");
     const parts = decodeURIComponent(url.pathname).split("/").slice(1);
     const [owner, repository, sha, ...rest] = parts;
     const path = rest.join("/");

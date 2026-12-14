@@ -1,10 +1,10 @@
 # Textus evaluation
 
-Generated 2026-12-14T12:47:40.827Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-14T13:27:31.144Z by `tools/evaluate.mjs` against `site-dist` (Chromium 153.0.8010.12).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
-60 of 113 P0 requirements are met. 31 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115); 22 wait on an owner action or an upstream release (TXT-002, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
+59 of 113 P0 requirements are met. 32 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-035, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115); 22 wait on an owner action or an upstream release (TXT-002, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
 
 A category's score is the lower of what was measured and the share of its P0 requirements that are met (a requirement that is partly built and tested but not accepted counts half; a planned or wholly blocked one counts nothing). Requirement status comes from [`readiness.json`](../../implementation/readiness.json).
 
@@ -16,7 +16,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | Print quality | incomplete | 90 | 100 | 4/5 | TXT-105 |
 | Runtime performance | incomplete | 80 | 100 | 3/5 | TXT-094, TXT-095 |
 | Accessibility | incomplete | 50 | 100 | 0/2 | TXT-020, TXT-106 |
-| Security | incomplete | 61 | 100 | 5/14 | TXT-002, TXT-033, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-111, TXT-119 |
+| Security | incomplete | 57 | 100 | 4/14 | TXT-002, TXT-033, TXT-035, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-111, TXT-119 |
 | Deployment readiness | blocked | 64 | 100 | 2/7 | TXT-044, TXT-078, TXT-079, TXT-088, TXT-116 |
 | Operational usability | incomplete | 60 | — | 2/5 | TXT-074, TXT-081, TXT-090 |
 
@@ -62,6 +62,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-106 | unmet | Reading width, rail dimensions, control sizes and touch targets are tokens; phone, tablet and desktop layouts and axe checks pass under the built-in brands. Nothing yet stops a theme from choosing low-contrast colours, and text zoom, reflow and reduced motion are not tested under a theme. | Contrast check on theme colour pairs; zoom and reduced-motion tests under a theme. |
 | TXT-002 | blocked | Public repositories work. Private repositories: server tested, but the browser cannot sign in (B-007) and nothing is hosted (B-001, B-002). | Wire Fides.Client into the shell; owner provides host and GitHub App. |
 | TXT-033 | blocked | Server authorization tested on every route. The browser shell sends no bearer token, so no reader can sign in (B-007). Not deployed. | Fides.Client sign-in in the shell; hosting (B-001). |
+| TXT-035 | unmet | Textus ships no credential, and none appears in source, configuration, addresses, storage, cache keys or logs; server-side installation tokens are tested. By owner direction (D-024) a reader may enter their own GitHub personal access token to read a private repository: it is held in the tab's memory and sent only to api.github.com. That is a repository credential in the browser, so this requirement is not met as written while the stopgap exists (SR-011). | Owner amends TXT-035 to admit a reader-supplied token, or the stopgap is withdrawn once protected sign-in is deployed (B-001, B-002, B-007). |
 | TXT-045 | blocked | Server-side leak tests pass, including the asset admission fix (SR-001, TXT-075). Cannot be confirmed end to end without a deployment. | After B-001/B-002/B-007. |
 | TXT-067 | blocked | Server routes deny by default. Not usable end to end (B-001, B-002, B-007). | As TXT-033. |
 | TXT-075 | unmet | The protected server authorizes every listing, document and asset request and no longer serves a file merely because it is under the report root (SR-001). It still admits any servable file under a declared `assetRoots` directory, which is a declared prefix rather than a resolved reference, and it has no directory discovery at all. | Server-side directory discovery; admit only assets declared or referenced by an included document. |
@@ -107,13 +108,13 @@ Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 224 |
-| engineReadyMs | 2498 |
-| coverMs | 2642 |
-| allDocumentsMs | 3544 |
-| uncompressedCoverMs | 5696 |
-| highLatencyCoverMs | 2206 |
-| unthrottledEngineMs | 496 |
+| firstContentfulPaintMs | 320 |
+| engineReadyMs | 2446 |
+| coverMs | 2686 |
+| allDocumentsMs | 3468 |
+| uncompressedCoverMs | 5694 |
+| highLatencyCoverMs | 2365 |
+| unthrottledEngineMs | 503 |
 | startupPlaceholderShown | true |
 
 No findings.
@@ -125,12 +126,12 @@ Bytes the site itself serves for a cold report open, raw and gzip-estimated (Git
 | Metric | Value |
 |---|---|
 | requests | 62 |
-| rawKiB | 5984 |
-| gzipKiB | 2421 |
-| frameworkGzipKiB | 2173 |
+| rawKiB | 5995 |
+| gzipKiB | 2425 |
+| frameworkGzipKiB | 2177 |
 | cssGzipKiB | 93 |
 | fontGzipKiB | 110 |
-| largest | `["_framework/dotnet.native.lni1myfp24.wasm 487 KiB gz","_framework/System.Private.CoreLib.8ht0704tve.wasm 480 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/Textus.Core.b5r5jmx49b.wasm 167 KiB gz","_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz","_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"]` |
+| largest | `["_framework/dotnet.native.zgtzza9s78.wasm 487 KiB gz","_framework/System.Private.CoreLib.vk6btkb53u.wasm 480 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/Textus.Core.cgsvs6lohd.wasm 167 KiB gz","_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz","_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"]` |
 
 - **info** 62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)
 
@@ -181,9 +182,9 @@ Time from activating a contents link or the next-document control to the new doc
 | Metric | Value |
 |---|---|
 | documentSwitchP50Ms | 32 |
-| documentSwitchMaxMs | 33 |
-| combinedSwitchMs | 78 |
-| samples | `[33,30,33,32,30,30]` |
+| documentSwitchMaxMs | 34 |
+| combinedSwitchMs | 61 |
+| samples | `[27,24,34,31,33,32]` |
 
 No findings.
 
@@ -194,13 +195,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1114 |
-| allDocumentsMs | 3876 |
-| documentSwitchMedianMs | 45 |
-| documentSwitchSamples | `[53,40,42,45]` |
-| combinedViewMs | 784 |
+| coverMs | 647 |
+| allDocumentsMs | 3852 |
+| documentSwitchMedianMs | 42 |
+| documentSwitchSamples | `[51,42,42,41]` |
+| combinedViewMs | 810 |
 | combinedDomNodes | 14790 |
-| combinedToDocumentMs | 50 |
+| combinedToDocumentMs | 56 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -211,8 +212,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1389 |
-| queryMs | 56 |
+| allDocumentsSearchedMs | 894 |
+| queryMs | 51 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -275,8 +276,8 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | pageSizePt | 612×792 |
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
-| pdfKiB | 298 |
-| pdfMs | 44 |
+| pdfKiB | 301 |
+| pdfMs | 37 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -290,7 +291,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 19 |
 | pdfKiB | 293 |
-| pdfMs | 132 |
+| pdfMs | 129 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |

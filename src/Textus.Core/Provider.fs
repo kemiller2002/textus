@@ -46,11 +46,13 @@ type TreeListing =
       /// The provider truncated the listing: completeness cannot be claimed.
       Truncated: bool }
 
-/// A request the host performs. `Accept` is the only header used; public
-/// requests carry no credentials.
+/// A request the host performs. Public requests carry no credentials. A
+/// reader's own GitHub token, when they have entered one for this tab, is
+/// carried in `Bearer` and only ever on requests to the GitHub API host.
 type Request =
     { Url: string
       Accept: string option
+      Bearer: string option
       /// Text body expected (vs JSON).
       Text: bool }
 
@@ -74,6 +76,7 @@ module GitHub =
     let commitRequest owner repository gitRef =
         { Url = $"https://api.github.com/repos/{owner}/{repository}/commits/{encodeRef gitRef}"
           Accept = Some "application/vnd.github.sha"
+          Bearer = None
           Text = true }
 
     let treeRequest owner repository (sha: string) (root: string) =
@@ -81,6 +84,7 @@ module GitHub =
 
         { Url = $"https://api.github.com/repos/{owner}/{repository}/git/trees/{treeish}?recursive=1"
           Accept = Some "application/vnd.github+json"
+          Bearer = None
           Text = false }
 
     let rawUrl owner repository (sha: string) (path: string) =
@@ -89,7 +93,48 @@ module GitHub =
     let rawRequest owner repository sha path =
         { Url = rawUrl owner repository sha path
           Accept = None
+          Bearer = None
           Text = true }
+
+    let private apiHost = "https://api.github.com/"
+    let private rawHost = "https://raw.githubusercontent.com/"
+
+    // Fine-grained and classic personal tokens. The restricted alphabet also
+    // keeps anything pasted here from ever forming a second header.
+    let private tokenShape = Regex("^(github_pat_|ghp_)[A-Za-z0-9_]{20,255}$")
+
+    /// A reader's personal GitHub token, trimmed, or why it was refused.
+    let parseToken (input: string) : Result<string, string> =
+        let token = (if isNull input then "" else input).Trim()
+
+        if tokenShape.IsMatch token then Ok token
+        else Error "That does not look like a GitHub personal access token. A fine-grained token starts with github_pat_."
+
+    /// A raw-host file address as the equivalent GitHub API request. The raw
+    /// host does not accept a token from a browser; the contents endpoint does.
+    let private contentsRequest (request: Request) =
+        match request.Url.Substring(rawHost.Length).Split('/', 4) with
+        | [| owner; repository; sha; path |] ->
+            Some
+                { request with
+                    Url = $"{apiHost}repos/{owner}/{repository}/contents/{path}?ref={sha}"
+                    Accept = Some "application/vnd.github.raw+json" }
+        | _ -> None
+
+    /// Applies a reader's token to a request. The token is attached only to
+    /// GitHub API requests; a raw-host file read becomes the API read of the
+    /// same file at the same commit. Requests to any other host, and every
+    /// request when there is no token, pass through unchanged and
+    /// uncredentialed.
+    let authorize (token: string option) (request: Request) : Request =
+        match token with
+        | None -> request
+        | Some token ->
+            let viaApi = if request.Url.StartsWith rawHost then contentsRequest request else Some request
+
+            match viaApi with
+            | Some api when api.Url.StartsWith apiHost -> { api with Bearer = Some token }
+            | _ -> request
 
     /// Human-readable location of a source file at the exact revision.
     let blobUrl owner repository (sha: string) (path: string) =

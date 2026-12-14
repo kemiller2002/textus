@@ -16,6 +16,7 @@ Severity: **high** exposes protected content or makes a protected function unusa
 | SR-008 | Info | A symbolic link in a directory is treated as a document | Open |
 | SR-009 | Low | A reader can select any approved theme for a public directory report by address | Open, by design until the registry exists |
 | SR-010 | Info | A theme cannot be pinned to a commit taken from a link without proving the commit belongs to the approved source | Open; pinning not built |
+| SR-011 | Medium | A reader's own GitHub token can be held in the browser (owner-directed stopgap, D-024) | Accepted by the owner; limits below |
 
 ## SR-001 Unrelated files under the report root were served (fixed)
 
@@ -60,6 +61,29 @@ A theme is styling retrieved at run time, so it was reviewed as its own trust bo
 - **Where a theme can come from.** One approved source, compiled in. The address supplies a key matching `[a-z0-9-]`, never a path, repository or URL; `..`, encoded separators and full URLs are refused before any request.
 - **SR-009.** With no registry there are no managers, so the theme key of a public directory report is part of its address and a reader may change it to another approved theme. They cannot leave the approved set. TXT-111 asks that only managers choose; that needs the registry (B-012).
 - **SR-010.** GitHub serves a commit from any fork through the parent repository's address. Content pinning is unaffected (the reader already chooses the content source), but a theme pinned by commit from a link could name a fork's commit and so leave the approved source while appearing to stay in it. Snapshot theme pinning (TXT-115) must verify ancestry before it is built; it is not built.
+
+## SR-011 Reader-supplied GitHub token in the browser
+
+The owner asked for a token field so that a private repository can be read before the protected deployment exists (D-024). This departs from TXT-035, which is therefore recorded as not met.
+
+**What is enforced, and tested.**
+
+- The token is accepted only if it has the shape of a GitHub personal access token (`github_pat_` or `ghp_` and a restricted alphabet), so nothing pasted there can form a second header.
+- It is held in one field of the engine's model, in memory. It is not written to `localStorage`, `sessionStorage`, IndexedDB, the Cache API, a cookie, the address, the rendered page, the copied configuration or the console. Closing or reloading the tab forgets it. "Forget token" drops it together with every document read with it and cancels requests in flight.
+- It is sent only as `Authorization: Bearer` to `https://api.github.com/`, only for the report's own source, without cookies. The approved theme source is read without it. No request to the raw host, to the Textus origin or to any other host carries it; host matching is by full `https://api.github.com/` prefix.
+- After it is accepted the input is removed from the page; the value is never projected back.
+- The content security policy is unchanged: `connect-src` already limits the page to its own origin and the two GitHub hosts, so the page cannot send the token anywhere else even if told to.
+
+Evidence: `tests/Textus.Tests/TokenTests.fs` (13 tests) and `tests/browser/token.spec.mjs` (2 tests, with a private-repository double that answers only requests bearing the token). No test uses a real token and none was created.
+
+**What is not protected.**
+
+- Script running in the page could read the token. The defences are the ones the shell already has (no inline script, an allowlisted node tree, Markdown rendered inert), but a compromised deployment of the shell, or a browser extension with page access, could capture it. This is the reason to use a fine-grained token limited to one repository, read-only Contents, with a short expiry.
+- The address of a report names the repository and path. With a private repository that identity is in the address bar and browser history. It is in the fragment, so it is not sent to the Textus host, but anyone the address is shared with sees it.
+- Private documents are rendered by the public shell and held in memory until the tab closes or the token is forgotten. Printing produces a PDF like any other report.
+- Images and attachments in a private repository do not load: an image request cannot carry the token.
+- Textus cannot check what the token permits. A broader token than recommended works, and exposes more if it leaks.
+- Checked only against a double. Use with a real token and a real private repository has not been exercised by this project.
 
 ## What was checked and found sound
 

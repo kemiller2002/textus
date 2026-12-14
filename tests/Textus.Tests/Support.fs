@@ -63,7 +63,10 @@ type FakeGitHub =
       Commits: Map<string, Map<string, byte[]>>
       Head: string
       Failing: Set<string>
-      RateLimited: bool }
+      RateLimited: bool
+      /// When set the repository is private: only API requests bearing this
+      /// token are answered; everything else is "not found", as on GitHub.
+      Token: string option }
 
 module FakeGitHub =
     let create (files: Map<string, byte[]>) =
@@ -75,7 +78,8 @@ module FakeGitHub =
           Commits = Map.ofList [ sha, files ]
           Head = sha
           Failing = Set.empty
-          RateLimited = false }
+          RateLimited = false
+          Token = None }
 
     let change (edits: (string * string option) list) (gh: FakeGitHub) =
         let files =
@@ -109,7 +113,7 @@ module FakeGitHub =
     let notFound = HttpAnswer.Response(404L, "Not Found", Map.empty)
 
     /// Answer one request URL exactly as the GitHub hosts would.
-    let respond (gh: FakeGitHub) (url: string) : HttpAnswer =
+    let private respondPublic (gh: FakeGitHub) (url: string) : HttpAnswer =
         let api = $"https://api.github.com/repos/{gh.Owner}/{gh.Repository}/"
         let raw = $"https://raw.githubusercontent.com/{gh.Owner}/{gh.Repository}/"
 
@@ -140,8 +144,39 @@ module FakeGitHub =
                 match gh.Commits.TryFind sha |> Option.bind (Map.tryFind path) with
                 | Some bytes -> HttpAnswer.Response(200L, Encoding.UTF8.GetString bytes, Map.empty)
                 | None -> notFound
+        elif url.StartsWith(api + "contents/") then
+            // The contents endpoint with the raw media type returns the file.
+            let rest = url.Substring((api + "contents/").Length)
+            let path, query = match rest.IndexOf '?' with -1 -> rest, "" | i -> rest.Substring(0, i), rest.Substring(i + 1)
+            let sha = if query.StartsWith "ref=" then query.Substring 4 else gh.Head
+            let path = Uri.UnescapeDataString path
+
+            if gh.Failing.Contains path then HttpAnswer.Response(500L, "error", Map.empty)
+            else
+                match gh.Commits.TryFind sha |> Option.bind (Map.tryFind path) with
+                | Some bytes -> HttpAnswer.Response(200L, Encoding.UTF8.GetString bytes, Map.empty)
+                | None -> notFound
         else
             notFound
+
+    /// Answer a request, enforcing privacy: a private repository answers
+    /// only GitHub API requests that bear its token.
+    let respondTo (gh: FakeGitHub) (request: Request) : HttpAnswer =
+        let own = request.Url.Contains $"/{gh.Owner}/{gh.Repository}/"
+
+        match gh.Token with
+        | Some _ when not own -> respondPublic { gh with Token = None } request.Url
+        | Some token ->
+            let api = request.Url.StartsWith "https://api.github.com/"
+
+            match request.Bearer with
+            | Some presented when api && presented = token -> respondPublic gh request.Url
+            | Some _ when api -> HttpAnswer.Response(401L, "Bad credentials", Map.empty)
+            | _ -> notFound
+        | None -> respondPublic gh request.Url
+
+    let respond (gh: FakeGitHub) (url: string) : HttpAnswer =
+        respondTo gh { Url = url; Accept = None; Bearer = None; Text = true }
 
 let now = "2026-12-13T00:00:00Z"
 let location = { Origin = "https://example.test"; Path = "/textus/" }
@@ -149,7 +184,7 @@ let location = { Origin = "https://example.test"; Path = "/textus/" }
 /// Run the engine until no requests remain outstanding, answering every
 /// HTTP effect from the fake. Returns the final model and every effect seen.
 let rec settle (gh: FakeGitHub) (model: Model, effects: Effect list) (seen: Effect list) =
-    let requests = effects |> List.choose (function Effect.Http (c, r, _) -> Some(c, r.Url) | _ -> None)
+    let requests = effects |> List.choose (function Effect.Http (c, r, _) -> Some(c, r) | _ -> None)
 
     match requests with
     | [] -> model, seen @ effects
@@ -157,8 +192,8 @@ let rec settle (gh: FakeGitHub) (model: Model, effects: Effect list) (seen: Effe
         let model, more =
             requests
             |> List.fold
-                (fun (m, acc) (correlation, url) ->
-                    let m, e = Update.update now (Msg.Answered(correlation, FakeGitHub.respond gh url)) m
+                (fun (m, acc) (correlation, request) ->
+                    let m, e = Update.update now (Msg.Answered(correlation, FakeGitHub.respondTo gh request)) m
                     m, acc @ e)
                 (model, [])
 

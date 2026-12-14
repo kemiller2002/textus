@@ -54,6 +54,7 @@ fixtures in `examples/helix-note-synthetic` (deliberately incomplete) and
 | S33 | Get latest styling, Get latest all | `ThemeTests`: applies a changed theme without fetching or parsing any document; unchanged; Get latest all checks content and styling independently | `theme.spec`: Get latest styling changes the styling without fetching any document | — |
 | S34 | A theme is data, refused whole when unsafe | `ThemeTests`: 12 validator tests (selectors, imports, URLs, unknown tokens, types, cycles, size); invalid newer theme keeps the last valid one; an address cannot name a theme outside the approved source | `theme.spec`: hostile theme refused under the unchanged CSP; the address cannot supply CSS | — |
 | S35 | No visual literal outside the token layer | — | — | CI "Token hygiene" self-test and check; `tools/token-inventory.mjs --check` |
+| S36 | A reader's own token opens a private repository, goes only to the GitHub API, and is in no address, storage, markup or log (D-024) | TokenTests (13) | `token.spec` (2, private-repository double) | No real token used; SR-011 |
 
 Additional browser checks: startup is never blank (screenshot 00), rate
 limiting is explained, axe has no serious violations on cover and document,
