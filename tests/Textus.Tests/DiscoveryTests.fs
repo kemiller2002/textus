@@ -185,6 +185,18 @@ let ``a directory with a project file opens in the order the file gives`` () =
     Assert.Contains(effects, function Effect.Http (_, r, _) -> r.Url.EndsWith "textus.report.yaml" | _ -> false)
 
 [<Fact>]
+let ``a Markdown file the project file does not list is left out and named in report status`` () =
+    let files = filesUnder ordinaryRoot |> Map.add (ordinaryRoot + "/drafts/not-listed.md") (Encoding.UTF8.GetBytes "# Not listed\n\nUNLISTED-BODY-TEXT\n")
+    let gh = FakeGitHub.create files
+    let model, _ = openRoute gh directoryHash
+    Assert.Equal(9, (publication model).Occurrences.Length)
+    let combined, _ = navigate gh (directoryHash + "&view=combined") model
+    Assert.DoesNotContain("UNLISTED-BODY-TEXT", rendered combined)
+    let status, _ = navigate gh (directoryHash + "&view=status") model
+    Assert.Contains("drafts/not-listed.md", rendered status)
+    Assert.Contains("it is not listed in textus.report.yaml", rendered status)
+
+[<Fact>]
 let ``a project file cannot move the report away from the address that was opened`` () =
     let text =
         (Encoding.UTF8.GetString (filesUnder ordinaryRoot).[ordinaryRoot + "/textus.report.yaml"])

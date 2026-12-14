@@ -185,7 +185,13 @@ let rec block (ctx: Context) (node: Block) : Node list =
             | Some Alignment.Center -> [ attr "data-tx-align" "center" ]
             | _ -> []
 
-        let cell tag (rowAttrs: (string * string) list) i (content: Inline list) = el tag (rowAttrs @ alignAttr i) (inlines ctx content)
+        // A short identifier ("F-1", "2026-04-30") stays on one line; the
+        // author's words are unchanged, only where the line may break.
+        let tokenAttr (content: Inline list) =
+            let plain = (Markdown.plainText content).Trim()
+            if plain <> "" && plain.Length <= 12 && not (plain |> Seq.exists System.Char.IsWhiteSpace) then [ attr "data-tx-cell" "token" ] else []
+
+        let cell tag (rowAttrs: (string * string) list) i (content: Inline list) = el tag (rowAttrs @ alignAttr i @ tokenAttr content) (inlines ctx content)
 
         let table =
             el
