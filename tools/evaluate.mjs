@@ -881,7 +881,7 @@ const completePrint = {
     const at = markers.map((m) => text.indexOf(m));
     const missing = markers.filter((_, i) => at[i] < 0);
     const ordered = at.every((v, i) => i === 0 || v > at[i - 1]);
-    const required = ["Damp Investigation, Lot 14", "Contents", "Source register", `Page ${pages.length} of ${pages.length}`].filter((t) => !text.includes(t));
+    const required = ["Damp Investigation, Lot 14", "Contents", `Page ${pages.length} of ${pages.length}`].filter((t) => !text.includes(t));
     const blank = pages.filter((p) => p.replace(/Page \d+ of \d+/g, "").trim() === "").length;
     return {
       metrics: { documents: markers.length, pdfPages: pages.length, pdfKiB: kib(pdf.length), pdfMs, documentsMissing: missing.length, inOrder: ordered, blankPages: blank },

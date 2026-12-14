@@ -120,12 +120,15 @@ test("the complete report prints every document in order with cover, contents an
   expect(text).toContain("The second paragraph of the footnote stays with it.");
   expect(text).toContain("Memo ref. M-17");
 
-  // Source references.
-  expect(text).toContain("Source register");
+  // The printed report is the report alone (TXT-128): no source file names,
+  // source register, revision or software versions unless the project file asks.
+  expect(text).not.toContain("Source register");
+  expect(text).not.toContain("Source revision");
+  expect(text).not.toMatch(/commit [0-9a-f]{40}/);
+  expect(text).not.toMatch(/Textus \d+\.\d+\.\d+ · Forma/);
   for (const path of ["long-form/monitoring-report.md", "construction/site-a/notes.md", "construction/site-b/notes.md", "medical/visit-summary.md", "legacy/OLD-NOTES.markdown"]) {
-    expect(text, path).toContain(path);
+    expect(text, path).not.toContain(`Source: ${path}`);
   }
-  expect(text).toMatch(/commit [0-9a-f]{40}/);
 
   // Unsupported syntax stays visible in print.
   expect(text).toContain("graph LR");
@@ -167,14 +170,16 @@ test("several selected documents print together, and only those", async ({ page,
   record("selected-documents", { documents: 3, pages: pdf.pageCount, images: pdf.images });
 });
 
-test("one document prints alone with its figures, footnotes and source", async ({ page, open }) => {
+test("one document prints alone with its figures and footnotes, without source details", async ({ page, open }) => {
   const { pdf } = await printToPdf(page, open, reportHash(ORDINARY, "&view=print&print=doc&doc=visit-summary"), "one-document", 1);
   const text = flat(pdf.text);
   expect(text).toContain("Visit Summary");
   expect(text).toContain("Peak flow (L/min)");
   expect(text).toContain("2026-02-24");
   expect(text).toContain("The second paragraph of the footnote stays with it.");
-  expect(text).toContain("medical/visit-summary.md");
+  // TXT-128: the source file name and register are not printed unless asked for.
+  expect(text).not.toContain("medical/visit-summary.md");
+  expect(text).not.toContain("Source register");
   expect(text).not.toContain("stepped crack");
   expect(defects(pdf)).toEqual({ clipped: [], blankPages: [] });
   record("one-document", { documents: 1, pages: pdf.pageCount });

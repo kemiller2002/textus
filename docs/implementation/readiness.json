@@ -700,7 +700,7 @@
    "gate": "met",
    "files": "`Views.printView`, `print.css`",
    "evidence": "`tests/browser/print.spec.mjs`; [PRINT-VERIFICATION.md](../evidence/PRINT-VERIFICATION.md)",
-   "note": "Cover, identity, ordered sections, contents, tables, figures, source register; one, several and all documents; verified from extracted PDF text."
+   "note": "Cover, identity, ordered sections, contents, tables, figures, source register; one, several and all documents; verified from extracted PDF text. Source references in print are opt-in since TXT-128 (owner direction 2026-12-14)."
   },
   {
    "id": "TXT-066",
@@ -1261,7 +1261,7 @@
    "gate": "met",
    "files": "`tests/browser/print.spec.mjs`, `tests/browser/support/pdf.mjs`",
    "evidence": "6 print tests reading PDFs with poppler; `docs/evidence/print/`; [PRINT-VERIFICATION.md](../evidence/PRINT-VERIFICATION.md)",
-   "note": "A complete report prints, and the PDF is read back: every document once and in order, cover, contents, 80 table rows, captions, footnotes, source register, page numbers, no clipped words, no blank pages; reports of 51, 104 and 205 pages."
+   "note": "A complete report prints, and the PDF is read back: every document once and in order, cover, contents, 80 table rows, captions, footnotes, source register, page numbers, no clipped words, no blank pages; reports of 51, 104 and 205 pages. Source references in print are opt-in since TXT-128 (owner direction 2026-12-14)."
   },
   {
    "id": "TXT-118",
@@ -1371,6 +1371,17 @@
    "evidence": "DiscoveryTests (styling file applied; file above the report directory; hostile file refused whole; path leaving the repository refused without a request; missing file; approved theme in the address takes precedence); ConfigTests (`report.theme` accepts only a relative .css path); TokenTests (private report's styling read with the reader's token, from the one repository); ThemeTests (the example is valid); `tests/browser/theme.spec.mjs` (TXT-127); `docs/evidence/live/project-styling.json` (deployed site, Chromium)",
    "note": "A project file can name a styling file for its report, read from the report's own repository and held to the approved-theme rules (SR-013). Not built: project styling for reports served by the protected server; a contrast check on project styling; styling-supplied logos or fonts. Checked on the deployed site in Chromium on 2026-12-14 (applied on load); Get latest styling and print were not exercised there.",
    "next": "Owner decision on project styling for the protected server."
+  },
+  {
+   "id": "TXT-128",
+   "priority": "P0",
+   "category": "functional",
+   "status": "implemented",
+   "gate": "unmet",
+   "files": "`src/Textus.Core/ReportConfig.fs` (`defaultPrint`, `print.preserveSourceReferences`), `src/Textus.App/Views.fs` (print document)",
+   "evidence": "DiscoveryTests (print leaves source details out by default; carries them when asked); `tests/browser/print.spec.mjs` (the PDF of the complete report has no source register, revision, versions or source file lines); `tests/browser/reader.spec.mjs` S08 (a report that asks for them still prints the register)",
+   "note": "Owner direction changes the default of TXT-065 and TXT-117: source file names, the source register, the revision and versions print only when the project file asks. A project file that already says `preserveSourceReferences: true` (for example one made with Copy configuration before this change) keeps printing them. Not yet checked on the deployed site.",
+   "next": "Live check of a printed PDF."
   }
  ]
 }

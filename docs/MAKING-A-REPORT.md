@@ -96,6 +96,17 @@ documents:
 - The file never contains a password, token or key, and Textus refuses one that tries to.
 - A directory without the file works as before: every Markdown document, in file-name order.
 
+### What print includes
+
+A printed report is the report alone: cover, contents and the documents. It does not print the name of each source file, a source register, the repository revision or software versions. Those stay available on screen under **Report status and sources**.
+
+To have them printed as well (a "Source:" line under each document, the revision on the cover and a source register at the end), add this to the project file:
+
+```yaml
+print:
+  preserveSourceReferences: true
+```
+
 ### Giving a report its own styling
 
 A project file can name a styling file, so each report can carry its own colours, typefaces, reading width and print page:
