@@ -121,7 +121,8 @@ module FakeGitHub =
             // HEAD names the default branch, as it does on GitHub.
             if reference = gh.Ref || reference = "HEAD" then HttpAnswer.Response(200L, gh.Head, Map.empty)
             elif gh.Commits.ContainsKey reference then HttpAnswer.Response(200L, reference, Map.empty)
-            else notFound
+            // GitHub answers 422, not 404, for a ref that does not exist.
+            else HttpAnswer.Response(422L, "No commit found for SHA", Map.empty)
         elif url.StartsWith(api + "git/trees/") then
             let treeish = Uri.UnescapeDataString(url.Substring((api + "git/trees/").Length).Split('?')[0])
             let sha, root = match treeish.IndexOf ':' with -1 -> treeish, "" | i -> treeish.Substring(0, i), treeish.Substring(i + 1)

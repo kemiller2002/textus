@@ -59,7 +59,7 @@ test("a new file in the directory joins the report when the source is checked, w
     [`${ORDINARY_ROOT}/construction/site-c/notes.md`]: "# Site C\n\nAdded after the report was opened.\n",
     [`${ORDINARY_ROOT}/legacy/OLD-NOTES.markdown`]: null,
   });
-  await page.getByRole("button", { name: "Check for updates" }).click();
+  await page.getByRole("button", { name: "Get latest" }).click();
   await expect(page.locator(".tx-cover__contents")).toContainText("Site C");
   await expect(page.locator(".tx-cover__contents li")).toHaveCount(9);
   await context.close();

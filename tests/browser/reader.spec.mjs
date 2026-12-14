@@ -69,7 +69,7 @@ test("S05 a source change appears on refresh with no redeploy", async ({ page, o
   await expect(page.locator("main h1").first()).toBeVisible();
   const before = await page.locator(".tx-footer a").first().textContent();
   github.change({ [`${FIXTURE_ROOT}/summary.md`]: `# Summary\n\nRevised at runtime: the stain has been re-examined.\n` });
-  await page.getByRole("button", { name: "Check for updates" }).click();
+  await page.getByRole("button", { name: "Get latest" }).click();
   await expect(page.locator("main")).toContainText("Revised at runtime");
   await expect(page.locator(".tx-notice")).toContainText("Updated to revision");
   expect(await page.locator(".tx-footer a").first().textContent()).not.toEqual(before);
@@ -84,7 +84,7 @@ test("S03/S04 reorder and exclude through configuration only", async ({ page, op
     .replace("  - path: 10-conclusions.md", "  - path: summary.md\n    title: Executive Summary\n  - path: 10-conclusions.md")
     .replace("  - path: findings.md\n    title: Findings\n", "  - path: findings.md\n    title: Findings\n    include: false\n");
   github.change({ [CONFIG]: changed });
-  await page.getByRole("button", { name: "Check for updates" }).click();
+  await page.getByRole("button", { name: "Get latest" }).click();
   await expect(page.locator(".tx-nav__list li")).toHaveCount(5);
   await expect(page.locator(".tx-nav__list a").first()).toContainText("Background");
   await expect(page.locator(".tx-nav__list")).not.toContainText("Findings");

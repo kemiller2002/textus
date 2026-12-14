@@ -1,4 +1,4 @@
-// Successful print verification (TXT-024, TXT-025, TXT-065, TXT-068).
+// Successful print verification (TXT-024, TXT-025, TXT-065, TXT-099).
 //
 // The incomplete fixture proves that formal print is blocked when content is
 // missing. These tests prove the other half: a complete report prints, and

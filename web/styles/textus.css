@@ -390,6 +390,7 @@
 
   .tx-evidence-kind {
     font-size: 0.8em;
+    white-space: nowrap;
     color: var(--forma-color-text-secondary);
   }
 
@@ -457,6 +458,8 @@
   .tx-cover__description { max-inline-size: var(--forma-layout-measure, 44rem); line-height: var(--forma-type-leading-body, 1.6); }
 
   .tx-cover__meta { margin-block: var(--forma-space-5); }
+  .tx-cover__meta dt { color: var(--forma-color-text-secondary); font-size: var(--forma-type-size-small, var(--forma-primitive-font-size-sm)); }
+  .tx-cover__meta { max-inline-size: var(--forma-layout-measure, 44rem); }
 
   .tx-cover__revision,
   .tx-coverage {

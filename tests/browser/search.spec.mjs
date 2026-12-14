@@ -52,7 +52,7 @@ test("a source change invalidates results on refresh", async ({ page, open, gith
   await open(reportHash(CONFIG, "&view=search&q=zyzzyva"));
   await expect(page.locator(".tx-search__count")).toContainText("No matches");
   github.change({ [`${FIXTURE_ROOT}/findings.md`]: "# Findings\n\nA zyzzyva was observed in the ceiling void.\n" });
-  await page.getByRole("button", { name: "Check for updates" }).click();
+  await page.getByRole("button", { name: "Get latest" }).click();
   await expect(page.locator(".tx-search__hit mark").first()).toHaveText("zyzzyva");
   await open(reportHash(CONFIG, "&view=search&q=tide%20marks"));
   await expect(page.locator(".tx-search__count")).toContainText("No matches");

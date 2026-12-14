@@ -1,0 +1,165 @@
+{
+  "when": "2026-12-14T02:57:57.342Z",
+  "results": [
+    {
+      "name": "owner-documents",
+      "describe": "A directory of ordinary project documents on the default branch, pasted as a GitHub address",
+      "owner": "kemiller2002",
+      "repository": "textus",
+      "ref": "main",
+      "directory": "docs/requirements",
+      "address": "https://github.com/kemiller2002/textus/tree/main/docs/requirements",
+      "brand": "Textus",
+      "search": "directory",
+      "device": "iPhone 13",
+      "commit": "933bf1e87338059ddc145a94755efbd1dfdd8d47",
+      "documents": 5,
+      "firstVisibleMs": 1478,
+      "githubRequests": 7,
+      "apiRequests": 2,
+      "pdf": {
+        "pages": 24,
+        "words": 7160
+      },
+      "checks": [
+        {
+          "name": "every Markdown file GitHub lists is in the report",
+          "pass": true,
+          "detail": "5 listed, 5 expected"
+        },
+        {
+          "name": "the address names the directory and nothing private",
+          "pass": true,
+          "detail": "#/report?gh=kemiller2002%2Ftextus&ref=main&dir=docs%2Frequirements&brand=textus"
+        },
+        {
+          "name": "the commit shown is the one GitHub reports",
+          "pass": true,
+          "detail": "Revision 933bf1e (latest on main)"
+        },
+        {
+          "name": "the combined view holds every document once",
+          "pass": true,
+          "detail": "5 sections"
+        },
+        {
+          "name": "the combined view does not scroll sideways",
+          "pass": true,
+          "detail": "0px"
+        },
+        {
+          "name": "search for \"directory\" reads the real documents",
+          "pass": true,
+          "detail": "0 result elements"
+        },
+        {
+          "name": "the print view reaches a stated outcome for the whole report",
+          "pass": true,
+          "detail": "Ready to print: 5 document(s), all content loaded."
+        },
+        {
+          "name": "the PDF has pages and text",
+          "pass": true,
+          "detail": "24 pages, 7160 words"
+        },
+        {
+          "name": "only GET requests reached GitHub",
+          "pass": true,
+          "detail": "7 requests, 0 not GET"
+        }
+      ]
+    },
+    {
+      "name": "branch-with-slash",
+      "describe": "A nested synthetic corpus on a branch whose name contains a slash, so the address is ambiguous until GitHub is asked",
+      "owner": "kemiller2002",
+      "repository": "textus",
+      "ref": "claude/dreamy-bohr-0vv1ib",
+      "directory": "examples/ordinary-markdown-synthetic",
+      "address": "https://github.com/kemiller2002/textus/tree/claude/dreamy-bohr-0vv1ib/examples/ordinary-markdown-synthetic",
+      "brand": "Example Harbor",
+      "search": "gateway",
+      "device": null,
+      "commit": "286780a41e2a4aa1329ba7e9a9b6b677e6f11422",
+      "documents": 9,
+      "checks": [
+        {
+          "name": "the run completed",
+          "pass": false,
+          "detail": "locator.waitFor: Timeout 45000ms exceeded."
+        }
+      ]
+    },
+    {
+      "name": "default-branch-link",
+      "describe": "A report link that names no branch, so the provider's default branch is used",
+      "owner": "kemiller2002",
+      "repository": "textus",
+      "ref": null,
+      "directory": "docs/implementation",
+      "link": "#/report?gh=kemiller2002/textus&dir=docs%2Fimplementation&brand=textus",
+      "brand": null,
+      "search": "blocker",
+      "device": null,
+      "commit": "933bf1e87338059ddc145a94755efbd1dfdd8d47",
+      "documents": 5,
+      "firstVisibleMs": 1304,
+      "githubRequests": 7,
+      "apiRequests": 2,
+      "pdf": {
+        "pages": 21,
+        "words": 4205
+      },
+      "checks": [
+        {
+          "name": "every Markdown file GitHub lists is in the report",
+          "pass": true,
+          "detail": "5 listed, 5 expected"
+        },
+        {
+          "name": "the address names the directory and nothing private",
+          "pass": true,
+          "detail": "#/report?gh=kemiller2002/textus&dir=docs%2Fimplementation&brand=textus"
+        },
+        {
+          "name": "the commit shown is the one GitHub reports",
+          "pass": true,
+          "detail": "Revision 933bf1e (latest on HEAD)"
+        },
+        {
+          "name": "the combined view holds every document once",
+          "pass": true,
+          "detail": "5 sections"
+        },
+        {
+          "name": "the combined view does not scroll sideways",
+          "pass": true,
+          "detail": "0px"
+        },
+        {
+          "name": "search for \"blocker\" reads the real documents",
+          "pass": true,
+          "detail": "0 result elements"
+        },
+        {
+          "name": "the print view reaches a stated outcome for the whole report",
+          "pass": true,
+          "detail": "Ready to print: 5 document(s), all content loaded."
+        },
+        {
+          "name": "the PDF has pages and text",
+          "pass": true,
+          "detail": "21 pages, 4205 words"
+        },
+        {
+          "name": "only GET requests reached GitHub",
+          "pass": true,
+          "detail": "7 requests, 0 not GET"
+        }
+      ]
+    }
+  ],
+  "failed": [
+    "branch-with-slash: the run completed (locator.waitFor: Timeout 45000ms exceeded.)"
+  ]
+}

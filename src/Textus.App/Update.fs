@@ -310,6 +310,15 @@ let private decodeFailure (answer: HttpAnswer) =
         | Some failure -> Error failure
         | None -> Ok body
 
+/// GitHub answers 422 ("No commit found for SHA"), not 404, when a ref does
+/// not exist. For revision resolution that is "not found": it is what lets
+/// an address such as tree/feature/x/docs try the next path segment as
+/// part of the branch name. Found by running against real GitHub.
+let private decodeRevision (answer: HttpAnswer) =
+    match answer with
+    | HttpAnswer.Response (422L, _, _) -> Error FetchFailure.NotFound
+    | other -> decodeFailure other
+
 let private parseProtectedManifest (body: string) =
     try
         use doc = Text.Json.JsonDocument.Parse body
@@ -372,7 +381,7 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
         match sessionByGeneration model generation with
         | None -> model, []
         | Some session ->
-            match session.Source, decodeFailure result with
+            match session.Source, decodeRevision result with
             | Source.Protected _, Ok body ->
                 match parseProtectedManifest body with
                 | Ok (sha, configYaml, listing) ->

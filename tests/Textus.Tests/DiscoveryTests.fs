@@ -239,3 +239,26 @@ let ``pasting a directory address opens the whole directory, and a file address 
     | other -> failwithf "unexpected route %A" other
 
     ignore gh
+
+[<Fact>]
+let ``a living directory report offers a fixed snapshot of the revision shown, which then never follows the branch`` () =
+    let gh = github ()
+    let living, _ = openRoute gh directoryHash
+    Assert.Contains("Get latest", rendered living)
+    let sha = living.Session.Value.Sha |> Remote.toOption |> Option.get
+    let status, _ = navigate gh (directoryHash + "&view=status") living
+    Assert.Contains("Open this revision as a fixed snapshot", rendered status)
+    Assert.Contains($"ref={sha}", rendered status)
+
+    let snapshotHash = directoryHash.Replace("ref=main", $"ref={sha}")
+    let snapshot, _ = openRoute gh snapshotHash
+    Assert.Contains("pinned commit", rendered snapshot)
+    Assert.DoesNotContain("Get latest", rendered snapshot)
+    Assert.DoesNotContain("Open this revision as a fixed snapshot", rendered (fst (navigate gh (snapshotHash + "&view=status") snapshot)))
+
+    // The source moves on: the snapshot keeps its documents and their order.
+    let moved = gh |> FakeGitHub.change [ ordinaryRoot + "/aaa-new-first.md", Some "# New first\n"; ordinaryRoot + "/legacy/OLD-NOTES.markdown", None ]
+    let later, _ = openRoute moved snapshotHash
+    Assert.Equal<string list>(expectedIds, (publication later).Occurrences |> List.map _.Entry.Id)
+    let latest, _ = openRoute moved directoryHash
+    Assert.Equal("aaa-new-first", (publication latest).Occurrences.Head.Entry.Id)

@@ -91,13 +91,30 @@ let private individualHref (ctx: ReportCtx) id anchor = href ctx (View.Document(
 let private combinedHref (ctx: ReportCtx) id anchor =
     href ctx (View.Combined(Some(match anchor with Some a -> Ids.heading id a | None -> Ids.document id)))
 
+/// The address itself names a commit: the report is a fixed snapshot
+/// whatever its configuration says about following a branch.
+let private pinnedByAddress (ctx: ReportCtx) =
+    gitHubOf ctx.Source |> Option.exists (fun (_, _, gitRef) -> isCommitSha gitRef)
+
+let private follows (ctx: ReportCtx) =
+    ctx.Publication.Config.Refresh.Policy = RevisionPolicy.Living && not (pinnedByAddress ctx)
+
+/// The same report at the commit now shown, as an address that never changes
+/// (TXT-097). None when it is already pinned or cannot be addressed publicly.
+let private snapshotHref (ctx: ReportCtx) =
+    match follows ctx, ctx.Source, ctx.Publication.Origin with
+    | true, Source.GitHubConfig (o, r, _, config), Some (Origin.GitHub (_, sha)) -> Some(Route.report (Source.GitHubConfig(o, r, sha, config)) View.Cover)
+    | true, Source.GitHubSelection (o, r, _, root, files, title, brand), Some (Origin.GitHub (_, sha)) -> Some(Route.report (Source.GitHubSelection(o, r, sha, root, files, title, brand)) View.Cover)
+    | true, Source.GitHubDirectory (o, r, _, root, brand, title, recursive), Some (Origin.GitHub (_, sha)) -> Some(Route.report (Source.GitHubDirectory(o, r, sha, root, brand, title, recursive)) View.Cover)
+    | _ -> None
+
 let private revisionText (ctx: ReportCtx) =
     match ctx.Publication.Origin with
     | Some (Origin.GitHub (g, sha)) ->
         let policy =
-            match ctx.Publication.Config.Refresh.Policy with
-            | RevisionPolicy.Immutable -> "pinned commit"
-            | RevisionPolicy.Living -> $"latest on {g.Ref}"
+            if not (follows ctx) then "pinned commit"
+            elif g.Ref = Route.defaultRef then "latest on the default branch"
+            else $"latest on {g.Ref}"
 
         $"Revision {shortSha sha} ({policy})"
     | Some Origin.Supplied -> "Supplied content"
@@ -236,9 +253,12 @@ let private footer (ctx: ReportCtx) =
               [ yield! revisionLink ctx
                 text " · "
                 text (ctx.Session.ResolvedAt |> Option.map (fun t -> $"checked {t}") |> Option.defaultValue "")
-                if ctx.Publication.Config.Refresh.Policy = RevisionPolicy.Living then
+                if follows ctx then
                     text " · "
-                    button "refresh" "" "tx-link-button" [ attr "data-forma-variant" "tertiary" ] (if ctx.Model.Incoming.IsSome then "Checking..." else "Check for updates") ]
+                    button "refresh" "" "tx-link-button" [ attr "data-forma-variant" "tertiary" ] (if ctx.Model.Incoming.IsSome then "Checking..." else "Get latest")
+                else
+                    // A fixed snapshot is never refreshed (TXT-087).
+                    text " · fixed snapshot: it does not follow later changes" ]
           yield! ctx.Publication.Brand.FooterText |> Option.map (fun t -> [ el "p" [ cls "tx-footer__brand" ] [ text t ] ]) |> Option.defaultValue []
           el "p" [ cls "tx-footer__engine" ] [ text "Presented by Textus. Source documents are shown as authored; navigation and numbering are generated." ] ]
 
@@ -371,7 +391,7 @@ let private coverView (ctx: ReportCtx) =
                 yield! config.Subtitle |> Option.map (fun s -> [ el "p" [ cls "tx-cover__subtitle" ] [ text s ] ]) |> Option.defaultValue []
                 yield! config.Description |> Option.map (fun s -> [ el "p" [ cls "tx-cover__description" ] [ text s ] ]) |> Option.defaultValue []
                 if not meta.IsEmpty then
-                    el "dl" [ cls "forma-key-value-list tx-cover__meta" ] (meta |> List.collect (fun (k, v) -> [ el "dt" [] [ text k ]; el "dd" [] [ text v ] ]))
+                    el "dl" [ cls "forma-key-value-list tx-cover__meta" ] (meta |> List.map (fun (k, v) -> el "div" [] [ el "dt" [] [ text k ]; el "dd" [] [ text v ] ]))
                 el "p" [ cls "tx-cover__revision" ] (revisionLink ctx)
                 coverage ctx
                 el
@@ -739,6 +759,15 @@ let private statusView (ctx: ReportCtx) =
               [ cls "tx-status-group" ]
               [ el "h2" [] [ text "Snapshot manifest" ]
                 el "p" [] [ text "Records the exact sources, revision, configuration and versions behind this view. It does not claim more than the recorded identities support." ]
+                yield!
+                    snapshotHref ctx
+                    |> Option.map (fun href ->
+                        [ el
+                              "p"
+                              [ cls "tx-snapshot-link" ]
+                              [ el "a" [ attr "href" href ] [ text "Open this revision as a fixed snapshot" ]
+                                text " - a separate address that keeps showing exactly this revision, in this order, when the source moves on. It stays available only as long as GitHub keeps that commit." ] ])
+                    |> Option.defaultValue []
                 button "copy-snapshot" "" "" [ attr "data-forma-variant" "secondary" ] "Copy manifest"
                 el "pre" [ cls "tx-manifest"; attr "tabindex" "0"; attr "aria-label" "Snapshot manifest" ] [ el "code" [] [ text (snapshotText ctx.Model |> Option.defaultValue "") ] ] ]
           el
