@@ -178,6 +178,13 @@ let private masthead (ctx: ReportCtx) =
                     "div"
                     [ cls "tx-masthead__actions" ]
                     [ viewSwitch ctx
+                      el
+                          "a"
+                          ([ cls "forma-button tx-action"; attr "href" (href ctx (View.Search "")); attr "data-forma-variant" "tertiary" ]
+                           @ (match ctx.Model.Route with
+                              | Route.Route.Report (_, View.Search _) -> [ attr "aria-current" "page" ]
+                              | _ -> []))
+                          [ text "Search" ]
                       if config.Print.Enabled then
                           el "a" [ cls "forma-button tx-action"; attr "href" (href ctx (printTargetFor ctx)); attr "data-forma-variant" "secondary" ] [ text "Print" ] ] ] ]
 
@@ -205,6 +212,7 @@ let private documentNav (ctx: ReportCtx) (currentId: string option) =
             [ el "li" [] [ el "a" [ attr "href" (href ctx View.Cover) ] [ text "Report overview" ] ]
               if ctx.Publication.Config.Presentation.CombinedView then
                   el "li" [] [ el "a" [ attr "href" (href ctx (View.Combined None)) ] [ text "Complete report" ] ]
+              el "li" [] [ el "a" [ attr "href" (href ctx (View.Search "")) ] [ text "Search this report" ] ]
               el "li" [] [ el "a" [ attr "href" (href ctx View.Status) ] [ text "Report status and sources" ] ] ]
 
     el
@@ -733,6 +741,84 @@ let private statusView (ctx: ReportCtx) =
 // Session-level states (before a publication exists)
 
 /// A repository path shown relative to the folder being browsed.
+// ---------------------------------------------------------------------------
+// Search (TXT-019)
+
+let private searchCoverage (coverage: Search.Coverage) =
+    if Search.isComplete coverage then
+        el "p" [ cls "tx-search__coverage"; attr "data-tx-search-coverage" "complete"; attr "role" "status" ] [ text $"All {coverage.Selected} documents were searched." ]
+    else
+        let waiting = if coverage.Loading > 0 then [ $"{coverage.Loading} still loading" ] else []
+        let unavailable = if coverage.Unavailable > 0 then [ $"{coverage.Unavailable} could not be loaded" ] else []
+        let detail = waiting @ unavailable |> String.concat ", "
+
+        el
+            "div"
+            [ cls "tx-search__coverage"; attr "data-tx-search-coverage" "partial"; attr "role" "status" ]
+            [ el "p" [] [ el "strong" [] [ text "Partial results. " ]; text $"{coverage.Searched} of {coverage.Selected} documents searched"; text (if detail = "" then "." else $" ({detail}).") ]
+              if coverage.Loading > 0 then
+                  el "progress" [ attr "max" $"{coverage.Selected}"; attr "value" $"{coverage.Searched}"; attr "aria-label" "Documents indexed for search" ] [] ]
+
+let private searchView (ctx: ReportCtx) (query: string) =
+    let results = Search.run ctx.Publication ctx.Session.Index query
+    let titles = ctx.Publication.Occurrences |> List.map (fun o -> o.Entry.Id, (fst (displayTitle o), o.Ordinal)) |> Map.ofList
+
+    let form =
+        el
+            "form"
+            ([ cls "forma-search tx-search__form"; attr "role" "search"; attr "aria-label" "Search this report" ] @ onActivate "search-submit" "")
+            [ el "label" [ cls "forma-search__label"; attr "for" "tx-search-query" ] [ text "Search the documents of this report" ]
+              el
+                  "div"
+                  [ cls "forma-search__control" ]
+                  [ el "input" [ attr "id" "tx-search-query"; attr "name" "q"; attr "type" "search"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "value" results.Query; attr "placeholder" "Words or a \"quoted phrase\"" ] []
+                    el "button" [ attr "type" "submit"; cls "forma-button"; attr "data-forma-variant" "primary" ] [ text "Search" ] ] ]
+
+    let hit (h: Search.Hit) =
+        let title, ordinal = titles |> Map.tryFind h.Occurrence |> Option.defaultValue (h.Occurrence, 0)
+        let anchor = match h.Field with Search.Field.Title -> None | _ -> h.Anchor
+
+        let place =
+            match h.Field, h.Heading with
+            | Search.Field.Title, _ -> "Document title"
+            | _, "" -> "Opening text"
+            | _, heading -> heading
+
+        el
+            "li"
+            [ cls "tx-search__hit"; attr "data-tx-occurrence" h.Occurrence ]
+            [ el
+                  "a"
+                  [ cls "tx-search__link"; attr "href" (individualHref ctx h.Occurrence anchor) ]
+                  [ el "span" [ cls "tx-search__place" ] [ text place ]
+                    el "span" [ cls "tx-search__document" ] [ text $"{ordinal}. {title}" ] ]
+              el "p" [ cls "tx-search__snippet" ] (h.Snippet |> List.map (fun s -> if s.Match then el "mark" [] [ text s.Text ] else text s.Text)) ]
+
+    let outcome =
+        match results.Terms, results.Hits with
+        | [], _ -> [ el "p" [ cls "tx-search__hint" ] [ text "Enter one or more words. Every word must appear in the same section; put a phrase in double quotes to match it exactly. Titles, headings, text, tables, code and footnotes are searched." ] ]
+        | _, [] ->
+            [ el "p" [ cls "tx-search__count"; attr "role" "status" ] [ text $"No matches for \"{results.Query}\" in the {results.Coverage.Searched} documents searched." ] ]
+        | _, hits ->
+            [ el
+                  "p"
+                  [ cls "tx-search__count"; attr "role" "status" ]
+                  [ text (
+                        if results.Total > hits.Length then $"Showing the first {hits.Length} of {results.Total} matches for \"{results.Query}\"."
+                        elif results.Total = 1 then $"1 match for \"{results.Query}\"."
+                        else $"{results.Total} matches for \"{results.Query}\"."
+                    ) ]
+              el "ol" [ cls "tx-search__results" ] (hits |> List.map hit) ]
+
+    reportLayout
+        ctx
+        None
+        [ el "h1" [] [ text "Search" ]
+          form
+          yield! (if results.Terms.IsEmpty && Search.isComplete results.Coverage then [] else [ searchCoverage results.Coverage ])
+          yield! outcome ]
+        []
+
 let private relativeTo (folder: string) (path: string) =
     if folder <> "" && path.StartsWith(folder + "/") then path.Substring(folder.Length + 1) else path
 
@@ -879,6 +965,7 @@ let title (model: Model) =
     | Route.Route.Report (_, View.Document (id, _)), Some p ->
         tryOccurrence p id |> Option.map (fun o -> $"{fst (displayTitle o)} - {p.Config.Title}") |> Option.defaultValue p.Config.Title
     | Route.Route.Report (_, View.Print _), Some p -> $"{p.Config.Title} (print)"
+    | Route.Route.Report (_, View.Search _), Some p -> $"Search - {p.Config.Title}"
     | Route.Route.Report _, Some p -> p.Config.Title
     | Route.Route.Select (o, r, _, _), _ -> $"{o}/{r} - Textus"
     | _ -> "Textus"
@@ -901,6 +988,7 @@ let view (model: Model) : Node =
             | View.Combined _ -> combinedView ctx
             | View.Print scope -> printView ctx scope
             | View.Status -> statusView ctx
+            | View.Search query -> searchView ctx query
         | Some _ -> el "div" [ cls "tx-app tx-plain"; attr "id" "tx-top" ] [ el "main" [ cls "tx-plain__main"; attr "id" "tx-main" ] [ status "Reading the source listing..." ] ]
         | None -> sessionState model session
     | Route.Route.Select _, _ ->

@@ -91,6 +91,7 @@ let newSession (model: Model) (source: Source) now =
           Listing = Remote.Idle
           Config = Remote.Idle
           Documents = Map.empty
+          Index = Map.empty
           ResolvedAt = Some now }
 
     let model = { model with NextGeneration = generation + 1 }
@@ -229,7 +230,8 @@ let schedule (model: Model) : Model * Effect list =
 let private revealFor (route: Route) =
     match route with
     | Route.Route.Report (_, View.Document (id, Some anchor)) -> Some(Ids.heading id anchor)
-    | Route.Route.Report (_, View.Document _) -> Some "tx-main"
+    | Route.Route.Report (_, View.Document _)
+    | Route.Route.Report (_, View.Search _) -> Some "tx-main"
     | Route.Route.Report (_, View.Combined (Some id)) -> Some id
     | Route.Route.Report (_, View.Combined None)
     | Route.Route.Report (_, View.Cover)
@@ -565,6 +567,13 @@ let private activate (model: Model) name (key: string) (value: string option) (f
         match snapshotText model with
         | Some text -> { model with Notice = Some "Snapshot manifest copied to the clipboard." }, [ Effect.Copy text ]
         | None -> model, []
+    | "search-submit" ->
+        match model.Route with
+        | Route.Route.Report (source, _) ->
+            let query = fields.TryFind "q" |> Option.map _.Trim() |> Option.defaultValue ""
+            let query = if query.Length > Search.maxQueryLength then query.Substring(0, Search.maxQueryLength) else query
+            model, navigate model (Route.Route.Report(source, View.Search query))
+        | _ -> model, []
     | "dismiss-notice" -> { model with Notice = None }, []
     | _ -> model, []
 
@@ -595,4 +604,13 @@ let update (now: string) (msg: Msg) (model: Model) : Model * Effect list =
 
     let model, settled = settleIncoming model
     let model, scheduled = schedule model
+
+    // The search index follows the loaded documents of the displayed session.
+    let model =
+        match model.Session with
+        | Some session ->
+            let index = Search.synchronize session.Documents session.Index
+            if obj.ReferenceEquals(index, session.Index) then model else { model with Session = Some { session with Index = index } }
+        | None -> model
+
     model, effects @ settled @ scheduled

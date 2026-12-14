@@ -97,6 +97,10 @@ type ReportConfig =
       Source: SourceConfig
       Documents: DocumentEntry list
       Assets: AssetEntry list
+      /// Directories (relative to the source root) whose images and
+      /// attachments belong to the report. A protected deployment serves an
+      /// asset only when it is listed in `Assets` or lies under one of these.
+      AssetRoots: string list
       Presentation: Presentation
       Refresh: Refresh
       Print: Print }
@@ -115,6 +119,20 @@ let deriveId (path: string) =
     let stem = match name.LastIndexOf '.' with -1 -> name | i -> name.Substring(0, i)
     let s = Regex.Replace(stem.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-')
     if s = "" then "document" else (if s.Length > 64 then s.Substring(0, 64) else s)
+
+/// A path-qualified occurrence id: every directory and the file name without
+/// its extension ("evidence/notes.md" -> "evidence-notes"). Used when two
+/// documents share a file name, so that neither id depends on list order.
+let derivePathId (path: string) =
+    let stem =
+        match path.LastIndexOf '.' with
+        | i when i > path.LastIndexOf '/' + 1 -> path.Substring(0, i)
+        | _ -> path
+
+    let s = Regex.Replace(stem.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-')
+    // Keep the end of a long path: it holds the file name.
+    let s = if s.Length > 64 then s.Substring(s.Length - 64).TrimStart('-') else s
+    if s = "" then "document" else s
 
 let defaultPresentation =
     { DefaultView = ViewKind.Individual
@@ -228,7 +246,7 @@ let private readDocument index (value: YamlValue) =
     match value with
     | YamlValue.Scalar path ->
         let normalized, diags = validRelativePath $"documents[{index}]" path
-        normalized |> Option.map (fun p -> { Id = deriveId p; Path = p; Title = None; Include = true; Required = true }), diags
+        normalized |> Option.map (fun p -> { Id = deriveId p; Path = p; Title = None; Include = true; Required = true }, false), diags
     | YamlValue.Mapping fields ->
         let unknown = unknownKeys $"documents[{index}]." [ "path"; "title"; "id"; "include"; "exclude"; "required" ] fields
 
@@ -252,7 +270,8 @@ let private readDocument index (value: YamlValue) =
                   Path = p
                   Title = text "title" fields
                   Include = includeFlag && not excludeFlag
-                  Required = required }),
+                  Required = required },
+                (text "id" fields).IsSome),
             unknown @ pathDiags @ d1 @ d2 @ d3 @ idDiags
     | _ -> None, [ err "config-document" $"documents[{index}] must be a path or a mapping." ]
 
@@ -277,11 +296,29 @@ let private uniqueOccurrences (entries: DocumentEntry list) =
     let _, acc, diags = entries |> List.fold folder (Map.empty, [], [])
     List.rev acc, List.rev diags
 
+/// Documents in different directories that share a file name would derive
+/// the same id, and a positional suffix would change when the list is
+/// reordered. Such documents get path-qualified ids instead. Entries with an
+/// explicit id (the flag) are never changed.
+let private qualifyDerived (entries: (DocumentEntry * bool) list) =
+    let colliding =
+        entries
+        |> List.filter (snd >> not)
+        |> List.map fst
+        |> List.distinctBy _.Path
+        |> List.countBy _.Id
+        |> List.filter (fun (_, count) -> count > 1)
+        |> List.map fst
+        |> Set.ofList
+
+    entries
+    |> List.map (fun (entry, explicitId) -> if not explicitId && colliding.Contains entry.Id then { entry with Id = derivePathId entry.Path } else entry)
+
 let private readDocuments value =
     match value with
     | Some (YamlValue.Sequence items) ->
         let results = items |> List.mapi readDocument
-        let entries = results |> List.choose fst
+        let entries = results |> List.choose fst |> qualifyDerived
         let unique, dupDiags = uniqueOccurrences entries
         unique, (results |> List.collect snd) @ dupDiags
     | None
@@ -312,6 +349,19 @@ let private readAssets value =
     | Some YamlValue.Null -> [], []
     | Some _ -> [], [ err "config-assets" "assets must be a list." ]
 
+let private readAssetRoots value =
+    match value with
+    | Some (YamlValue.Sequence items) ->
+        items
+        |> List.mapi (fun i item ->
+            match item with
+            | YamlValue.Scalar path -> validRelativePath $"assetRoots[{i}]" path
+            | _ -> None, [ err "config-asset-root" $"assetRoots[{i}] must be a directory path." ])
+        |> fun results -> results |> List.choose fst |> List.distinct, results |> List.collect snd
+    | None
+    | Some YamlValue.Null -> [], []
+    | Some _ -> [], [ err "config-asset-root" "assetRoots must be a list of directory paths." ]
+
 let private section name (root: (string * YamlValue) list) =
     Yaml.field name root |> Option.map (mappingOf name) |> Option.defaultValue ([], [])
 
@@ -322,7 +372,7 @@ let private brandPattern = Regex("^[a-z0-9][a-z0-9-]{0,63}$")
 let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnostic list =
     match value with
     | YamlValue.Mapping root ->
-        let topUnknown = unknownKeys "" [ "version"; "report"; "source"; "documents"; "assets"; "presentation"; "refresh"; "print" ] root
+        let topUnknown = unknownKeys "" [ "version"; "report"; "source"; "documents"; "assets"; "assetRoots"; "presentation"; "refresh"; "print" ] root
         let version, vDiags = integer "version" 0 root
 
         let versionDiags =
@@ -336,6 +386,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
         let sourceConfig, sourceDiags = readSource source
         let documents, dDiags = readDocuments (Yaml.field "documents" root)
         let assets, aDiags = readAssets (Yaml.field "assets" root)
+        let assetRoots, arDiags = readAssetRoots (Yaml.field "assetRoots" root)
         let presentation, pDiags = section "presentation" root
         let presentationUnknown = unknownKeys "presentation." [ "defaultView"; "combinedView"; "tableOfContents"; "sourceReferences"; "numbering" ] presentation
         let defaultView, dv = choice "defaultView" [ "individual", ViewKind.Individual; "combined", ViewKind.Combined ] ViewKind.Individual presentation
@@ -398,7 +449,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             | None -> [ err "config-title" "report.title is required." ]
 
         let diagnostics =
-            topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ dDiags @ aDiags
+            topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ dDiags @ aDiags @ arDiags
             @ pDiags @ presentationUnknown @ dv @ cv @ tv @ sv @ nv @ fDiags @ refreshUnknown @ cs @ pv @ modeDiags
             @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ idDiags @ brandDiags @ visDiags @ titleDiags
 
@@ -418,6 +469,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
               Source = sourceConfig
               Documents = documents
               Assets = assets
+              AssetRoots = assetRoots
               Presentation =
                 { DefaultView = defaultView
                   CombinedView = combined
@@ -452,7 +504,8 @@ let adhoc (source: GitHubSource) (title: string) (paths: string list) (brand: st
         paths
         |> List.choose (fun p -> Paths.normalize p |> Result.toOption)
         |> List.filter ((<>) "")
-        |> List.map (fun p -> { Id = deriveId p; Path = p; Title = None; Include = true; Required = true })
+        |> List.map (fun p -> { Id = deriveId p; Path = p; Title = None; Include = true; Required = true }, false)
+        |> qualifyDerived
         |> uniqueOccurrences
         |> fst
 
@@ -469,6 +522,7 @@ let adhoc (source: GitHubSource) (title: string) (paths: string list) (brand: st
       Source = SourceConfig.GitHub source
       Documents = entries
       Assets = []
+      AssetRoots = []
       Presentation = defaultPresentation
       Refresh =
         { Policy = (if isCommitSha source.Ref then RevisionPolicy.Immutable else RevisionPolicy.Living)

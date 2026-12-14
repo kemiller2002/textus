@@ -8,8 +8,9 @@
 ///   #/report?gh=o/r&ref=main&root=d&file=a.md&file=b.md&title=..&brand=..
 ///   #/private/<report-id>?...                  a protected report (server)
 ///
-/// Report view parameters: view=cover|doc|combined|print|status, doc=<id>,
-/// at=<anchor>, print=all|doc|selected, pick=<id> (repeatable).
+/// Report view parameters: view=cover|doc|combined|print|status|search,
+/// doc=<id>, at=<anchor>, print=all|doc|selected, pick=<id> (repeatable),
+/// q=<search query>.
 module Textus.App.Route
 
 open System
@@ -33,6 +34,8 @@ type View =
     | Combined of anchor: string option
     | Print of PrintScope
     | Status
+    /// Full-text search of the report; the query is part of the address.
+    | Search of query: string
 
 [<RequireQualifiedAccess>]
 type Route =
@@ -84,6 +87,7 @@ let private viewOf (q: (string * string) list) =
         | _ -> PrintScope.All
         |> View.Print
     | Some "status" -> View.Status
+    | Some "search" -> View.Search(one "q" q |> Option.defaultValue "")
     | _ -> View.Cover
 
 /// Parses BrowserLocation.hash (leading '#' included, or empty).
@@ -137,6 +141,7 @@ let private viewParams =
     | View.Print (PrintScope.Document id) -> [ "view", "print"; "print", "doc"; "doc", id ]
     | View.Print (PrintScope.Selected ids) -> [ "view", "print"; "print", "selected" ] @ (ids |> List.map (fun i -> "pick", i))
     | View.Status -> [ "view", "status" ]
+    | View.Search query -> [ "view", "search" ] @ (if query = "" then [] else [ "q", query ])
 
 let sourceParams =
     function

@@ -78,8 +78,11 @@ type Admission =
     | NotInPublication
 
 /// Whether a path (relative to the publication root) is part of the
-/// publication: a configured, included document; or a configured asset or a
-/// file of a served asset type under the root.
+/// publication: a configured, included document; a configured asset; or a
+/// file of a served asset type under a directory the configuration names in
+/// `assetRoots`. A file that merely sits under the report root is not part
+/// of the publication (security review SR-001): with no `assetRoots`, only
+/// explicitly listed assets are served.
 let admit (config: ReportConfig) (root: string) (kind: ResourceKind) (path: string) =
     match Paths.normalize path with
     | Ok "" | Error _ -> NotInPublication
@@ -89,7 +92,8 @@ let admit (config: ReportConfig) (root: string) (kind: ResourceKind) (path: stri
             | ResourceKind.Document -> included config |> List.exists (fun d -> Paths.normalize d.Path = Ok relative)
             | ResourceKind.Asset ->
                 config.Assets |> List.exists (fun a -> Paths.normalize a.Path = Ok relative)
-                || assetTypes.ContainsKey(Paths.extensionOf relative)
+                || (assetTypes.ContainsKey(Paths.extensionOf relative)
+                    && config.AssetRoots |> List.exists (fun directory -> directory <> "" && relative.StartsWith(directory + "/", System.StringComparison.Ordinal)))
             | ResourceKind.Manifest -> false
 
         if admitted then Admitted(Paths.combine root relative) else NotInPublication

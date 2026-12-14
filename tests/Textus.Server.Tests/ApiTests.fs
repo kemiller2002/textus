@@ -119,6 +119,32 @@ let ``the manifest lists only what the publication exposes`` () =
     Assert.DoesNotContain("appendix-draft-notes.md", paths)
     Assert.DoesNotContain("deploy.yaml", paths)
     Assert.DoesNotContain("textus.report.harbor.yaml", paths)
+    // SR-001: unrelated files of a served type are neither listed nor served.
+    Assert.Contains("assets/floor-plan.png", paths)
+    Assert.DoesNotContain("payroll-ledger.csv", paths)
+    Assert.DoesNotContain("scans/other-case-scan.png", paths)
+    Assert.DoesNotContain("assets-archive/old.pdf", paths)
+
+[<Fact>]
+let ``unrelated files under the report root are not served as assets`` () =
+    let w = world ()
+
+    [ "reports/case-1/assets/payroll-ledger.csv"
+      "reports/case-1/assets/scans/other-case-scan.png"
+      "reports/case-1/assets/assets-archive/old.pdf"
+      "reports/case-1/assets/assets/..%2Fpayroll-ledger.csv"
+      "reports/case-1/assets/assets/%2E%2E/scans/other-case-scan.png"
+      "reports/case-1/assets/assets%2F..%2F..%2F..%2FREADME.md"
+      "reports/case-1/assets/%252e%252e/payroll-ledger.csv" ]
+    |> List.iter (fun path ->
+        let response = run w (request (Some "ghu_alice") path)
+        Assert.Equal(404, response.Status)
+        Assert.DoesNotContain("SECRET-UNRELATED", bodyText response))
+
+    Assert.DoesNotContain(w.Reads, fun r ->
+        match r with
+        | FileAt(_, _, _, p) -> p.Contains "payroll" || p.Contains "scans/" || p.Contains "assets-archive" || p.EndsWith "README.md"
+        | _ -> false)
 
 [<Fact>]
 let ``unlisted files, traversal and configuration files are not served`` () =

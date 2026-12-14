@@ -13,6 +13,7 @@
     <Compile Include="CompositionTests.fs" />
     <Compile Include="SecurityTests.fs" />
     <Compile Include="RouteTests.fs" />
+    <Compile Include="SearchTests.fs" />
     <Compile Include="EngineScenarioTests.fs" />
     <Compile Include="LimenBridgeTests.fs" />
   </ItemGroup>

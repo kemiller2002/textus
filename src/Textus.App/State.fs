@@ -39,6 +39,9 @@ type Session =
       Listing: Remote<TreeListing>
       Config: Remote<ConfigOutcome>
       Documents: Map<string, DocState>
+      /// Search indexes of the loaded documents (TXT-019). In memory only,
+      /// derived from this session's documents and discarded with it.
+      Index: Map<string, Search.DocumentIndex>
       /// When the revision was resolved (ISO 8601, browser clock).
       ResolvedAt: string option }
 
