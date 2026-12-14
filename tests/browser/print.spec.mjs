@@ -170,14 +170,16 @@ test("several selected documents print together, and only those", async ({ page,
   record("selected-documents", { documents: 3, pages: pdf.pageCount, images: pdf.images });
 });
 
-test("one document prints alone with its figures, footnotes and source", async ({ page, open }) => {
+test("one document prints alone with its figures and footnotes, without source details", async ({ page, open }) => {
   const { pdf } = await printToPdf(page, open, reportHash(ORDINARY, "&view=print&print=doc&doc=visit-summary"), "one-document", 1);
   const text = flat(pdf.text);
   expect(text).toContain("Visit Summary");
   expect(text).toContain("Peak flow (L/min)");
   expect(text).toContain("2026-02-24");
   expect(text).toContain("The second paragraph of the footnote stays with it.");
-  expect(text).toContain("medical/visit-summary.md");
+  // TXT-128: the source file name and register are not printed unless asked for.
+  expect(text).not.toContain("medical/visit-summary.md");
+  expect(text).not.toContain("Source register");
   expect(text).not.toContain("stepped crack");
   expect(defects(pdf)).toEqual({ clipped: [], blankPages: [] });
   record("one-document", { documents: 1, pages: pdf.pageCount });
