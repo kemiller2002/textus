@@ -1,6 +1,6 @@
 # Runtime directory publishing
 
-Owner-directed P0 first-use-case extension, 2026-12-13. TXT-068–078 supplement TXT-001–067. Directory publishing is a release gate, not a convenience after explicit document-list support.
+Owner-directed P0 first-use-case extension, 2026-12-13. TXT-068–080 supplement TXT-001–067. Directory publishing is a release gate, not a convenience after explicit document-list support.
 
 - TXT-068 P0: Accept a GitHub directory/tree URL directly, or owner/repository/ref/root fields; resolve the actual ref and directory, including refs containing slashes and encoded paths. Provide an obvious Open directory workflow on mobile. A repository root is a valid directory. Do not require the user to select every file.
 - TXT-069 P0: A directory with ordinary Markdown files and no textus.report.yaml, front matter or manually maintained manifest must produce a working report at runtime. Derive title from directory/repository name if absent, display generated titles as such, apply the chosen trusted brand and normal Forma/Folio presentation. A configuration file is optional.
@@ -14,13 +14,20 @@ Owner-directed P0 first-use-case extension, 2026-12-13. TXT-068–078 supplement
 - TXT-077 P0: Expose an input-agnostic directory provider contract; support user-selected local directory import where browser capability permits as a separate local-only report with relative assets (including folder upload/fallback multiple file selection). Do not assume arbitrary access to a device filesystem, auto-sync from local disk or remote sharing of local files. The first GitHub directory slice must not be blocked by local browser limitations; record tested platform behavior and fallback.
 - TXT-078 P0: Provide a documented one-step GitHub directory URL quickstart with actual runnable deployed example, plus protected directory example using synthetic data. The user must be able to open, navigate, switch to complete report and print from a phone without editing YAML, selecting files one by one, or using a terminal.
 
+## External content repository boundary
+
+- TXT-079 P0: Textus must publish a directory from a separate GitHub repository at runtime. The application repository, its deployment artifact and its source tree must contain no required copy, clone, submodule, symlink, generated HTML or build-time import of report content. Support independently managed source repository owner, name, ref and root. The application can remain deployed while any permitted external content repository is selected, updated or replaced. Public source access is direct or via the approved provider; protected source access is through the authorized backend and repository-scoped credentials. No need to install Textus or its dependencies into the content repository.
+- TXT-080 P0: A reader must be able to open an already-configured external-directory report directly through a stable Textus link without repeating source selection. Support an external public directory locator in the route (or equivalent documented public configuration) and opaque publication identifiers for protected directories. Preserve brand and view selection. Neither creating a report nor editing its Markdown may require a new application deployment or GitHub Actions workflow in either repository.
+
 ## Acceptance tests
 
-A. Create a synthetic public repository/directory with no report configuration and nested Markdown, numerically prefixed files (2 and 10), duplicate basenames, README, Unicode/space paths, excluded agent file, image and PDF. Open only its directory URL. Verify automatic ordering, discovery scope, individual/combined views, complete successful Folio print, shared branding, stable direct URL reload and mobile workflow.
+A. Create or use an authorized synthetic public content repository distinct from kemiller2002/textus; create a directory with no report configuration and nested Markdown, numerically prefixed files (2 and 10), duplicate basenames, README, Unicode/space paths, excluded agent file, image and PDF. Open only its directory URL. Verify automatic ordering, discovery scope, individual/combined views, complete successful Folio print, shared branding, stable direct URL reload and mobile workflow.
 
 B. Add, edit, rename and remove files at source; refresh without changing shell deployment. Verify discovered membership, links, navigation, search and print update together at one revision. Confirm old revision snapshot does not change. Test filter and explicit order override, nonrecursive option, empty directory and partial tree.
 
 C. Test GitHub URL parsing including branch names containing slashes, commit SHAs, nested and encoded paths; deny ambiguous unresolved inputs rather than guessing. Test private listing, unauthorized sibling paths/assets, traversal, revoked authorization and no leakage. Use synthetic fixtures only.
+
+E. Deploy the shell once; use two different permitted external repositories (including a directory not under the Textus source tree), with no Textus installation or build workflow in either content repository. Open both from direct publication links and reload on mobile. Update a source file and add a chapter, confirm the deployed shell revision stays unchanged, and inspect the shell artifact for absence of copied report content. Verify the same separation for a protected synthetic repository before claiming private readiness.
 
 D. Test local directory selection and relative asset resolution on supported browser(s), explicit fallback when directory selection is unavailable, and honest local-only sharing limitations.
 
