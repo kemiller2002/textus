@@ -1346,9 +1346,9 @@
    "status": "implemented",
    "gate": "unmet",
    "files": "`src/Textus.App/Update.fs` (`projectFileIn`, `pinToDirectory`, `afterListing`)",
-   "evidence": "DiscoveryTests (order from the project file, pinned source, subdirectory file ignored)",
-   "note": "Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests against a provider double; not yet exercised in a browser test or against real GitHub on the deployed site. Unlisted Markdown files are left out and are not yet named as such in report status.",
-   "next": "Browser test and live check; list unlisted files in report status."
+   "evidence": "DiscoveryTests (order from the project file, pinned source, subdirectory file ignored); `tests/browser/directory.spec.mjs` in Chromium, Firefox and WebKit; live: `docs/evidence/live/project-file.json` (deployed site reading real GitHub, 2026-12-14)",
+   "note": "Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests, in the browser suite on three engines, and once on the deployed site against real GitHub (title and order from the file). Unlisted Markdown files are left out and are not yet named as such in report status.",
+   "next": "List unlisted files in report status; then review for acceptance."
   }
  ]
 }

@@ -1,6 +1,6 @@
 # Textus evaluation
 
-Generated 2026-12-14T14:37:05.942Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-14T15:44:05.701Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
@@ -14,7 +14,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | Document fidelity | incomplete | 91 | 100 | 9/11 | TXT-064, TXT-071 |
 | Visual presentation | incomplete | 74 | 100 | 10/21 | TXT-059, TXT-096, TXT-102, TXT-103, TXT-104, TXT-108, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124 |
 | Print quality | incomplete | 90 | 100 | 4/5 | TXT-105 |
-| Runtime performance | incomplete | 80 | 100 | 3/5 | TXT-094, TXT-095 |
+| Runtime performance | incomplete | 80 | 98 | 3/5 | TXT-094, TXT-095 |
 | Accessibility | incomplete | 50 | 100 | 0/2 | TXT-020, TXT-106 |
 | Security | incomplete | 57 | 100 | 4/14 | TXT-002, TXT-033, TXT-035, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-111, TXT-119 |
 | Deployment readiness | blocked | 64 | 100 | 2/7 | TXT-044, TXT-078, TXT-079, TXT-088, TXT-116 |
@@ -47,7 +47,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-113 | unmet | Styling revision, check time and status are shown separately from content. Changed, unchanged, invalid and unavailable are distinguished; the last valid theme is kept on failure; a theme is never applied in part. Print waits for the first theme check and states when it prints without the named theme or with the last valid one. Unauthorized is not distinguished (public sources only), and there are no theme fonts or assets to wait for. | Unauthorized status with protected mode; theme assets (TXT-110). |
 | TXT-114 | blocked | No persisted configuration. Theme state is held per session and keyed by theme key and revision. | Registry (B-012). |
 | TXT-115 | unmet | A fixed snapshot pins content. Its theme still follows the theme source, and Get latest styling is offered on a snapshot. | Pin theme commit and file hash in the snapshot address and manifest, verifying that the commit belongs to the approved source (fork commits are reachable through the parent repository). |
-| TXT-125 | unmet | Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests against a provider double; not yet exercised in a browser test or against real GitHub on the deployed site. Unlisted Markdown files are left out and are not yet named as such in report status. | Browser test and live check; list unlisted files in report status. |
+| TXT-125 | unmet | Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests, in the browser suite on three engines, and once on the deployed site against real GitHub (title and order from the file). Unlisted Markdown files are left out and are not yet named as such in report status. | List unlisted files in report status; then review for acceptance. |
 | TXT-064 | blocked | Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-119); upstream Fides request U-004. |
 | TXT-071 | unmet | Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata. | Decide which metadata key orders documents; implement and test. |
 | TXT-059 | blocked | No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text. | Owner approves a mark and brand manifest (B-003). |
@@ -87,11 +87,11 @@ A category's score is the lower of what was measured and the share of its P0 req
 
 ## Measured quality of what is built
 
-Mean of the check scores: 100/100 — 0 fail, 0 warn, 0 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
+Mean of the check scores: 100/100 — 0 fail, 1 warn, 0 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
 
 | Check | Category | Score | Findings |
 |---|---|---:|---|
-| Startup and loading | performance | 100 | — |
+| Startup and loading | performance | 92 | 1 |
 | Payload | performance | 100 | — |
 | GitHub request budget | performance | 100 | — |
 | Accessibility (axe, WCAG 2.2 AA) | accessibility | 100 | — |
@@ -108,22 +108,22 @@ Mean of the check scores: 100/100 — 0 fail, 0 warn, 0 blocked, 3 info. This nu
 | Token hygiene (static) | visual | 100 | — |
 | Live public deployment | deployment | 100 | — |
 
-## Startup and loading (100)
+## Startup and loading (92)
 
 Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 240 |
-| engineReadyMs | 2446 |
-| coverMs | 2784 |
-| allDocumentsMs | 3561 |
-| uncompressedCoverMs | 5803 |
-| highLatencyCoverMs | 2457 |
-| unthrottledEngineMs | 492 |
+| firstContentfulPaintMs | 368 |
+| engineReadyMs | 2659 |
+| coverMs | 3076 |
+| allDocumentsMs | 3788 |
+| uncompressedCoverMs | 5587 |
+| highLatencyCoverMs | 2205 |
+| unthrottledEngineMs | 509 |
 | startupPlaceholderShown | true |
 
-No findings.
+- **warn** Time to cover (10 Mbit/s, 40 ms, gzip) is 3076 ms (target 3000 ms)
 
 ## Payload (100)
 
@@ -132,12 +132,12 @@ Bytes the site itself serves for a cold report open, raw and gzip-estimated (Git
 | Metric | Value |
 |---|---|
 | requests | 62 |
-| rawKiB | 5993 |
-| gzipKiB | 2425 |
-| frameworkGzipKiB | 2177 |
+| rawKiB | 5996 |
+| gzipKiB | 2426 |
+| frameworkGzipKiB | 2178 |
 | cssGzipKiB | 93 |
 | fontGzipKiB | 110 |
-| largest | `["_framework/dotnet.native.zgtzza9s78.wasm 487 KiB gz","_framework/System.Private.CoreLib.vk6btkb53u.wasm 480 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/Textus.Core.9q2wxviglz.wasm 167 KiB gz","_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz","_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"]` |
+| largest | `["_framework/dotnet.native.zgtzza9s78.wasm 487 KiB gz","_framework/System.Private.CoreLib.vk6btkb53u.wasm 480 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/Textus.Core.tf2sht9ds6.wasm 167 KiB gz","_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz","_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"]` |
 
 - **info** 62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)
 
@@ -187,10 +187,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 29 |
-| documentSwitchMaxMs | 41 |
-| combinedSwitchMs | 49 |
-| samples | `[33,19,41,25,29,28]` |
+| documentSwitchP50Ms | 32 |
+| documentSwitchMaxMs | 32 |
+| combinedSwitchMs | 61 |
+| samples | `[32,31,32,32,32,32]` |
 
 No findings.
 
@@ -201,13 +201,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1245 |
-| allDocumentsMs | 3780 |
-| documentSwitchMedianMs | 40 |
-| documentSwitchSamples | `[67,40,39,38]` |
-| combinedViewMs | 763 |
-| combinedDomNodes | 14798 |
-| combinedToDocumentMs | 53 |
+| coverMs | 994 |
+| allDocumentsMs | 3409 |
+| documentSwitchMedianMs | 39 |
+| documentSwitchSamples | `[51,39,39,38]` |
+| combinedViewMs | 730 |
+| combinedDomNodes | 14802 |
+| combinedToDocumentMs | 51 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -218,8 +218,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 987 |
-| queryMs | 63 |
+| allDocumentsSearchedMs | 959 |
+| queryMs | 50 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -236,7 +236,7 @@ In the combined view: unique ids, every in-page link has a target, images have t
 |---|---|
 | elementsWithIds | 48 |
 | inPageLinks | 1 |
-| routeLinks | 62 |
+| routeLinks | 64 |
 | headingLevelSkips | 0 |
 
 No findings.
@@ -283,7 +283,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 298 |
-| pdfMs | 40 |
+| pdfMs | 50 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -297,7 +297,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 19 |
 | pdfKiB | 293 |
-| pdfMs | 123 |
+| pdfMs | 116 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |
