@@ -373,6 +373,11 @@ let private decodeRevision (answer: HttpAnswer) =
     | HttpAnswer.Response (422L, _, _) -> Error FetchFailure.NotFound
     | other -> decodeFailure other
 
+let private unknownReference (answer: HttpAnswer) =
+    match answer with
+    | HttpAnswer.Response (422L, _, _) -> true
+    | _ -> false
+
 let private parseProtectedManifest (body: string) =
     try
         use doc = Text.Json.JsonDocument.Parse body
@@ -453,7 +458,10 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
                     let session, model, effects = advance model { session with Sha = Remote.Ready sha }
                     updateSession model generation (fun _ -> session), effects
                 | Error failure -> updateSession model generation (fun s -> { s with Sha = Remote.Failed failure }), []
-            | Source.GitHubDirectory (o, r, gitRef, root, brand, title, recursive), Error FetchFailure.NotFound when root <> "" && model.Session |> Option.exists (fun s -> s.Generation = generation) ->
+            | Source.GitHubDirectory (o, r, gitRef, root, brand, title, recursive), Error FetchFailure.NotFound when root <> "" && unknownReference result && model.Session |> Option.exists (fun s -> s.Generation = generation) ->
+                // Only an unknown reference (422) is retried this way. A 404
+                // means the repository itself is missing or private, and the
+                // address is left as the reader gave it.
                 // A pasted address ".../tree/feature/x/docs" does not say where
                 // the branch name ends. When the reference is unknown, its
                 // next path segment may belong to it: try that, one segment at
