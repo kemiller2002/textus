@@ -726,7 +726,7 @@ let private statusView (ctx: ReportCtx) =
               [ el "h2" [] [ text "Snapshot manifest" ]
                 el "p" [] [ text "Records the exact sources, revision, configuration and versions behind this view. It does not claim more than the recorded identities support." ]
                 button "copy-snapshot" "" "" [ attr "data-forma-variant" "secondary" ] "Copy manifest"
-                el "pre" [ cls "tx-manifest" ] [ el "code" [] [ text (snapshotText ctx.Model |> Option.defaultValue "") ] ] ] ]
+                el "pre" [ cls "tx-manifest"; attr "tabindex" "0"; attr "aria-label" "Snapshot manifest" ] [ el "code" [] [ text (snapshotText ctx.Model |> Option.defaultValue "") ] ] ] ]
         []
 
 // ---------------------------------------------------------------------------

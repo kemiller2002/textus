@@ -77,3 +77,11 @@ let ``every element the projections emit is on the allowlist`` () =
 let ``the browser adapter allowlist covers the F# allowlist`` () =
     let adapter = System.IO.File.ReadAllText(System.IO.Path.Combine(repoRoot, "web/tree-adapter.js"))
     Assert.All(Html.allowedTags, fun t -> Assert.True(adapter.Contains($"\"{t}\""), t))
+
+[<Fact>]
+let ``notes landmarks are named after their document and code blocks are keyboard reachable`` () =
+    let doc = parseDoc "a.md" "# Alpha\n\nText.[^1]\n\n```\nlong line\n```\n\n[^1]: A note."
+    let html = toHtml (el "div" [] (Render.documentBody (renderContextFor doc) doc))
+    Assert.Contains("aria-label=\"Notes to ", html)
+    Assert.DoesNotContain("aria-label=\"Footnotes\"", html)
+    Assert.Contains("<pre class=\"tx-code\" tabindex=\"0\">", html)

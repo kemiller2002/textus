@@ -8,3 +8,4 @@ playwright-report/
 artifacts/tmp/
 *.swp
 artifacts/wasm/
+docs/evidence/evaluation/*.pdf
