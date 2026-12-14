@@ -7,7 +7,7 @@ Installed Forma release: **1.6.0** (614 component and element classes). Folio is
 ## Summary
 
 - Forma classes used by Textus: **46**, every one defined by the installed release.
-- Textus classes that set appearance: **76**. Of these **48** have a Forma equivalent and must move to it; **28** have none and are recorded as gaps.
+- Textus classes that set appearance: **75**. Of these **48** have a Forma equivalent and must move to it; **27** have none and are recorded as gaps.
 - Textus classes that only lay content out (no colour, type, border or background): **24**.
 - Textus rules that style a Forma component: **6**, each reviewed below.
 - Governed `--tx-*` tokens: **81**, all defined in the token layer.
@@ -96,7 +96,6 @@ Report-specific presentation that the installed Forma release does not provide. 
 | `.tx-print-cover__meta` | border-block-start, color | On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component. | not yet raised |
 | `.tx-print-cover__subtitle` | color, font-size | On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component. | not yet raised |
 | `.tx-print-incomplete` | border, color, font-weight | On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component. | not yet raised |
-| `.tx-print-kicker` | color, font-size, font-weight, letter-spacing | On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component. | not yet raised |
 | `.tx-print-scopes` | color, font-size, font-weight | Scope summary in the print-preview toolbar. | not yet raised |
 | `.tx-print-toolbar__title` | color, font-family, font-size | Title in the print-preview toolbar. Forma has a collection toolbar, which is for filtering a collection, not for a preview. | not yet raised |
 | `.tx-print-versions` | color, font-size | On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component. | not yet raised |

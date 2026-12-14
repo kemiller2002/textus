@@ -48,7 +48,6 @@
   .tx-print-stage .tx-print-cover ef-print-footer { margin-block-start: auto; padding-block-start: var(--forma-space-5); color: var(--ef-print-muted); font-size: var(--forma-type-size-small); }
 
   .tx-print-stage .tx-boundary { border-block-start: var(--tx-preview-rule-accent) solid var(--ef-print-accent); padding-block-start: var(--forma-space-2); margin-block-end: var(--forma-space-4); }
-  .tx-print-stage .tx-print-kicker { color: var(--ef-print-accent); text-transform: uppercase; letter-spacing: var(--forma-type-tracking-label); font-size: var(--forma-type-size-label); font-weight: var(--tx-weight-emphasis); margin: 0; }
   .tx-print-stage .tx-source-line { color: var(--ef-print-muted); }
   .tx-print-stage table { border-collapse: collapse; inline-size: 100%; font-size: var(--forma-type-size-small); }
   .tx-print-stage ef-print-table { overflow-x: auto; }

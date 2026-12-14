@@ -1,6 +1,6 @@
 {
   "meta": {
-    "at": "2026-12-14T20:53:52.390Z",
+    "at": "2026-12-14T22:00:25.289Z",
     "site": "site-dist",
     "browser": "158.0.8127.88"
   },
@@ -180,8 +180,8 @@
         {
           "id": "TXT-128",
           "gate": "unmet",
-          "note": "Owner direction changes the default of TXT-065 and TXT-117: source file names, the source register, the revision and versions print only when the project file asks. A project file that already says `preserveSourceReferences: true` (for example one made with Copy configuration before this change) keeps printing them. Not yet checked on the deployed site.",
-          "next": "Live check of a printed PDF."
+          "note": "Owner direction changes the default of TXT-065 and TXT-117: source file names, the source register, the revision and versions print only when the project file asks. A project file that already says `preserveSourceReferences: true` (for example one made with Copy configuration before this change) keeps printing them. The \"Document n of N\" counter is not printed either (owner direction); a document whose source has no title then prints with no title line. Source details were checked absent on the deployed print view in Chromium on 2026-12-14.",
+          "next": "Decide whether a document without a title of its own should print its file-name title."
         }
       ],
       "checks": [
@@ -530,17 +530,17 @@
       "title": "Startup and loading",
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
-        "firstContentfulPaintMs": 236,
-        "engineReadyMs": 2893,
-        "coverMs": 2896,
-        "allDocumentsMs": 3512,
-        "uncompressedCoverMs": 5666,
-        "highLatencyCoverMs": 2203,
-        "unthrottledEngineMs": 438,
+        "firstContentfulPaintMs": 264,
+        "engineReadyMs": 2419,
+        "coverMs": 2561,
+        "allDocumentsMs": 3447,
+        "uncompressedCoverMs": 5677,
+        "highLatencyCoverMs": 2219,
+        "unthrottledEngineMs": 440,
         "startupPlaceholderShown": true
       },
       "findings": [],
-      "ms": 14406,
+      "ms": 14420,
       "score": 100
     },
     {
@@ -570,7 +570,7 @@
           "message": "62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1548,
+      "ms": 1305,
       "score": 100
     },
     {
@@ -600,7 +600,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 2963,
+      "ms": 2903,
       "score": 100
     },
     {
@@ -614,7 +614,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 17772,
+      "ms": 18592,
       "score": 100
     },
     {
@@ -628,7 +628,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 22316,
+      "ms": 22255,
       "score": 100
     },
     {
@@ -637,20 +637,20 @@
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 32,
-        "documentSwitchMaxMs": 33,
-        "combinedSwitchMs": 52,
+        "documentSwitchP50Ms": 30,
+        "documentSwitchMaxMs": 34,
+        "combinedSwitchMs": 51,
         "samples": [
-          33,
-          17,
-          32,
-          29,
-          31,
+          30,
+          24,
+          34,
+          30,
+          28,
           32
         ]
       },
       "findings": [],
-      "ms": 1660,
+      "ms": 1381,
       "score": 100
     },
     {
@@ -660,22 +660,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1040,
-        "allDocumentsMs": 3590,
-        "documentSwitchMedianMs": 41,
+        "coverMs": 924,
+        "allDocumentsMs": 3238,
+        "documentSwitchMedianMs": 40,
         "documentSwitchSamples": [
-          59,
+          50,
           39,
-          41,
-          38
+          40,
+          37
         ],
-        "combinedViewMs": 842,
+        "combinedViewMs": 796,
         "combinedDomNodes": 14802,
-        "combinedToDocumentMs": 54,
+        "combinedToDocumentMs": 55,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 4730,
+      "ms": 4314,
       "score": 100
     },
     {
@@ -684,8 +684,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 1375,
-        "queryMs": 58,
+        "allDocumentsSearchedMs": 966,
+        "queryMs": 56,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -693,7 +693,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 1533,
+      "ms": 1138,
       "score": 100
     },
     {
@@ -708,7 +708,7 @@
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 1638,
+      "ms": 1570,
       "score": 100
     },
     {
@@ -726,7 +726,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 1906,
+      "ms": 1947,
       "score": 100
     },
     {
@@ -742,7 +742,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 6951,
+      "ms": 6990,
       "score": 100
     },
     {
@@ -757,11 +757,11 @@
         "leftMarginPt": 50,
         "rightMarginPt": 50,
         "pdfKiB": 298,
-        "pdfMs": 38,
+        "pdfMs": 40,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2226,
+      "ms": 2237,
       "score": 100
     },
     {
@@ -773,13 +773,13 @@
         "documents": 9,
         "pdfPages": 19,
         "pdfKiB": 293,
-        "pdfMs": 108,
+        "pdfMs": 118,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 1666,
+      "ms": 1402,
       "score": 100
     },
     {
@@ -793,7 +793,7 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1398,
+      "ms": 1484,
       "score": 100
     },
     {
@@ -810,7 +810,7 @@
         "staleExceptions": 0
       },
       "findings": [],
-      "ms": 19,
+      "ms": 20,
       "score": 100
     },
     {
@@ -824,7 +824,7 @@
         "servesTextusShell": true
       },
       "findings": [],
-      "ms": 249,
+      "ms": 274,
       "score": 100
     }
   ],

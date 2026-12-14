@@ -224,7 +224,7 @@ let ``print leaves out source files, the source register, the revision and versi
     Assert.Contains("ef-print-document", html)
     Assert.Contains("Damp Investigation, Lot 14", html)
 
-    for absent in [ "Source register"; "Source revision"; "tx-source-line"; "tx-print-versions"; "Source: long-form/monitoring-report.md" ] do
+    for absent in [ "Source register"; "Source revision"; "tx-source-line"; "tx-print-versions"; "Source: long-form/monitoring-report.md"; "Document 1 of 9"; "tx-print-kicker" ] do
         Assert.DoesNotContain(absent, html)
 
 [<Fact>]
@@ -240,6 +240,9 @@ let ``print carries the source details when the project file asks for them`` () 
 
     for present in [ "Source register"; "Source revision"; "Source: long-form/monitoring-report.md"; "tx-print-versions" ] do
         Assert.Contains(present, html)
+
+    // The document counter is a screen aid and is never printed.
+    Assert.DoesNotContain("Document 1 of 9", html)
 
 // A project file may name a styling file of the report's own (TXT-127).
 

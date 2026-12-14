@@ -575,12 +575,10 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
         el
             "ef-print-section"
             [ attr "break-before" "page"; attr "id" (Ids.document o.Entry.Id); attr "data-tx-occurrence" o.Entry.Id ]
-            [ el
-                  "header"
-                  [ cls "tx-boundary" ]
-                  [ el "p" [ cls "tx-print-kicker" ] [ text $"Document {o.Ordinal} of {ctx.Publication.Occurrences.Length} · {title}" ]
-                    if config.Print.PreserveSourceReferences then
-                        el "p" [ cls "tx-source-line" ] [ text $"Source: {o.Entry.Path}" ] ]
+            [ // A printed document starts with its own title. The "Document n
+              // of N" counter is a screen aid and is not printed (TXT-128).
+              if config.Print.PreserveSourceReferences then
+                  el "header" [ cls "tx-boundary" ] [ el "p" [ cls "tx-source-line" ] [ text $"Source: {o.Entry.Path}" ] ]
               match o.State with
               | DocState.Loaded doc -> el "div" [ cls "tx-article" ] (Render.documentBody rctx doc)
               | _ -> el "p" [ cls "tx-print-incomplete" ] [ text $"""NOT INCLUDED: {title} could not be loaded ({stateLabel o.State |> Option.defaultValue "unknown"}). Nothing has been substituted.""" ] ]

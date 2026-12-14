@@ -69,7 +69,6 @@ html, body, .tx-app { background: none !important; }
 }
 
 .tx-print .tx-boundary { border-block-start: var(--tx-print-rule-accent) solid var(--ef-print-accent); padding-block-start: var(--tx-print-boundary-inset); margin-block-end: var(--tx-print-block-space); }
-.tx-print-kicker { color: var(--ef-print-accent); text-transform: uppercase; letter-spacing: var(--tx-print-label-tracking); font-size: var(--tx-print-label-size); font-weight: var(--tx-print-weight-emphasis); margin: 0; }
 .tx-print .tx-source-line { color: var(--ef-print-muted); font-size: var(--tx-print-small-size); margin: var(--tx-print-source-line-space) 0 0; }
 
 .tx-print table { border-collapse: collapse; inline-size: 100%; font-size: var(--tx-print-table-size); }
