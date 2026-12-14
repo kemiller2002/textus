@@ -80,21 +80,21 @@ Added by the owner on 2026-12-13. The requirements document itself observed that
 
 What remains is in the register: no registry, so the theme source is one approved directory rather than a per-report setting (B-012, B-013); no theme manifests, logos or fonts; snapshots do not pin a theme; nothing stops a theme choosing low-contrast colours; no deployed demonstration (B-004).
 
-## Cross-browser result (first completed run)
+## Cross-browser result
 
-The Firefox and WebKit job completed for the first time during the styling work. It does not gate.
+The Firefox and WebKit job does not gate yet (D-019: it becomes required after two consecutive green runs; it has had one).
 
 | Engine | Passed | Skipped (PDF tests, Chromium only) | Failed |
 |---|---:|---:|---:|
-| Firefox | 34 | 7 | 0 |
-| WebKit | 32 | 7 | 2 |
+| Firefox | 35 | 7 | 0 |
+| WebKit | 35 | 7 | 0 |
 
 Theme tests pass in both engines with the same computed values as Chromium (`docs/evidence/theme/screen.firefox.json`, `screen.webkit.json`).
 
-An earlier run had a third WebKit failure, since resolved. The findings:
+The first completed runs had WebKit failures, and one was a real finding:
 
-- **Startup test** — a test-harness difference, not a product defect: WebKit holds the load event, and then screenshots, while the test withholds the engine module. The test was adjusted and now passes in WebKit.
-- **S01 and S07 (contents rail)** — a real finding, **R-19, medium**. On wide screens the contents rail is the content of a closed `<details>`, forced visible with `::details-content { content-visibility: visible }`. WebKit paints it correctly (the failure screenshot shows the rail as designed) but reports the links as not visible, so the automated click never happens. A sighted pointer user is probably unaffected; whether Safari and VoiceOver expose a closed disclosure's forced-visible content is not verified and should not be assumed. The phone layout is not affected: there the reader opens the disclosure in the ordinary way. Remedy: on wide screens the rail should be a really open disclosure or a plain list, decided without CSS overriding the closed state. Not yet changed, because it cannot be checked in WebKit from this environment except through CI.
+- **R-19, medium, fixed.** On wide screens the contents and outline rails were the content of a closed `<details>`, forced visible with `::details-content { content-visibility: visible }`. WebKit painted them correctly but reported the links as not visible, and whether assistive technology was given them was unverified. The layout now only hides the summary, and the adapter really opens the disclosure when it is presented as a rail, closing it again when the layout collapses unless the reader opened it. Screenshots are pixel-identical apart from timestamps. Test: "the contents rail is a really open disclosure on wide screens and a collapsed one on a phone".
+- **Startup test** was a harness difference (WebKit holds the load event and screenshots while the test withholds the engine module), adjusted in the test.
 
 ## Second requirements review
 

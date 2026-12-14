@@ -415,8 +415,8 @@
    "gate": "unmet",
    "files": "`tests/**`, `.github/workflows/ci.yml`",
    "evidence": "CI: F# tests, server tests, Chromium browser tests, strict evaluation",
-   "note": "Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate non-gating job runs the browser tests in Firefox (34 pass, 7 PDF tests skipped) and WebKit (32 pass, 7 skipped, 2 fail). Both WebKit failures are the contents rail: it is painted and looks correct, but it is the forced-open content of a closed disclosure and WebKit reports it as not visible, so whether Safari exposes it to assistive technology is unverified. No deployment smoke test because nothing is deployed.",
-   "next": "Make the wide-screen contents rail a really open disclosure (or a plain list) and re-run WebKit; make the job gating once green; smoke test after B-004."
+   "note": "Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate job runs the browser tests in Firefox and WebKit: 35 pass in each, 7 PDF tests skipped in each. It has been green once and does not gate yet. No deployment smoke test because nothing is deployed.",
+   "next": "Make the cross-browser job required after a second green run (D-019); smoke test after B-004."
   },
   {
    "id": "TXT-038",
