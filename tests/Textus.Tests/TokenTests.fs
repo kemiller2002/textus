@@ -84,6 +84,15 @@ let ``a private repository opens with the reader's token, which goes only to the
     Assert.Contains("tx-article", rendered model)
 
 [<Fact>]
+let ``an address that failed without a token is asked again once a token is entered`` () =
+    let gh = privateRepository ()
+    let failed, _ = openRoute gh privateHash
+    let home, _ = navigate gh "#/" failed
+    let model, effects = navigate gh privateHash (withToken home)
+    Assert.NotEmpty(httpRequests effects)
+    Assert.Equal(9, (publication model).Occurrences.Length)
+
+[<Fact>]
 let ``the token never appears in an address, a navigation or the rendered page`` () =
     let gh = privateRepository ()
     let start = withToken (home ())

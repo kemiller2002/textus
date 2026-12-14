@@ -670,6 +670,15 @@ let isStale (now: string) (session: Session) =
 let configurationText (model: Model) =
     model.Session |> Option.bind publicationOf |> Option.map (fun p -> ReportConfig.toYaml p.Config)
 
+/// The model with no report or listing in it and nothing in flight.
+let private withoutSource (model: Model) : Model * Effect list =
+    { model with
+        Session = None
+        Incoming = None
+        Browse = None
+        Pending = Map.empty },
+    model.Pending |> Map.toList |> List.map (fst >> Effect.Cancel)
+
 let private activate (model: Model) name (key: string) (value: string option) (fields: Map<string, string>) now : Model * Effect list =
     match name with
     | "home-submit" ->
@@ -702,21 +711,14 @@ let private activate (model: Model) name (key: string) (value: string option) (f
         | Error message -> { model with HomeError = Some message; HomeInput = input }, []
     | "token-set" ->
         match GitHub.parseToken (fields.TryFind "token" |> Option.defaultValue "") with
-        | Ok token -> { model with Token = Some token; TokenError = None }, []
+        // What was read, or failed to be read, without the token is dropped,
+        // so the next address is asked of GitHub afresh.
+        | Ok token -> let model, cancelled = withoutSource model in { model with Token = Some token; TokenError = None }, cancelled
         | Error message -> { model with TokenError = Some message }, []
     | "token-forget" ->
         // Everything read with the token leaves memory with it.
-        let cancelled = model.Pending |> Map.toList |> List.map (fst >> Effect.Cancel)
-
-        { model with
-            Token = None
-            TokenError = None
-            Cache = Map.empty
-            Session = None
-            Incoming = None
-            Browse = None
-            Pending = Map.empty },
-        cancelled
+        let model, cancelled = withoutSource model
+        { model with Token = None; TokenError = None; Cache = Map.empty }, cancelled
     | "home-repo" -> { model with HomeInput = value |> Option.defaultValue model.HomeInput }, []
     | "home-ref" -> { model with HomeRef = value |> Option.defaultValue model.HomeRef }, []
     | "home-choose" ->

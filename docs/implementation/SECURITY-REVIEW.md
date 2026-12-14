@@ -74,7 +74,7 @@ The owner asked for a token field so that a private repository can be read befor
 - After it is accepted the input is removed from the page; the value is never projected back.
 - The content security policy is unchanged: `connect-src` already limits the page to its own origin and the two GitHub hosts, so the page cannot send the token anywhere else even if told to.
 
-Evidence: `tests/Textus.Tests/TokenTests.fs` (12 tests) and `tests/browser/token.spec.mjs` (2 tests, with a private-repository double that answers only requests bearing the token). No test uses a real token and none was created.
+Evidence: `tests/Textus.Tests/TokenTests.fs` (13 tests) and `tests/browser/token.spec.mjs` (2 tests, with a private-repository double that answers only requests bearing the token). No test uses a real token and none was created.
 
 **What is not protected.**
 
