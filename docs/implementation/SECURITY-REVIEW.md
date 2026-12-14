@@ -17,6 +17,7 @@ Severity: **high** exposes protected content or makes a protected function unusa
 | SR-009 | Low | A reader can select any approved theme for a public directory report by address | Open, by design until the registry exists |
 | SR-010 | Info | A theme cannot be pinned to a commit taken from a link without proving the commit belongs to the approved source | Open; pinning not built |
 | SR-011 | Medium | A reader's own GitHub token can be held in the browser (owner-directed stopgap, D-024) | Accepted by the owner; limits below |
+| SR-012 | Low | The report directory no longer limits what a document may reference in its repository (owner direction, TXT-126) | Accepted by the owner for public and reader-token reading; protected server unchanged |
 
 ## SR-001 Unrelated files under the report root were served (fixed)
 
@@ -99,3 +100,12 @@ Evidence: `tests/Textus.Tests/TokenTests.fs` (13 tests) and `tests/browser/token
 ## Not verified
 
 No penetration test, no deployed-system test, no review of the Fides exchange itself, and no test with a real GitHub App. Server identity is a double in the server tests.
+
+## SR-012 The report directory is not a limit on referenced files
+
+The owner directed that a document may reference files anywhere in its repository, and that the opened directory is not to be used as a security limit (TXT-126).
+
+- **What changed.** `Paths.resolve` no longer refuses a relative path that leaves the report's directory. The address of such a file is the same raw GitHub address as any other, at the resolved revision.
+- **What still holds.** A path cannot climb above the repository: `normalize` refuses it, and the address is always built for the report's own owner and repository. Link schemes, SVG and HTML handling are unchanged. Nothing new is fetched by Textus itself for an image; the reader's browser requests it, with no credential.
+- **Why the exposure is unchanged in public reading.** Everything in a public repository is already readable by anyone; the directory limit hid nothing.
+- **Not changed: the protected server.** It still admits only assets a publication lists or that lie under its declared asset directories (SR-001, D-011), and the client gives a file outside the report directory no address in that mode. Widening the server would let a document author expose any file of a private repository to every reader of the report; that needs the owner's explicit decision and its own design (serve only paths the publication's documents actually reference, never a path the reader supplies).

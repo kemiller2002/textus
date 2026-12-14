@@ -90,7 +90,10 @@ let private listed (publication: Publication) (path: string) =
     match publication.Listing, relative with
     | Some listing, Some rel when listing.Entries |> List.exists (fun e -> e.Path = rel) -> AssetState.Present
     | Some listing, Some _ when not listing.Truncated -> AssetState.Missing
-    | Some _, None -> AssetState.Missing
+    // The listing covers the report's directory only; a file elsewhere in
+    // the repository cannot be confirmed from it, so it is neither present
+    // nor missing (TXT-126).
+    | Some _, None -> AssetState.Unknown
     | _ -> AssetState.Unknown
 
 /// Paths in configuration are relative to the source root; links resolved by

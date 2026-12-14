@@ -45,6 +45,10 @@ Styling is separate from content. If the report uses a theme (see [Branding](BRA
 - A document's title is its `title:` front matter if it has one, otherwise its first heading, otherwise its file name.
 - The report title is the directory name. To set a different one, add `&title=Your%20title` to the address, or use a project file (below).
 
+## Images and files elsewhere in the repository
+
+A document can point at an image, attachment or another document anywhere in the same repository, not only inside the directory you opened: `![Photo](../../photos/site.png)` works. Textus cannot confirm from the directory listing that such a file exists, so its "open original" link says "(unverified)". A path cannot leave the repository.
+
 ## Tables
 
 A table may start on the line straight after a paragraph, as GitHub allows; Textus treats it as a table without a blank line in between. A table still ends at the first blank line, so leave one before the text that follows it, otherwise that text becomes a row of the table (GitHub does the same).

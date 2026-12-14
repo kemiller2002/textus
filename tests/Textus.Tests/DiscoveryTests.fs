@@ -332,3 +332,17 @@ let ``a living directory report offers a fixed snapshot of the revision shown, w
     Assert.Equal<string list>(expectedIds, (publication later).Occurrences |> List.map _.Entry.Id)
     let latest, _ = openRoute moved directoryHash
     Assert.Equal("aaa-new-first", (publication latest).Occurrences.Head.Entry.Id)
+
+// Files outside the opened directory, in the same repository (TXT-126).
+
+[<Fact>]
+let ``an image two directories above the opened directory is shown`` () =
+    let gh = FakeGitHub.create (filesUnder ordinaryRoot)
+    let hash = "#/report?gh=kemiller2002/textus&ref=main&dir=examples/ordinary-markdown-synthetic/construction/site-a&brand=textus&view=combined"
+    let model, _ = openRoute gh hash
+    let html = rendered model
+    // notes.md points at ../../figures/crack%20gauge.png, outside the opened directory.
+    Assert.Contains("examples/ordinary-markdown-synthetic/figures/crack%20gauge.png", html)
+    Assert.Contains("<img", html)
+    Assert.DoesNotContain("outside the report source root", html)
+    Assert.DoesNotContain("Image missing at this revision", html)

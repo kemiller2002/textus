@@ -1349,6 +1349,17 @@
    "evidence": "DiscoveryTests (order from the project file, pinned source, subdirectory file ignored); `tests/browser/directory.spec.mjs` in Chromium, Firefox and WebKit; live: `docs/evidence/live/project-file.json` (deployed site reading real GitHub, 2026-12-14)",
    "note": "Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests, in the browser suite on three engines, and once on the deployed site against real GitHub (title and order from the file). Unlisted Markdown files are left out and are not yet named as such in report status.",
    "next": "List unlisted files in report status; then review for acceptance."
+  },
+  {
+   "id": "TXT-126",
+   "priority": "P0",
+   "category": "functional",
+   "status": "implemented",
+   "gate": "unmet",
+   "files": "`src/Textus.Core/Paths.fs` (`resolve`), `src/Textus.Core/Composition.fs` (`listed`), `src/Textus.App/Views.fs` (`assetUrl`)",
+   "evidence": "PathTests (file above the report directory resolves; above the repository is refused); DiscoveryTests (image two directories above the opened directory is shown)",
+   "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Not yet exercised in a browser or on the deployed site.",
+   "next": "Browser and live check; owner decision on the protected server (SR-012)."
   }
  ]
 }
