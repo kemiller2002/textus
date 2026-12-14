@@ -1,6 +1,6 @@
 # Runtime directory publishing
 
-Owner-directed P0 first-use-case extension, 2026-12-13. TXT-068–080 supplement TXT-001–067. Directory publishing is a release gate, not a convenience after explicit document-list support.
+Owner-directed P0 first-use-case extension, 2026-12-13. TXT-068–088 supplement TXT-001–067. Directory publishing is a release gate, not a convenience after explicit document-list support.
 
 - TXT-068 P0: Accept a GitHub directory/tree URL directly, or owner/repository/ref/root fields; resolve the actual ref and directory, including refs containing slashes and encoded paths. Provide an obvious Open directory workflow on mobile. A repository root is a valid directory. Do not require the user to select every file.
 - TXT-069 P0: A directory with ordinary Markdown files and no textus.report.yaml, front matter or manually maintained manifest must produce a working report at runtime. Derive title from directory/repository name if absent, display generated titles as such, apply the chosen trusted brand and normal Forma/Folio presentation. A configuration file is optional.
@@ -18,6 +18,29 @@ Owner-directed P0 first-use-case extension, 2026-12-13. TXT-068–080 supplement
 
 - TXT-079 P0: Textus must publish a directory from a separate GitHub repository at runtime. The application repository, its deployment artifact and its source tree must contain no required copy, clone, submodule, symlink, generated HTML or build-time import of report content. Support independently managed source repository owner, name, ref and root. The application can remain deployed while any permitted external content repository is selected, updated or replaced. Public source access is direct or via the approved provider; protected source access is through the authorized backend and repository-scoped credentials. No need to install Textus or its dependencies into the content repository.
 - TXT-080 P0: A reader must be able to open an already-configured external-directory report directly through a stable Textus link without repeating source selection. Support an external public directory locator in the route (or equivalent documented public configuration) and opaque publication identifiers for protected directories. Preserve brand and view selection. Neither creating a report nor editing its Markdown may require a new application deployment or GitHub Actions workflow in either repository.
+
+## Report registration and Get latest controls
+
+- TXT-081 P0: Provide a simple runtime report registration form accepting a stable report key, GitHub owner/repository, branch or ref, directory, and optional title/approved brand. Accept a pasted directory URL as an alternative. Default the branch to the provider-reported default, not an assumed main branch. Save and reopen reports without editing application code, deploying Textus, or changing the source repository.
+- TXT-082 P0: Treat the report key as a stable publication identifier, not an authorization secret. Provide validation, uniqueness within its registry/tenant, explicit conflict handling, and direct links such as /#/report/{key} (illustrative route). Key-to-source mappings persist across reloads and are available to authorized readers across devices. Use a runtime-managed registry/configuration mechanism; do not require a build-time mapping. Protected mappings are server-held, with opaque public-facing identifiers and authorization enforced before resolving metadata. A public key cannot unlock private content. If a short public key cannot be resolved without a configured service/registry, provide a self-contained public locator fallback and clearly identify the limitation; do not claim cross-device key-only persistence from browser storage alone.
+- TXT-083 P0: If a source requires a GitHub access credential, associate it with an approved server-side read-only GitHub App installation or secret reference, separately from the report key. Do not accept or persist raw private repository tokens in the browser, report URL, downloadable config, public registry, logs, or application repository. Use Fides authorization independently of GitHub access.
+- TXT-084 P0: Expose a prominent report-level "Get latest" action on individual and combined views. Bypass ordinary cache TTL; resolve the configured moving ref again, re-read runtime configuration and discover the directory at the new commit; update membership, ordering, assets, navigation, search, validation and print readiness coherently. Reuse verified unchanged blobs where safe. Fetch visible documents first and other changed content lazily/bounded. Do not redeploy the shell or write to the content repo.
+- TXT-085 P0: Expose "Get latest file" on individual document views and accessible document-list actions. Bypass TTL and resolve the latest configured ref, prioritize retrieving/revalidating that file and its referenced assets, and show whether changed, unchanged, removed, excluded or unavailable. If the ref advanced, reconcile the directory/configuration and advance the publication revision atomically; invalidate changed/stale material and fetch other bodies on demand. Never silently combine newly refreshed content with old-revision content in a formal report. Provide a distinct "Retry file" action at the current pinned revision for failed retrieval. Do not fetch a new revision when merely retrying.
+- TXT-086 P0: Show last checked time, last successful refresh, current resolved commit and file revision/blob information when available; distinguish unchanged content from cached/stale or failed checks. Show loading, completion, error, rate-limit/backoff and cancel/retry states; ignore outdated responses. Preserve current document/anchor where valid, and handle deleted/renamed files without guessing. On failed public refresh retain the last coherent revision with a stale warning; on protected authorization loss fail closed and purge applicable state. Never label a failed refresh up to date.
+- TXT-087 P0: For immutable publications, disable moving-ref Get latest or offer an explicit separate new living publication/snapshot action; retries use the pinned revision only. Refresh must never mutate a preserved snapshot. Combined views, search and formal print must use one coherent resolved revision and must disclose incomplete content while refreshing.
+- TXT-088 P0: Verify key registration and cross-device/direct-link reopening, authorized source mapping changes, duplicate keys, public/private isolation and both refresh scopes against two external synthetic repositories. Test a changed file, unrelated changed file, unchanged blob, new/deleted file, updated image, failed refresh, rate limit, revoked permission and snapshot stability. Measure targeted refresh request cost; assert no full-corpus eager retrieval is required and no stale mixed-revision print is produced. Use actual GitHub smoke verification as well as provider doubles.
+
+## Illustrative configuration
+
+```yaml
+key: example-report
+repository: example-owner/example-content
+ref: main
+directory: reports/investigation
+brand: helix-note
+```
+
+This is a proposed registration input, not a claim about the current implementation schema. The key is not a password. The protected host resolves it after authorization; the public registry resolves only explicitly public mappings.
 
 ## Acceptance tests
 
