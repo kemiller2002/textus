@@ -155,6 +155,64 @@ let ``a directory with no configuration file opens as a complete report`` () =
     // No configuration file was requested, and nothing was written.
     Assert.DoesNotContain(effects, function Effect.Http (_, r, _) -> r.Url.EndsWith ".yaml" | _ -> false)
 
+// A directory that has a project file (textus.report.yaml) directly in it:
+// the file names the documents and their order (TXT-125).
+
+[<Fact>]
+let ``a directory with a project file opens in the order the file gives`` () =
+    let gh = FakeGitHub.create (filesUnder ordinaryRoot)
+    let model, effects = openRoute gh directoryHash
+    let publication = publication model
+
+    let expected =
+        [ "long-form/monitoring-report.md"
+          "construction/site-a/notes.md"
+          "construction/site-b/notes.md"
+          "research/Reading notes 2024.md"
+          "medical/visit-summary.md"
+          "technical/API Reference.md"
+          "legal/evidence-summary.md"
+          "history/Überlieferung – 1887.md"
+          "legacy/OLD-NOTES.markdown" ]
+
+    Assert.Equal<string list>(expected, publication.Occurrences |> List.map _.Entry.Path)
+    Assert.Equal(9, (Validation.summarize publication).Loaded)
+    let cover = rendered model
+    Assert.Contains("Damp Investigation, Lot 14", cover)
+    Assert.DoesNotContain("No report configuration file was used", cover)
+    // The brand in the address still applies.
+    Assert.Contains("Example Harbor", cover)
+    Assert.Contains(effects, function Effect.Http (_, r, _) -> r.Url.EndsWith "textus.report.yaml" | _ -> false)
+
+[<Fact>]
+let ``a project file cannot move the report away from the address that was opened`` () =
+    let text =
+        (Encoding.UTF8.GetString (filesUnder ordinaryRoot).[ordinaryRoot + "/textus.report.yaml"])
+            .Replace("owner: kemiller2002", "owner: someone-else")
+            .Replace("root: examples/ordinary-markdown-synthetic", "root: elsewhere")
+
+    let opened = Route.Source.GitHubDirectory("kemiller2002", "textus", "main", ordinaryRoot, "textus", Some "Title from the address", true)
+
+    match Update.pinToDirectory opened (ReportConfig.parse text) with
+    | Ok config, _ ->
+        Assert.Equal(ReportConfig.SourceConfig.GitHub { Owner = "kemiller2002"; Repository = "textus"; Ref = "main"; Root = ordinaryRoot }, config.Source)
+        Assert.Equal("Title from the address", config.Title)
+        // No brand was given in the address, so the file's brand stands.
+        Assert.Equal("example-harbor", config.Brand)
+    | Error diagnostics, _ -> failwithf "the project file did not parse: %A" diagnostics
+
+[<Fact>]
+let ``a project file deeper in the directory is not picked up`` () =
+    let files =
+        filesUnder ordinaryRoot
+        |> Map.toList
+        |> List.map (fun (path, bytes) -> (if path.EndsWith ".yaml" then ordinaryRoot + "/legal/textus.report.yaml" else path), bytes)
+        |> Map.ofList
+
+    let model, effects = openRoute (FakeGitHub.create files) directoryHash
+    Assert.Contains("No report configuration file was used", rendered model)
+    Assert.DoesNotContain(effects, function Effect.Http (_, r, _) -> r.Url.EndsWith ".yaml" | _ -> false)
+
 [<Fact>]
 let ``every discovered document opens alone, together, and prints`` () =
     let gh = github ()

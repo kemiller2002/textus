@@ -41,9 +41,9 @@ Styling is separate from content. If the report uses a theme (see [Branding](BRA
 ## Order and titles
 
 - Documents are ordered by path, with numbers read as numbers: `2-site.md` comes before `10-summary.md`. A `README.md` or `index.md` comes first within its directory.
-- To control the order, number the file names (`01-summary.md`, `02-findings.md`).
+- To control the order, number the file names (`01-summary.md`, `02-findings.md`), or list the documents in a project file (below).
 - A document's title is its `title:` front matter if it has one, otherwise its first heading, otherwise its file name.
-- The report title is the directory name. To set a different one, add `&title=Your%20title` to the address, or use a configuration file (below).
+- The report title is the directory name. To set a different one, add `&title=Your%20title` to the address, or use a project file (below).
 
 ## What is left out
 
@@ -53,9 +53,36 @@ Hidden files and directories (names starting with a dot), tooling and build dire
 
 Press **Choose documents** instead of **Open as a report** to tick the files you want and put them in order. The resulting address carries the selection.
 
-## Keeping a configuration (optional)
+## A project file: saying which files, in which order
 
-**Report status → Keep this report → Copy configuration** gives a `textus.report.yaml` that reproduces the report. Commit it to the directory to fix the title, subtitle, order, required images and brand for everyone; the report then opens from the configuration instead of discovery. The configuration never contains a password, token or key, and Textus refuses a configuration that tries to.
+Put a file named `textus.report.yaml` directly in the directory. When Textus opens that directory it reads the file and shows exactly the documents it lists, in the order it lists them, instead of working the list out from file names. This is the way to set the order explicitly.
+
+```yaml
+version: 1
+report:
+  id: lot-14
+  title: Damp Investigation, Lot 14
+  brand: helix-note
+  visibility: public
+source:
+  provider: github
+  owner: your-name
+  repository: your-repository
+  ref: main
+  root: reports/lot-14
+documents:
+  - path: summary.md
+  - path: site/notes.md
+    title: Site notes
+  - path: appendix.md
+```
+
+- `documents` is the order readers see. A `title` is optional; without one the document's own title is used. A Markdown file that is not listed is not part of the report.
+- You do not have to write the file by hand: open the directory, then **Report status → Keep this report → Copy configuration** gives a file that reproduces what you see. Reorder the `documents` lines and commit it.
+- The file says what the report contains. Where it is read from is always the address that was opened, so a project file cannot point a report at a different repository, branch or directory. A brand or title given in the address still applies.
+- Only a file directly in the opened directory counts; one in a subdirectory is ignored unless that subdirectory is what you open.
+- The file never contains a password, token or key, and Textus refuses one that tries to.
+- A directory without the file works as before: every Markdown document, in file-name order.
 
 ## Reading a private repository of your own
 

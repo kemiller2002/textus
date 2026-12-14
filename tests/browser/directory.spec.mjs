@@ -72,3 +72,21 @@ test("the default branch is used when none is named, and an empty directory says
   await expect(page.locator("main h1")).toHaveText("There is nothing to publish here");
   await context.close();
 });
+
+test("a directory with a project file opens in the order the file gives (TXT-125)", async ({ browser, site }) => {
+  // The same directory with its textus.report.yaml left in place.
+  const { context, github, page } = await phone(browser, repositoryFiles());
+  await page.goto(site + "#/");
+  await page.getByLabel("Repository or directory address").fill(`https://github.com/kemiller2002/textus/tree/main/${ORDINARY_ROOT}`);
+  await page.getByRole("button", { name: "Open as a report" }).click();
+
+  await expect(page.locator(".tx-cover h1")).toHaveText("Damp Investigation, Lot 14");
+  const contents = page.locator(".tx-cover__contents li");
+  await expect(contents).toHaveCount(9);
+  // The file's order, not path order: the monitoring report first, legacy notes last.
+  await expect(contents.first()).toContainText("Monitoring");
+  await expect(contents.nth(1)).toContainText("Site A notes");
+  await expect(contents.last()).toContainText("Legacy notes");
+  expect(github.requests.some((url) => url.endsWith("textus.report.yaml"))).toBe(true);
+  await context.close();
+});
