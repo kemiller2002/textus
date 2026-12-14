@@ -33,7 +33,7 @@ Severity: **high** exposes protected content or makes a protected function unusa
 
 ## SR-003 Protected images and attachments
 
-An `<img>` or a link cannot carry a bearer token, and Fides 0.3.0 has no resource session (its only cookie carries the sealed refresh token on `/v2`). Putting a token in the URL would violate TXT-035. Two designs are possible: an upstream Fides resource-session cookie scoped to the API path (U-004), or the shell fetching each asset with the bearer token and showing it from an in-memory object URL (no upstream change; needs `blob:` in the CSP `img-src`, a size bound, and revocation on navigation). This is the owner's decision (B-008, TXT-101).
+An `<img>` or a link cannot carry a bearer token, and Fides 0.3.0 has no resource session (its only cookie carries the sealed refresh token on `/v2`). Putting a token in the URL would violate TXT-035. Two designs are possible: an upstream Fides resource-session cookie scoped to the API path (U-004), or the shell fetching each asset with the bearer token and showing it from an in-memory object URL (no upstream change; needs `blob:` in the CSP `img-src`, a size bound, and revocation on navigation). This is the owner's decision (B-008, TXT-119).
 
 ## SR-004 No rate or concurrency limit
 

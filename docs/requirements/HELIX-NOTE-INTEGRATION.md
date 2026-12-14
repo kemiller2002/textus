@@ -118,7 +118,7 @@ The credential that writes the content repository belongs to Helix Note and is s
 | A GitHub App with read-only Contents on it, installed for Textus | Owner | B-002 |
 | A host for `Textus.Server` | Owner | B-001 |
 | A deployed Fides exchange, and `Fides.Client` sign-in in the shell | Owner, then implementation | B-007, SR-002 |
-| An authenticated way to load images and attachments | Fides or Textus design decision | B-008, TXT-101 |
+| An authenticated way to load images and attachments | Fides or Textus design decision | B-008, TXT-119 |
 | A store for report keys and their publications | Owner decision | B-012 |
 | The Markdown producer in Helix Note | Helix Note | TXT-098 |
 | An approved Helix Note mark | Owner | B-003 |

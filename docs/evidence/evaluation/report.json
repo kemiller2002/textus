@@ -141,7 +141,7 @@
           "id": "TXT-064",
           "gate": "blocked",
           "note": "Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
-          "next": "Decide the authenticated-asset design (TXT-101); upstream Fides request U-004."
+          "next": "Decide the authenticated-asset design (TXT-119); upstream Fides request U-004."
         },
         {
           "id": "TXT-071",
@@ -299,7 +299,7 @@
           "next": "Registry and host."
         },
         {
-          "id": "TXT-101",
+          "id": "TXT-119",
           "gate": "blocked",
           "note": "Authenticated retrieval of images and attachments in protected reports.",
           "next": "Design decision plus Fides resource session (U-004, B-008)."
@@ -745,7 +745,7 @@
       "TXT-092",
       "TXT-093",
       "TXT-098",
-      "TXT-101"
+      "TXT-119"
     ],
     "allChecksRun": true
   }

@@ -29,7 +29,7 @@
 | U-001 | Limen 0.9.1 | No nested/rich content projection | Governed adapter (D-002) |
 | U-002 | Folio 0.4.3 | No P1 page-number adapter | `@page` margin boxes (D-003) |
 | ~~U-003~~ | Folio 0.4.3 | **Withdrawn.** This row said `@page { size: var(--ef-print-page-size) }` is ignored by browsers. Measured with `tools/evaluate.mjs` and `pdfinfo`, Chromium applies both `size` and `margin` from custom properties (Letter, 0.7 in). Other engines are untested. | — |
-| U-004 | Fides 0.3.0 | No resource session for sub-resources (`<img>`, downloads); bearer token only | None yet; protected assets are blocked (B-008, TXT-101) |
+| U-004 | Fides 0.3.0 | No resource session for sub-resources (`<img>`, downloads); bearer token only | None yet; protected assets are blocked (B-008, TXT-119) |
 | U-005 | Folio 0.4.3 | No Forma token bridge: 117 `--ef-print-*` properties, none derived from Forma | `web/styles/folio-theme-adapter.css` maps the 11 Textus needs (D-006) |
 | U-006 | Folio 0.4.3 | No running headers or footers | Page counter only (D-003); running headers are not provided |
 | U-007 | Forma 1.6.0 | No search-results or highlighted-match pattern | `.tx-search__*` in `web/styles/textus.css`, tokens only; the search field itself is Forma's `forma-search` |

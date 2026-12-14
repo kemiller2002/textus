@@ -4,7 +4,7 @@ Generated 2026-12-14T03:03:25.347Z by `tools/evaluate.mjs` against `site-dist` (
 
 ## Readiness: NOT READY FOR PRODUCTION
 
-54 of 95 P0 requirements are met. 20 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097); 21 wait on an owner action or an upstream release (TXT-002, TXT-018, TXT-032, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-101).
+54 of 95 P0 requirements are met. 20 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097); 21 wait on an owner action or an upstream release (TXT-002, TXT-018, TXT-032, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-119).
 
 A category's score is the lower of what was measured and the share of its P0 requirements that are met (a requirement that is partly built and tested but not accepted counts half; a planned or wholly blocked one counts nothing). Requirement status comes from [`readiness.json`](../../implementation/readiness.json).
 
@@ -16,7 +16,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | Print quality | verified | 100 | 100 | 4/4 | — |
 | Runtime performance | incomplete | 80 | 100 | 3/5 | TXT-094, TXT-095 |
 | Accessibility | incomplete | 50 | 100 | 0/1 | TXT-020 |
-| Security | incomplete | 58 | 100 | 4/12 | TXT-002, TXT-033, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-101 |
+| Security | incomplete | 58 | 100 | 4/12 | TXT-002, TXT-033, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-119 |
 | Deployment readiness | blocked | 33 | 100 | 0/6 | TXT-018, TXT-032, TXT-044, TXT-078, TXT-079, TXT-088 |
 | Operational usability | incomplete | 60 | — | 2/5 | TXT-074, TXT-081, TXT-090 |
 
@@ -41,7 +41,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-093 | blocked | The direct-mode equivalent exists (resolve commit, discover, build navigation, load the requested document first). Nothing resolves a key. | Registry. |
 | TXT-097 | unmet | A living report offers "Open this revision as a fixed snapshot": a separate address pinned to the commit shown, which keeps its documents and order when the source moves. The manifest records commit, configuration, ordered documents and versions but not asset hashes, and no registry configuration version exists. | Asset digests in the manifest; registry version when the registry exists. |
 | TXT-098 | blocked | No programmatic contract. Helix Note today produces Typst PDFs from its database and no Markdown (see HELIX-NOTE-INTEGRATION.md). | Registry and host; Helix Note Markdown export. |
-| TXT-064 | blocked | Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-101); upstream Fides request U-004. |
+| TXT-064 | blocked | Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-119); upstream Fides request U-004. |
 | TXT-071 | unmet | Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata. | Decide which metadata key orders documents; implement and test. |
 | TXT-059 | blocked | No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text. | Owner approves a mark and brand manifest (B-003). |
 | TXT-096 | unmet | The same directory opens under different trusted brands by link, with no content copied, and brand does not leak between reports (S10/S11). Independent keys and access policies need the registry. | Registry. |
@@ -55,7 +55,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-075 | unmet | The protected server authorizes every listing, document and asset request and no longer serves a file merely because it is under the report root (SR-001). It still admits any servable file under a declared `assetRoots` directory, which is a declared prefix rather than a resolved reference, and it has no directory discovery at all. | Server-side directory discovery; admit only assets declared or referenced by an included document. |
 | TXT-083 | blocked | The server reads private repositories only through a GitHub App installation token minted server-side; no token is accepted from or sent to the browser, a URL, a configuration or a log. There is no registry to associate a credential with a report key. | B-002; registry. |
 | TXT-091 | blocked | The server policy distinguishes readers per publication and resource kind. There are no manager or administrator roles and no management operations to authorize. | Registry and host. |
-| TXT-101 | blocked | Authenticated retrieval of images and attachments in protected reports. | Design decision plus Fides resource session (U-004, B-008). |
+| TXT-119 | blocked | Authenticated retrieval of images and attachments in protected reports. | Design decision plus Fides resource session (U-004, B-008). |
 | TXT-018 | blocked | Hash routes, reload, back/forward tested under /textus/ locally. Never exercised on the real Pages origin. | Owner enables Pages (B-004); then run the live smoke test. |
 | TXT-032 | blocked | Workflow builds and tests the shell; the deploy step fails because Pages is not enabled. | Owner: Settings > Pages > Source: GitHub Actions, then re-run 'Deploy public shell to GitHub Pages' (B-004). |
 | TXT-044 | blocked | One ASP.NET Core process, no database. No approved host exists for it. | Owner chooses a host (B-001). |

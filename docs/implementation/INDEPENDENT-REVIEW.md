@@ -24,9 +24,9 @@ Severity is about the distance between what was claimed and what was true.
 
 | ID | Severity | Finding | Outcome |
 |---|---|---|---|
-| R-01 | Critical | The evaluation reported an unqualified 100% while the site was not deployed and P0 requirements were unbuilt. It scored only what it measured. | **Fixed.** Nine category scores, each capped by the share of its P0 requirements that are met; a readiness verdict that cannot be "ready" while any P0 is unmet or blocked; a live deployment check (TXT-100). |
+| R-01 | Critical | The evaluation reported an unqualified 100% while the site was not deployed and P0 requirements were unbuilt. It scored only what it measured. | **Fixed.** Nine category scores, each capped by the share of its P0 requirements that are met; a readiness verdict that cannot be "ready" while any P0 is unmet or blocked; a live deployment check (TXT-118). |
 | R-02 | Critical | Full-text search (TXT-019, P0) did not exist; the register called the navigation filter "search". | **Fixed.** In-browser search over titles, headings, body and footnotes with snippets, highlights and coverage; seven browser tests. |
-| R-03 | Critical | Print had been verified only in its *blocked* state. No complete report had ever been printed and inspected. | **Fixed.** Six print tests produce PDFs and read them back with poppler: document order, every table row, images, page geometry, no blank pages (TXT-099). [Evidence](../evidence/PRINT-VERIFICATION.md). |
+| R-03 | Critical | Print had been verified only in its *blocked* state. No complete report had ever been printed and inspected. | **Fixed.** Six print tests produce PDFs and read them back with poppler: document order, every table row, images, page geometry, no blank pages (TXT-117). [Evidence](../evidence/PRINT-VERIFICATION.md). |
 | R-04 | High | The protected server served any file with a servable extension under the report root, listed or not. | **Fixed** (SR-001). |
 | R-05 | High | No reader can sign in from the browser: the shell never sends a bearer token. "Protected mode" was server tests only. | **Open** (SR-002; blocked on B-007). Register corrected from "tested" to "blocked". |
 | R-06 | High | An ordinary document that opens with a second-level heading took its title from a later first-level heading. Found by the print test reading the contents page. | **Fixed** in `Core/Markdown.fs`. |
@@ -71,9 +71,9 @@ The register was re-read requirement by requirement after remediation. Three req
 
 | ID | Requirement | Acceptance |
 |---|---|---|
-| TXT-099 | A complete report must be printed and the output inspected, not only the blocked state. | A PDF of the complete fixture contains every document once and in order, the cover and contents, every table row and every image; no page is blank or clipped; a report of at least 100 pages completes. |
-| TXT-100 | Evaluation must report readiness separately from measurement. | Category scores are capped by requirement completion; the verdict is "not ready" while any P0 is unmet or blocked, or the deployment check fails. |
-| TXT-101 | Images and attachments of a protected report must be retrievable by an authorized reader and by no one else. | An `<img>` in a protected report loads for an authorized reader, and the same address returns 404 without the session. Blocked on B-008. |
+| TXT-117 | A complete report must be printed and the output inspected, not only the blocked state. | A PDF of the complete fixture contains every document once and in order, the cover and contents, every table row and every image; no page is blank or clipped; a report of at least 100 pages completes. |
+| TXT-118 | Evaluation must report readiness separately from measurement. | Category scores are capped by requirement completion; the verdict is "not ready" while any P0 is unmet or blocked, or the deployment check fails. |
+| TXT-119 | Images and attachments of a protected report must be retrievable by an authorized reader and by no one else. | An `<img>` in a protected report loads for an authorized reader, and the same address returns 404 without the session. Blocked on B-008. |
 
 Ambiguities found in the requirements and how they were resolved are in [DECISIONS.md](DECISIONS.md) (D-009 to D-016), with the upstream gaps found in Folio, Fides and Forma (U-002, U-004 to U-007). The two that matter most:
 

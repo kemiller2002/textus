@@ -82,7 +82,7 @@ Test names refer to [`tests/Textus.Tests`](../../tests/Textus.Tests) (F#, xunit)
 | TXT-061 | P0 | verified | met | `Views.fs`, `textus.css` | screenshots 01–03, 06–08 | Cover, measure, navigation, responsive tables. | — |
 | TXT-062 | P0 | verified | met | browser S10/S11 | computed style assertions across screen and print | Two themes, identical content, computed styles differ on screen and in print. | — |
 | TXT-063 | P0 | tested | met | `Render.fs` | no inferred relationships; content rendered as authored | Presentation only; nothing inferred. | — |
-| TXT-064 | P0 | partial | blocked | `Render.fs`, `Validation.fs` | S09 (missing asset blocks), screenshot 05 | Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-101); upstream Fides request U-004. |
+| TXT-064 | P0 | partial | blocked | `Render.fs`, `Validation.fs` | S09 (missing asset blocks), screenshot 05 | Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-119); upstream Fides request U-004. |
 | TXT-065 | P0 | verified | met | `Views.printView`, `print.css` | `tests/browser/print.spec.mjs`; [PRINT-VERIFICATION.md](../evidence/PRINT-VERIFICATION.md) | Cover, identity, ordered sections, contents, tables, figures, source register; one, several and all documents; verified from extracted PDF text. | — |
 | TXT-066 | P0 | verified | met | `Core/Validation.fs` (`missingRequiredAssetsFor`), `Views.fs` | S09, S08b (partial scopes are gated too); screenshot 05 | Validation summary; formal print blocked for any scope that lacks a required asset. | — |
 | TXT-067 | P0 | partial | blocked | `Update.fs`, `ReportConfig` (private default), `src/Textus.Server` | S18, S19; server ApiTests | Server routes deny by default. Not usable end to end (B-001, B-002, B-007). | As TXT-033. |
@@ -128,13 +128,13 @@ Test names refer to [`tests/Textus.Tests`](../../tests/Textus.Tests) (F#, xunit)
 | TXT-097 | P0 | partial | unmet | `Core/Snapshot.fs` | S20; snapshot manifest test | A living report offers "Open this revision as a fixed snapshot": a separate address pinned to the commit shown, which keeps its documents and order when the source moves. The manifest records commit, configuration, ordered documents and versions but not asset hashes, and no registry configuration version exists. | Asset digests in the manifest; registry version when the registry exists. |
 | TXT-098 | P0 | planned | blocked | [HELIX-NOTE-INTEGRATION.md](../requirements/HELIX-NOTE-INTEGRATION.md) (proposed contract) | — | No programmatic contract. Helix Note today produces Typst PDFs from its database and no Markdown (see HELIX-NOTE-INTEGRATION.md). | Registry and host; Helix Note Markdown export. |
 
-## Added by the independent review (TXT-099 onward)
+## Added by the independent review (TXT-117 onward)
 
 | ID | Priority | Status | Release gate | Files | Evidence | Assessment | Next action |
 |---|---|---|---|---|---|---|---|
-| TXT-099 | P0 | verified | met | `tests/browser/print.spec.mjs`, `tests/browser/support/pdf.mjs` | 6 print tests reading PDFs with poppler; `docs/evidence/print/`; [PRINT-VERIFICATION.md](../evidence/PRINT-VERIFICATION.md) | A complete report prints, and the PDF is read back: every document once and in order, cover, contents, 80 table rows, captions, footnotes, source register, page numbers, no clipped words, no blank pages; reports of 51, 104 and 205 pages. | — |
-| TXT-100 | P0 | verified | met | `tools/evaluate.mjs`, `tools/register.mjs`, `docs/implementation/readiness.json` | `docs/evidence/evaluation/report.md` | Evaluation reports nine category results and a readiness verdict that cannot be 'ready' while any P0 requirement is unmet or blocked. | — |
-| TXT-101 | P0 | planned | blocked | — | — | Authenticated retrieval of images and attachments in protected reports. | Design decision plus Fides resource session (U-004, B-008). |
+| TXT-117 | P0 | verified | met | `tests/browser/print.spec.mjs`, `tests/browser/support/pdf.mjs` | 6 print tests reading PDFs with poppler; `docs/evidence/print/`; [PRINT-VERIFICATION.md](../evidence/PRINT-VERIFICATION.md) | A complete report prints, and the PDF is read back: every document once and in order, cover, contents, 80 table rows, captions, footnotes, source register, page numbers, no clipped words, no blank pages; reports of 51, 104 and 205 pages. | — |
+| TXT-118 | P0 | verified | met | `tools/evaluate.mjs`, `tools/register.mjs`, `docs/implementation/readiness.json` | `docs/evidence/evaluation/report.md` | Evaluation reports nine category results and a readiness verdict that cannot be 'ready' while any P0 requirement is unmet or blocked. | — |
+| TXT-119 | P0 | planned | blocked | — | — | Authenticated retrieval of images and attachments in protected reports. | Design decision plus Fides resource session (U-004, B-008). |
 
 ## Deployment
 

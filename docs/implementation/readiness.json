@@ -691,7 +691,7 @@
    "files": "`Render.fs`, `Validation.fs`",
    "evidence": "S09 (missing asset blocks), screenshot 05",
    "note": "Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
-   "next": "Decide the authenticated-asset design (TXT-101); upstream Fides request U-004."
+   "next": "Decide the authenticated-asset design (TXT-119); upstream Fides request U-004."
   },
   {
    "id": "TXT-065",
@@ -1061,7 +1061,7 @@
    "next": "Registry and host; Helix Note Markdown export."
   },
   {
-   "id": "TXT-099",
+   "id": "TXT-117",
    "priority": "P0",
    "category": "print",
    "status": "verified",
@@ -1071,7 +1071,7 @@
    "note": "A complete report prints, and the PDF is read back: every document once and in order, cover, contents, 80 table rows, captions, footnotes, source register, page numbers, no clipped words, no blank pages; reports of 51, 104 and 205 pages."
   },
   {
-   "id": "TXT-100",
+   "id": "TXT-118",
    "priority": "P0",
    "category": "functional",
    "status": "verified",
@@ -1081,7 +1081,7 @@
    "note": "Evaluation reports nine category results and a readiness verdict that cannot be 'ready' while any P0 requirement is unmet or blocked."
   },
   {
-   "id": "TXT-101",
+   "id": "TXT-119",
    "priority": "P0",
    "category": "security",
    "status": "planned",
