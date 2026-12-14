@@ -18,6 +18,9 @@
 | D-014 | A document that opens with a heading is titled by that heading whatever its level; otherwise by its first level-1 heading. | Ordinary notes often start at `##`; a later `#` deep in the text was being taken as the title. | — |
 | D-015 | A living report revalidates its source when the reader navigates after `refresh.cacheDurationSeconds` (default 300; 0 disables). | TXT-009 required it; only manual refresh existed. | — |
 | D-016 | The .NET SDK was not installed in the review environment; GitHub Actions compiled and ran every F# and server test, and the built site was downloaded from CI for local browser work. | The environment's policy refused the SDK install; it was not worked around. | — |
+| D-017 | Revision lookup treats GitHub's 422 ("No commit found for SHA") as "not found", and both provider doubles answer 422 for an unknown ref. | Real GitHub does not answer 404 there. With 404 assumed, a directory address on a branch whose name contains a slash failed against the real provider while every test passed. | — |
+| D-018 | Directory discovery is a pure function from a listing to a report configuration (`Core/Discovery.fs`); a directory report is an ordinary report from that point on. | Navigation, combined view, search, print and validation need no second implementation, and discovery is testable without a provider. | A registry (TXT-082) names such reports by key. |
+| D-019 | Firefox and WebKit run in a separate CI job that reports and does not gate. PDF-reading tests are skipped there and shown as skipped. | A gating job that had never been green would block every change; a hidden one would be forgotten. TXT-037 stays unmet until the job is green and required. | The cross-browser job passes on two consecutive runs. |
 
 ## Upstream gaps
 
