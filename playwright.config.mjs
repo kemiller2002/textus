@@ -16,8 +16,8 @@ export default defineConfig({
     // reports what passes and fails without gating the build (TXT-037).
     ...(process.env.CROSS_BROWSER
       ? [
-          { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1280, height: 900 } } },
-          { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 900 } } },
+          { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1280, height: 900 }, screenshot: "only-on-failure" } },
+          { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 900 }, screenshot: "only-on-failure" } },
         ]
       : []),
   ],

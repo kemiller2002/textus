@@ -43,6 +43,19 @@ const computed = (page) =>
     };
   });
 
+/** What was laid out for reading text, measured on the complete report. */
+const reading = (page) =>
+  page.evaluate(() => {
+    const first = (selector) => document.querySelector(selector);
+    const style = (selector, property) => (first(selector) ? getComputedStyle(first(selector))[property] : null);
+    return {
+      proseFontSize: style(".tx-article > p", "fontSize"),
+      articleWidth: first(".tx-article") ? Math.round(first(".tx-article").getBoundingClientRect().width) : null,
+      mastheadRuleWidth: style(".tx-masthead", "borderBottomWidth"),
+      navSpacing: style(".tx-nav__extras", "marginTop"),
+    };
+  });
+
 const printPdf = async (page, open, theme, name) => {
   await page.addInitScript(() => { window.__printed = 0; window.print = () => { window.__printed += 1; }; });
   await open(report(theme, "&view=print&print=all"));
@@ -55,43 +68,67 @@ const printPdf = async (page, open, theme, name) => {
   await page.pdf({ path: file, preferCSSPageSize: true, printBackground: true });
   const pdf = readPdf(file);
   const left = Math.min(...pdf.words.map((word) => word.x0));
-  return { pageCount: pdf.pageCount, width: Math.round(pdf.width), height: Math.round(pdf.height), leftEdge: Math.round(left), text: pdf.text };
+  // Type size as printed: the median height of a word's box, in points.
+  const heights = pdf.words.map((word) => word.y1 - word.y0).sort((a, b) => a - b);
+  const bodyWordHeight = Math.round(heights[Math.floor(heights.length / 2)] * 10) / 10;
+  return { pageCount: pdf.pageCount, width: Math.round(pdf.width), height: Math.round(pdf.height), leftEdge: Math.round(left), bodyWordHeight, text: pdf.text };
 };
 
-test.skip(({ browserName }) => browserName !== "chromium", "theme tests read printed PDFs, which only Chromium can produce in a test");
+/** Evidence is written per engine; the committed files are Chromium's. */
+const evidenceName = (browserName, name) => (browserName === "chromium" ? `${name}.json` : `${name}.${browserName}.json`);
 
-test("two themes, one unchanged report: computed styles differ on screen", async ({ page, open, github }) => {
+test("two themes, one unchanged report: computed styles differ on screen", async ({ page, open, github, browserName }) => {
   await open(report("clinic-warm"));
   await themed(page, "clinic-warm");
   const warm = await computed(page);
-  await page.screenshot({ path: `${SHOTS}/13-theme-clinic-warm.png` });
+  if (browserName === "chromium") await page.screenshot({ path: `${SHOTS}/13-theme-clinic-warm.png` });
   const warmText = await page.locator("main").innerText();
 
   await open(report("ledger-cool"));
   await themed(page, "ledger-cool");
   const cool = await computed(page);
-  await page.screenshot({ path: `${SHOTS}/14-theme-ledger-cool.png` });
+  if (browserName === "chromium") await page.screenshot({ path: `${SHOTS}/14-theme-ledger-cool.png` });
   const coolText = await page.locator("main").innerText();
 
-  expect(warm.measureToken).toBe("38rem");
+  await open(report("clinic-warm", "&view=combined"));
+  await themed(page, "clinic-warm");
+  await expect(page.locator(".tx-article > p").first()).toBeVisible();
+  const warmReading = await reading(page);
+  await open(report("ledger-cool", "&view=combined"));
+  await themed(page, "ledger-cool");
+  await expect(page.locator(".tx-article > p").first()).toBeVisible();
+  const coolReading = await reading(page);
+
+  // Each kind of difference is asserted on what the browser laid out, not
+  // on the token text. Reading width: 28rem binds; 52rem is wider than the
+  // reading column, so the column decides.
+  expect(warm.measureToken).toBe("28rem");
   expect(cool.measureToken).toBe("52rem");
-  // Real layout, not the token text: the reading width the browser resolved.
-  expect(warm.readingWidth).toBe("608px");
+  expect(warm.readingWidth).toBe("448px");
   expect(cool.readingWidth).toBe("832px");
-  // Colour, typeface and type size as computed on real elements.
-  const visual = ["headingColour", "headingFont", "bodyFontSize", "rootFontSize", "surface", "pageSurface", "accent"];
-  const differing = visual.filter((property) => warm[property] !== null && warm[property] !== cool[property]);
-  expect(differing.length, `computed properties that differ: ${differing.join(", ")}`).toBeGreaterThanOrEqual(4);
+  expect(warmReading.articleWidth).toBe(448);
+  expect(coolReading.articleWidth).toBeGreaterThan(warmReading.articleWidth);
+  // Type size of reading text.
+  expect(warmReading.proseFontSize).toBe("18px");
+  expect(coolReading.proseFontSize).toBe("15px");
+  // Spacing and borders.
+  expect(warmReading.navSpacing).toBe("20px");
+  expect(coolReading.navSpacing).toBe("14px");
+  expect(warmReading.mastheadRuleWidth).toBe("2px");
+  expect(coolReading.mastheadRuleWidth).toBe("1px");
+  // Colour and typeface.
+  ["headingColour", "headingFont", "surface", "pageSurface", "accent"].forEach((property) => expect(warm[property], property).not.toBe(cool[property]));
   // The content is the same words under both themes.
   expect(warmText).toBe(coolText);
   // Styling arrived as tokens: nothing wrote a style attribute or a style element.
   expect(warm.inlineStyles + warm.styleElements + cool.inlineStyles + cool.styleElements).toBe(0);
   // Only the approved theme source was read for styling.
   expect(github.requests.filter((url) => url.endsWith("variables.css")).every((url) => url.includes("/themes/"))).toBe(true);
-  writeFileSync(join(EVIDENCE, "screen.json"), JSON.stringify({ "clinic-warm": warm, "ledger-cool": cool }, null, 2) + "\n");
+  writeFileSync(join(EVIDENCE, evidenceName(browserName, "screen")), JSON.stringify({ "clinic-warm": { ...warm, ...warmReading }, "ledger-cool": { ...cool, ...coolReading } }, null, 2) + "\n");
 });
 
-test("two themes, one unchanged report: the printed PDFs differ in page size and margins", async ({ page, open, browser, site, github }) => {
+test("two themes, one unchanged report: the printed PDFs differ in page size and margins", async ({ page, open, browser, site, github, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium can produce a PDF in a test");
   const warm = await printPdf(page, open, "clinic-warm", "clinic-warm");
   const second = await browser.newContext();
   await github.install(second);
@@ -106,6 +143,10 @@ test("two themes, one unchanged report: the printed PDFs differ in page size and
   // A one-inch margin against a half-inch margin: where ink starts on the page.
   expect(warm.leftEdge).toBeGreaterThanOrEqual(70);
   expect(cool.leftEdge).toBeLessThanOrEqual(40);
+  // 12pt body type against 9.5pt, measured from the words on the page.
+  // The ratio of the word boxes follows the ratio of the type sizes (1.26).
+  expect(warm.bodyWordHeight / cool.bodyWordHeight).toBeGreaterThan(1.15);
+  expect(warm.bodyWordHeight / cool.bodyWordHeight).toBeLessThan(1.33);
   // Larger type on a smaller text block takes more pages; the words are the same.
   expect(warm.pageCount).toBeGreaterThan(cool.pageCount);
   for (const phrase of ["Monitoring Report", "Sensor Gateway API", "Evidence Summary"]) {
@@ -121,7 +162,7 @@ test("Get latest styling changes the styling without fetching any document", asy
   await open(report("clinic-warm", "&view=status"));
   await themed(page, "clinic-warm");
   await expect(page.locator("#tx-styling")).toContainText("The styling is current.");
-  expect((await computed(page)).measureToken).toBe("38rem");
+  expect((await computed(page)).measureToken).toBe("28rem");
   const address = page.url();
   const before = github.requests.length;
 
@@ -149,14 +190,14 @@ test("an invalid or hostile theme is refused whole and the last valid styling st
   await page.getByRole("button", { name: "Get latest styling" }).click();
   await expect(page.locator("#tx-styling")).toContainText("was not applied. The last valid styling is still shown.");
   await expect(page.locator("[data-tx-styling-status]")).toHaveAttribute("data-tx-styling-status", "invalid");
-  expect((await computed(page)).measureToken).toBe("38rem");
+  expect((await computed(page)).measureToken).toBe("28rem");
   await expect(page.locator("body")).toBeVisible();
 
   // Valid definitions around a foreign rule are refused together: there is no partial theme.
   github.change({ "themes/clinic-warm/variables.css": ":root { --forma-layout-measure: 30rem; --forma-color-accent-primary: red; } body { display:none } :root { --forma-space-4: 1rem; }\n" });
   await page.getByRole("button", { name: "Get latest styling" }).click();
   await expect(page.locator("[data-tx-styling-status]")).toHaveAttribute("data-tx-styling-status", "invalid");
-  expect((await computed(page)).measureToken).toBe("38rem");
+  expect((await computed(page)).measureToken).toBe("28rem");
   expect(github.requests.some((url) => url.includes("example.invalid"))).toBe(false);
   expect(errors.filter((text) => /Content Security Policy/i.test(text))).toEqual([]);
 });
@@ -174,7 +215,7 @@ test("a report without a theme, and a theme that does not exist, use the built-i
   // Leaving a themed report clears its theme: nothing leaks into the next one.
   await open(report("clinic-warm", "&view=status"));
   await themed(page, "clinic-warm");
-  expect((await computed(page)).measureToken).toBe("38rem");
+  expect((await computed(page)).measureToken).toBe("28rem");
   await open(report(null, "&view=status"));
   await expect(page.locator("#tx-styling")).toContainText("built-in styling of its brand");
   expect((await computed(page)).measureToken).toBe(builtIn);

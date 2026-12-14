@@ -1163,7 +1163,7 @@
    "gate": "unmet",
    "files": "`themes/clinic-warm`, `themes/ledger-cool`, `tests/browser/theme.spec.mjs`",
    "evidence": "`docs/evidence/theme/screen.json`, `print.json`; screenshots 13, 14",
-   "note": "Two synthetic themes differ in typography, spacing, reading width, colours, borders and print geometry. One unchanged report is asserted under both: computed styles on screen and page size, margins and text position in complete PDFs. Refusal of hostile CSS, switch without content fetch, fallback and isolation are tested. In CI the report and themes come from the GitHub double; snapshot theme pinning is unbuilt; WebKit evidence depends on the non-gating cross-browser job.",
+   "note": "Two synthetic themes differ in typography, spacing, reading width, colours, borders and print geometry. One unchanged report is asserted under both, on what the browser laid out: reading text size (18px and 15px), rendered reading width, spacing, rule width, colours and typeface on screen; page size (A4 and Letter), margins and printed type size in complete PDFs. Refusal of hostile CSS, switch without content fetch, fallback and isolation are tested. In CI the report and themes come from the GitHub double; snapshot theme pinning is unbuilt; WebKit evidence depends on the non-gating cross-browser job.",
    "next": "Real-GitHub theme run; snapshot pinning; WebKit result."
   },
   {
@@ -1218,8 +1218,8 @@
    "gate": "unmet",
    "files": "`App/State.fs` (`ThemeStatus`), `App/Views.fs`",
    "evidence": "ThemeTests unchanged, invalid, missing; theme.spec invalid theme",
-   "note": "Styling revision, check time and status are shown separately from content. Changed, unchanged, invalid and unavailable are distinguished; the last valid theme is kept on failure; a theme is never applied in part. Unauthorized is not distinguished (public sources only) and print does not wait for a theme check in flight.",
-   "next": "Print gate on theme state; unauthorized status with protected mode."
+   "note": "Styling revision, check time and status are shown separately from content. Changed, unchanged, invalid and unavailable are distinguished; the last valid theme is kept on failure; a theme is never applied in part. Print waits for the first theme check and states when it prints without the named theme or with the last valid one. Unauthorized is not distinguished (public sources only), and there are no theme fonts or assets to wait for.",
+   "next": "Unauthorized status with protected mode; theme assets (TXT-110)."
   },
   {
    "id": "TXT-114",
@@ -1241,7 +1241,7 @@
    "files": "—",
    "evidence": "—",
    "note": "A fixed snapshot pins content. Its theme still follows the theme source, and Get latest styling is offered on a snapshot.",
-   "next": "Pin theme commit and file hash in the snapshot address and manifest."
+   "next": "Pin theme commit and file hash in the snapshot address and manifest, verifying that the commit belongs to the approved source (fork commits are reachable through the parent repository)."
   },
   {
    "id": "TXT-116",

@@ -290,6 +290,12 @@
 
   .tx-article { overflow-wrap: break-word; }
 
+  /* On screen, reading text takes Forma's body size token, so a brand or
+     theme sets it. In print the size is Folio's (--ef-print-font-size). */
+  @media screen {
+    .tx-article { font-size: var(--forma-type-size-body); }
+  }
+
   .tx-article img { max-inline-size: 100%; block-size: auto; }
 
   [id] { scroll-margin-block-start: var(--forma-space-4); }
@@ -707,6 +713,7 @@
   .tx-print-toolbar__actions { display: flex; flex-wrap: wrap; gap: var(--forma-space-2); }
   .tx-print-ready { margin: 0; color: var(--forma-color-status-success); font-weight: var(--forma-type-weight-strong); }
   .tx-print-capability { margin: 0; font-size: var(--forma-type-size-small, var(--forma-primitive-font-size-sm)); color: var(--forma-color-text-secondary); }
+  .tx-print-styling { margin: 0; font-weight: var(--forma-type-weight-strong); }
   .tx-print-picker { border: var(--forma-shape-border-width) solid var(--forma-color-border-subtle); padding: var(--forma-space-3); }
   .tx-print-blocked-note { display: none; }
 

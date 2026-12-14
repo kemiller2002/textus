@@ -39,5 +39,7 @@
 | U-007 | Forma 1.6.0 | No search-results or highlighted-match pattern | `.tx-search__*` in `web/styles/textus.css`, tokens only; the search field itself is Forma's `forma-search` |
 | U-008 | Forma 1.6.0, Folio 0.4.3 | No machine-readable token manifest (name, type, range, medium) | `tools/token-inventory.mjs` extracts names from the shipped CSS; types are inferred from names (D-023) |
 | U-009 | Forma 1.6.0, Folio 0.4.3 | No public tokens for 84 publication decisions (rail widths, cover typography in print, rule weights) | `--tx-*` tokens in `web/styles/tokens.css`, listed in TOKEN-INVENTORY.md |
+| U-010 | Forma 1.6.0 | About a hundred `font-size` declarations in Forma's own components are literals (`0.8125rem`, `0.75rem` and others), and `--forma-type-size-body` is consumed in two places only | Textus sets reading text from `--forma-type-size-body` on screen; a theme cannot rescale Forma's own controls and labels |
+| U-011 | Forma 1.6.0 | The reading column of the three-column document layout is narrower than `--forma-layout-measure` at every desktop width tested, so a larger measure has no visible effect | A theme can narrow the reading width but not widen it past the column |
 
 The upstream repositories were re-checked on 2026-12-14: Limen 0.9.1, Forma 1.6.0, Folio 0.4.3, Fides 0.3.0 and the Echelon theme 1.1.3 are each the latest release tag, so no upgrade was available and U-001, U-002 and D-002, D-003, D-006 stand.

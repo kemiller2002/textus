@@ -216,6 +216,29 @@ let ``a theme that does not exist leaves the built-in styling and says so`` () =
     Assert.Equal(9, (publication model).Occurrences.Length)
 
 [<Fact>]
+let ``print waits for the styling and says when it prints without the named theme`` () =
+    let printHash (hash: string) = hash + "&view=print&print=all"
+    let themed, _ = openRoute (github ()) (printHash themedHash)
+    let html = rendered themed
+    Assert.Contains("Ready to print: 9 document(s)", html)
+    Assert.Contains("data-tx-theme-key=\"clinic-warm\"", html)
+    Assert.DoesNotContain("data-tx-print-styling", html)
+
+    // Before the theme has been read, the report is not offered for print.
+    let waiting = { themed with Theme = Some { (theme themed) with Applied = None; Status = ThemeStatus.Checking } }
+    let pending = rendered waiting
+    Assert.Contains("reading the report's styling", pending)
+    Assert.DoesNotContain("Ready to print", pending)
+    Assert.Contains("tx-print-blocked", pending)
+
+    // A theme that cannot be used does not block print, but print says so.
+    let missing, _ = openRoute (github ()) (printHash (themedHash.Replace("clinic-warm", "no-such-theme")))
+    let fallback = rendered missing
+    Assert.Contains("Ready to print: 9 document(s)", fallback)
+    Assert.Contains("data-tx-print-styling=\"fallback\"", fallback)
+    Assert.Contains("built-in styling of the brand", fallback)
+
+[<Fact>]
 let ``an address cannot name a theme outside the approved source`` () =
     let model, effects = openRoute (github ()) (themedHash.Replace("clinic-warm", "..%2F..%2Fexamples"))
     Assert.True((theme model).Applied.IsNone)

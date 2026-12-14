@@ -612,10 +612,38 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
     let blockedByAssets =
         loaded && ((scope = PrintScope.All && not ctx.Summary.PrintReady) || not missingForChosen.IsEmpty)
 
-    let ready = loaded && not blockedByAssets && not chosen.IsEmpty
+    // Print waits for the report's styling as it waits for its content: a
+    // themed report is not printed in its brand's built-in styling merely
+    // because the theme had not arrived yet (TXT-113).
+    let themeState =
+        themeKeyOf ctx.Model |> Option.map (fun key -> key, ctx.Model.Theme |> Option.filter (fun (t: ThemeState) -> t.Key = key))
+
+    let stylingPending =
+        match themeState with
+        | Some (_, None) -> true
+        | Some (_, Some t) ->
+            match t.Status, t.Applied with
+            | ThemeStatus.Checking, None -> true
+            | _ -> false
+        | None -> false
+
+    // When the theme could not be used, print says which styling it has.
+    let stylingNotice =
+        let shortSha (sha: string) = if sha.Length > 7 then sha.Substring(0, 7) else sha
+        let notice (words: string) = [ el "p" [ cls "tx-print-styling"; attr "data-tx-print-styling" "fallback"; attr "role" "status" ] [ text words ] ]
+
+        match themeState with
+        | Some (key, Some t) ->
+            match t.Status, t.Applied with
+            | (ThemeStatus.Invalid _ | ThemeStatus.Unavailable _), None -> notice $"Theme '{key}' could not be applied. This print uses the built-in styling of the brand."
+            | (ThemeStatus.Invalid _ | ThemeStatus.Unavailable _), Some applied -> notice $"The latest version of theme '{key}' could not be applied. This print uses the last valid styling, revision {shortSha applied.Sha}."
+            | _ -> []
+        | _ -> []
+
+    let ready = loaded && not blockedByAssets && not chosen.IsEmpty && not stylingPending
     let policyAllows = ctx.Publication.Config.Print.Incomplete = IncompletePolicy.AllowLabelled
     let accepted = ctx.Model.AcceptIncomplete
-    let canPrint = ready || (accepted && not waiting && not chosen.IsEmpty)
+    let canPrint = ready || (accepted && not waiting && not stylingPending && not chosen.IsEmpty)
     let incomplete = not ready
 
     let readiness =
@@ -625,6 +653,8 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
             alert "attention" "No documents selected" [ el "p" [] [ text "Choose at least one document below." ] ]
         elif waiting then
             status $"Preparing print: {chosen |> List.filter (fun o -> match o.State with DocState.Loaded _ -> true | _ -> false) |> List.length} of {chosen.Length} documents loaded..."
+        elif stylingPending then
+            status "Preparing print: reading the report's styling..."
         elif ready then
             el "p" [ cls "tx-print-ready"; attr "role" "status" ] [ text $"Ready to print: {chosen.Length} document(s), all content loaded." ]
         else
@@ -688,6 +718,7 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
                 scopeLinks
                 yield! picker
                 readiness
+                yield! stylingNotice
                 el
                     "div"
                     [ cls "tx-print-toolbar__actions" ]

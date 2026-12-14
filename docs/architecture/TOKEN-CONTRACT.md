@@ -105,7 +105,7 @@ Styling state is separate from content state. The status page shows the theme's 
 | Get latest styling | theme revision; the theme file if the revision changed | any document |
 | Get latest all | both, reported separately | |
 
-An invalid or unreachable newer theme leaves the last valid theme applied and says so. If no valid theme has ever been loaded, the brand's built-in styling is used and the reason is shown.
+An invalid or unreachable newer theme leaves the last valid theme applied and says so. Print waits for the first theme check as it waits for content, and when the named theme could not be used the print toolbar says which styling the print has. If no valid theme has ever been loaded, the brand's built-in styling is used and the reason is shown.
 
 ## Fallbacks
 
@@ -124,9 +124,10 @@ Stated so that nothing here is read as more than it is.
 - **Theme manifests and assets** (TXT-110, TXT-113): only the standalone `variables.css` form exists. There is no `theme.yaml`, no separate screen and print files, and no theme-supplied logo or font. Fonts must already be available to the browser.
 - **Manager-chosen theme repository** (TXT-109, TXT-114): needs the registry (B-012).
 - **Unauthorized as a distinct status** (TXT-113): public sources only; a refused request shows as unavailable.
-- **Snapshot theme pinning** (TXT-115): a fixed snapshot pins content; its theme still follows the theme source.
-- **Print does not wait for a theme check in flight.** It prints with the theme currently applied.
+- **Snapshot theme pinning** (TXT-115): a fixed snapshot pins content; its theme still follows the theme source. Pinning needs care: GitHub serves a commit of any fork through the parent repository's address, so a theme revision taken from a link must be shown to belong to the approved source before it is used.
 - **Get latest file** (TXT-085, TXT-112): not built.
 - **Type checking is by token name**, from the suffix conventions of the pinned releases, not from a typed schema published upstream. A wrong-typed value that passes is still inert: the browser ignores it at the point of use.
+- **Forma's own literals** (U-010): Forma 1.6.0 hard-codes many font sizes inside its components, so a theme rescales reading text, headings and spacing but not every control label. Textus cannot fix this without cloning Forma, which TXT-099 forbids.
+- **Reading width** (U-011): a theme can narrow the reading width; widening it past the layout's reading column has no effect.
 - **Breakpoints** are literals in media queries (CSS has no variable form). They are listed in the hygiene configuration.
 - **WebKit and Firefox**: computed-style assertions run where the cross-browser job runs; PDF assertions are Chromium only, because only Chromium can produce a PDF under automation.

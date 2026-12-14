@@ -23,7 +23,8 @@ test("startup is never blank before WebAssembly is ready", async ({ page, site, 
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
   await page.route("**/_framework/dotnet.js", async (route) => { await gate; await route.continue(); });
-  await page.goto(site + reportHash());
+  // "commit", not "load": WebKit holds the load event for the withheld module.
+  await page.goto(site + reportHash(), { waitUntil: "commit" });
   const startup = page.locator("#tx-startup");
   await expect(startup).toBeVisible();
   await expect(startup).toContainText("Opening the report reader");
