@@ -1,0 +1,12 @@
+{
+  "proseFontSize": "17px",
+  "proseLeading": 1.65,
+  "proseColour": "rgb(36, 51, 59)",
+  "proseFont": "\"Helvetica Neue\", Arial, sans-serif",
+  "headingFont": "Georgia, \"Times New Roman\", serif",
+  "headingColour": "rgb(23, 44, 54)",
+  "surface": "rgb(255, 255, 255)",
+  "articleWidth": 736,
+  "measureToken": "46rem",
+  "inlineStyles": 0
+}

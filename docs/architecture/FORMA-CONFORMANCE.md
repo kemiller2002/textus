@@ -81,7 +81,7 @@ Report-specific presentation that the installed Forma release does not provide. 
 
 | Textus class | Sets | Why it stays | Upstream |
 |---|---|---|---|
-| `.tx-article` | font-size | Reading text takes its size from --forma-type-size-body on screen. Forma's prose does not consume that token (U-010), so a theme could not change body size without this rule. | U-010 |
+| `.tx-article` | font-size, line-height | Reading text takes its size and leading from --forma-type-size-body and --forma-type-leading-body on screen. Outside Forma's site shell nothing consumes those tokens (U-010), so a theme could not change body size or leading without this rule. Goes away when the root moves to forma-site. | U-010 |
 | `.tx-boundary` | border-block-start, color | Rule and label between documents in the complete report and its preview. Forma's separator has no labelled document-boundary form. | not yet raised |
 | `.tx-figure` | color, font-size | Figure caption size and colour inside Markdown content. Forma has a code figure but no image figure pattern. | not yet raised |
 | `.tx-footnote-ref` | text-decoration | Footnote reference link inside prose. Forma has no footnote pattern. | not yet raised |

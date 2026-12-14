@@ -235,7 +235,7 @@ const reveal = (slot, target) => {
 
 // --- rails -------------------------------------------------------------------
 
-// Contents and outline are disclosures. Where the layout presents one as an
+// Contents, outline and the header's navigation are disclosures. Where the layout presents one as an
 // always-shown rail it hides the disclosure's summary; the disclosure is then
 // really opened, so its content is visible to the browser and to assistive
 // technology and not merely painted. When the layout returns to a collapsed
@@ -243,7 +243,7 @@ const reveal = (slot, target) => {
 const RAIL_OPENED = "data-tx-rail-open";
 
 const syncRails = (root) => {
-  root.querySelectorAll("details[data-tx-disclosure]").forEach((details) => {
+  root.querySelectorAll(`details[data-tx-disclosure], details[${COLLAPSE_KEY}]`).forEach((details) => {
     const summary = details.querySelector(":scope > summary");
     if (summary === null) return;
     const isRail = getComputedStyle(summary).display === "none";

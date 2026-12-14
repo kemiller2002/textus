@@ -124,7 +124,7 @@
   {
    "class": "tx-article",
    "status": "gap",
-   "reason": "Reading text takes its size from --forma-type-size-body on screen. Forma's prose does not consume that token (U-010), so a theme could not change body size without this rule.",
+   "reason": "Reading text takes its size and leading from --forma-type-size-body and --forma-type-leading-body on screen. Outside Forma's site shell nothing consumes those tokens (U-010), so a theme could not change body size or leading without this rule. Goes away when the root moves to forma-site.",
    "upstream": "U-010"
   },
   {

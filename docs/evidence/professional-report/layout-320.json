@@ -1,0 +1,26 @@
+{
+  "cover": {
+    "headerHeight": 69,
+    "headingTop": 203
+  },
+  "document": {
+    "headerHeight": 69,
+    "headingTop": 89
+  },
+  "complete": {
+    "headerHeight": 69,
+    "headingTop": 203
+  },
+  "search": {
+    "headerHeight": 69,
+    "headingTop": 37
+  },
+  "status": {
+    "headerHeight": 69,
+    "headingTop": 172
+  },
+  "print-preview": {
+    "headerHeight": 0,
+    "headingTop": 563
+  }
+}

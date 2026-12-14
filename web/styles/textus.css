@@ -222,7 +222,7 @@
   /* On screen, reading text takes Forma's body size token, so a brand or
      theme sets it. In print the size is Folio's (--ef-print-font-size). */
   @media screen {
-    .tx-article { font-size: var(--forma-type-size-body); }
+    .tx-article { font-size: var(--forma-type-size-body); line-height: var(--forma-type-leading-body); }
   }
 
   .tx-article img { max-inline-size: 100%; block-size: auto; }
