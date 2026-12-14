@@ -1,10 +1,10 @@
 # Textus evaluation
 
-Generated 2026-12-14T13:27:31.144Z by `tools/evaluate.mjs` against `site-dist` (Chromium 153.0.8010.12).
+Generated 2026-12-14T14:11:50.555Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
-59 of 113 P0 requirements are met. 32 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-035, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115); 22 wait on an owner action or an upstream release (TXT-002, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
+59 of 118 P0 requirements are met. 37 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-035, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124); 22 wait on an owner action or an upstream release (TXT-002, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
 
 A category's score is the lower of what was measured and the share of its P0 requirements that are met (a requirement that is partly built and tested but not accepted counts half; a planned or wholly blocked one counts nothing). Requirement status comes from [`readiness.json`](../../implementation/readiness.json).
 
@@ -12,7 +12,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 |---|---|---:|---:|---:|---|
 | Functional completeness | incomplete | 69 | 100 | 25/48 | TXT-004, TXT-029, TXT-037, TXT-038, TXT-070, TXT-076, TXT-077, TXT-080, TXT-082, TXT-084, TXT-085, TXT-086, TXT-089, TXT-092, TXT-093, TXT-097, TXT-098, TXT-109, TXT-110, TXT-112, TXT-113, TXT-114, TXT-115 |
 | Document fidelity | incomplete | 91 | 100 | 9/11 | TXT-064, TXT-071 |
-| Visual presentation | incomplete | 81 | 100 | 10/16 | TXT-059, TXT-096, TXT-102, TXT-103, TXT-104, TXT-108 |
+| Visual presentation | incomplete | 74 | 100 | 10/21 | TXT-059, TXT-096, TXT-102, TXT-103, TXT-104, TXT-108, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124 |
 | Print quality | incomplete | 90 | 100 | 4/5 | TXT-105 |
 | Runtime performance | incomplete | 80 | 100 | 3/5 | TXT-094, TXT-095 |
 | Accessibility | incomplete | 50 | 100 | 0/2 | TXT-020, TXT-106 |
@@ -55,6 +55,11 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-103 | unmet | A report names an approved theme after its brand (brand@theme-key); the theme is retrieved at run time, validated and applied to screen and print with no build and no change to Markdown or markup. There is no registry in which to register a publication, and a snapshot does not pin its theme. | Registry (B-012); snapshot theme pinning (TXT-115). |
 | TXT-104 | unmet | Theme and brand tokens are scoped to the report root and mirrored to the document root so page margin boxes resolve them. Unknown brand, unknown theme, invalid theme and unreachable theme each have a tested fallback, and a theme does not leak to the next report. Dark colour scheme under a theme and dialogs are not verified. | Verify dark scheme and dialogs under both synthetic themes. |
 | TXT-108 | unmet | Two synthetic themes differ in typography, spacing, reading width, colours, borders and print geometry. One unchanged report is asserted under both, on what the browser laid out: reading text size (18px and 15px), rendered reading width, spacing, rule width, colours and typeface on screen; page size (A4 and Letter), margins and printed type size in complete PDFs. Refusal of hostile CSS, switch without content fetch, fallback and isolation are tested. In CI the report and themes come from the GitHub double; snapshot theme pinning is unbuilt; WebKit evidence depends on the non-gating cross-browser job. | Real-GitHub theme run; snapshot pinning; WebKit result. |
+| TXT-120 | unmet | Inventory done: 46 Forma classes in use, 76 local appearance classes of which 48 have a Forma equivalent and are not yet migrated and 28 are recorded gaps; 6 reviewed restyles. The report header is migrated to Forma's site header with its collapsible navigation and the local masthead and view-switch rules are removed. Upstream issues for the gaps have not been filed (needs access to the Forma repository). | Migrate the 48 listed components (root to forma-site, disclosures, index, pagination, footer, code); file upstream issues for the gaps. |
+| TXT-121 | unmet | Local tokens are now a closed, checked list, so none can be added unreviewed. The token-by-token comparison against upstream Forma/Folio equivalents has not been done. | Audit each of the 81 tokens against upstream; replace equivalents; propose upstream additions for the rest. |
+| TXT-122 | unmet | Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Retrieval from real GitHub on the deployed site is recorded separately and is pending this change being deployed. | Run the live check against the deployed site and record it. |
+| TXT-123 | unmet | Phone header reduced from about 316px to 69px through Forma's collapsible navigation. Reviewed: cover, document, complete report, search, status, print preview. Not yet reviewed with this theme: error and loading states, source selection and settings; cover title size and narrow table columns not yet addressed; no before/after pairs kept beyond the header measurement. Browsers: Chromium, Firefox and WebKit engines in CI only; real Safari, iOS and Edge untested. | Review remaining views, address cover title and cramped columns through Forma patterns, keep before/after pairs. |
+| TXT-124 | unmet | Conformance check in CI detects unknown Forma classes, competing frameworks, restyled Forma components, unregistered local components, unapproved tokens and stale register entries. It passes only because 48 outstanding migrations are registered; strict mode fails by design until they are done. Theme acceptance so far uses a provider double; live retrieval pending. | Complete migrations so strict mode passes; record live retrieval. |
 | TXT-105 | unmet | Print uses Folio's components and tokens; Textus print rules hold no fixed size, margin, gap, rule width or image height. Page size, margins and text position are read back from real PDFs under two themes. Printing with backgrounds disabled and in grayscale is not tested. | Backgrounds-off and grayscale PDF checks. |
 | TXT-094 | unmet | Parsed documents are cached by blob and parser version in memory (public only), so changing brand or order does not re-fetch unchanged Markdown. Manifest and composition are not cached separately, the cache is unbounded with no eviction, and configuration and content revisions are not tracked separately. | Bound the cache; separate caches. |
 | TXT-095 | unmet | Manual Get latest and revalidation on navigation after 300 seconds (configurable). No periodic check while a report is simply being read, no visibility or backoff handling, no per-file refresh. | Periodic check through limen.schedule. |
@@ -108,13 +113,13 @@ Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 320 |
-| engineReadyMs | 2446 |
-| coverMs | 2686 |
-| allDocumentsMs | 3468 |
-| uncompressedCoverMs | 5694 |
-| highLatencyCoverMs | 2365 |
-| unthrottledEngineMs | 503 |
+| firstContentfulPaintMs | 220 |
+| engineReadyMs | 2495 |
+| coverMs | 2865 |
+| allDocumentsMs | 3690 |
+| uncompressedCoverMs | 5619 |
+| highLatencyCoverMs | 2392 |
+| unthrottledEngineMs | 542 |
 | startupPlaceholderShown | true |
 
 No findings.
@@ -126,12 +131,12 @@ Bytes the site itself serves for a cold report open, raw and gzip-estimated (Git
 | Metric | Value |
 |---|---|
 | requests | 62 |
-| rawKiB | 5995 |
+| rawKiB | 5993 |
 | gzipKiB | 2425 |
 | frameworkGzipKiB | 2177 |
 | cssGzipKiB | 93 |
 | fontGzipKiB | 110 |
-| largest | `["_framework/dotnet.native.zgtzza9s78.wasm 487 KiB gz","_framework/System.Private.CoreLib.vk6btkb53u.wasm 480 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/Textus.Core.cgsvs6lohd.wasm 167 KiB gz","_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz","_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"]` |
+| largest | `["_framework/dotnet.native.zgtzza9s78.wasm 487 KiB gz","_framework/System.Private.CoreLib.vk6btkb53u.wasm 480 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/Textus.Core.9q2wxviglz.wasm 167 KiB gz","_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz","_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"]` |
 
 - **info** 62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)
 
@@ -181,10 +186,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 32 |
-| documentSwitchMaxMs | 34 |
-| combinedSwitchMs | 61 |
-| samples | `[27,24,34,31,33,32]` |
+| documentSwitchP50Ms | 31 |
+| documentSwitchMaxMs | 35 |
+| combinedSwitchMs | 44 |
+| samples | `[28,31,35,34,27,29]` |
 
 No findings.
 
@@ -195,13 +200,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 647 |
-| allDocumentsMs | 3852 |
-| documentSwitchMedianMs | 42 |
-| documentSwitchSamples | `[51,42,42,41]` |
-| combinedViewMs | 810 |
-| combinedDomNodes | 14790 |
-| combinedToDocumentMs | 56 |
+| coverMs | 785 |
+| allDocumentsMs | 4337 |
+| documentSwitchMedianMs | 57 |
+| documentSwitchSamples | `[65,45,57,55]` |
+| combinedViewMs | 1154 |
+| combinedDomNodes | 14798 |
+| combinedToDocumentMs | 78 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -212,8 +217,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 894 |
-| queryMs | 51 |
+| allDocumentsSearchedMs | 1625 |
+| queryMs | 60 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -276,8 +281,8 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | pageSizePt | 612×792 |
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
-| pdfKiB | 301 |
-| pdfMs | 37 |
+| pdfKiB | 298 |
+| pdfMs | 38 |
 | visibleChromeElements | 0 |
 
 No findings.
