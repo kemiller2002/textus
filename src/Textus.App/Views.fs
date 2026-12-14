@@ -956,6 +956,18 @@ let private plainPage (brand: Brand.BrandProfile) (title: string) (body: Node li
         [ el "header" [ cls "tx-masthead" ] [ el "div" [ cls "tx-masthead__bar" ] [ identity brand "#/" ] ]
           el "main" [ cls "tx-plain__main"; attr "id" "tx-main"; attr "tabindex" "-1" ] (el "h1" [] [ text title ] :: body) ]
 
+/// GitHub answers "not found" for a private repository read without access,
+/// so the reader is told what to do rather than left to guess.
+let private privateHint (model: Model) (failure: Provider.FetchFailure) =
+    match failure, model.Token with
+    | (Provider.FetchFailure.NotFound | Provider.FetchFailure.Forbidden), None ->
+        [ el "p" [ attr "data-tx-private-hint" "no-token" ] [ text "If this is a private repository, enter a GitHub token on the opening page, then open the address again. A token is forgotten whenever the tab is reloaded." ] ]
+    | (Provider.FetchFailure.NotFound | Provider.FetchFailure.Forbidden), Some _ ->
+        [ el "p" [ attr "data-tx-private-hint" "no-access" ] [ text "The token in use does not give read access to this repository. Check that the token includes it with read-only Contents access." ] ]
+    | Provider.FetchFailure.Unauthorized, Some _ ->
+        [ el "p" [ attr "data-tx-private-hint" "rejected" ] [ text "GitHub rejected the token in use. It may have expired or been revoked. Forget it on the opening page and enter a current one." ] ]
+    | _ -> []
+
 let private sessionState (model: Model) (session: Session) =
     let retry = button "retry" "" "" [] "Try again"
 
@@ -968,7 +980,7 @@ let private sessionState (model: Model) (session: Session) =
 
     match session.Sha, session.Config with
     | Remote.Ready _, Remote.Failed failure when directory ->
-        plainPage Brand.textus "The directory could not be read" [ alert "danger" "Directory unavailable" [ el "p" [] [ text $"GitHub reports that the directory is {Provider.describe failure}. Check the address, the branch and the spelling of the path." ]; retry ]; another ]
+        plainPage Brand.textus "The directory could not be read" [ alert "danger" "Directory unavailable" [ el "p" [] [ text $"GitHub reports that the directory is {Provider.describe failure}. Check the address, the branch and the spelling of the path." ]; yield! privateHint model failure; retry ]; another ]
     | _, Remote.Ready (Error errors, _) when directory ->
         plainPage
             Brand.textus
@@ -977,7 +989,7 @@ let private sessionState (model: Model) (session: Session) =
               el "p" [] [ text "A report is made from the Markdown files (.md or .markdown) in the directory and its subdirectories. Add one to the repository, or open a different directory. No Textus deployment is needed." ]
               another ]
     | Remote.Failed failure, _ ->
-        plainPage Brand.textus "The report source could not be reached" [ alert "danger" "Source revision could not be resolved" [ el "p" [] [ text $"The provider reports that the source is {Provider.describe failure}." ]; retry ]; el "p" [] [ el "a" [ attr "href" "#/" ] [ text "Open a different report" ] ] ]
+        plainPage Brand.textus "The report source could not be reached" [ alert "danger" "Source revision could not be resolved" [ el "p" [] [ text $"The provider reports that the source is {Provider.describe failure}." ]; yield! privateHint model failure; retry ]; el "p" [] [ el "a" [ attr "href" "#/" ] [ text "Open a different report" ] ] ]
     | _, Remote.Failed failure ->
         plainPage Brand.textus "The report configuration could not be loaded" [ alert "danger" "Configuration unavailable" [ el "p" [] [ text $"The configuration file is {Provider.describe failure}." ]; retry ] ]
     | _, Remote.Ready (Error errors, _) ->
@@ -997,6 +1009,37 @@ let private sessionState (model: Model) (session: Session) =
 
 // ---------------------------------------------------------------------------
 // Home and source selection
+
+/// Entering, and forgetting, the reader's own GitHub token. The token is
+/// never projected: once accepted the field is replaced by a notice.
+let private tokenSection (model: Model) =
+    let body =
+        match model.Token with
+        | Some _ ->
+            [ el
+                  "div"
+                  [ cls "tx-token"; attr "data-tx-token" "set"; attr "role" "status" ]
+                  [ el "p" [] [ text "A GitHub token is in use in this tab. It is sent only to GitHub's API, and it is forgotten when the tab is closed or reloaded." ]
+                    button "token-forget" "" "" [ attr "data-forma-variant" "secondary" ] "Forget token" ] ]
+        | None ->
+            [ el
+                  "form"
+                  ([ cls "forma-form tx-token"; attr "data-tx-token" "unset"; attr "aria-label" "Use a GitHub token"; attr "autocomplete" "off" ] @ onActivate "token-set" "")
+                  [ el
+                        "div"
+                        [ cls "forma-form-row" ]
+                        [ el "label" [ attr "for" "tx-token" ] [ text "GitHub personal access token" ]
+                          el "input" [ attr "id" "tx-token"; attr "name" "token"; attr "type" "password"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "placeholder" "github_pat_..."; attr "required" "" ] [] ]
+                    yield! model.TokenError |> Option.map (fun e -> [ el "p" [ cls "forma-validation-message"; attr "role" "alert" ] [ text e ] ]) |> Option.defaultValue []
+                    el "div" [ cls "tx-home-actions" ] [ el "button" [ attr "type" "submit"; cls "forma-button"; attr "data-forma-variant" "secondary" ] [ text "Use token in this tab" ] ] ] ]
+
+    [ el "h2" [] [ text "Private repositories" ]
+      el "p" [] [ text "To read a private repository of your own, enter a fine-grained personal access token that has read-only Contents access to that repository and nothing else. Then open the repository's address above." ]
+      yield! body
+      el
+          "p"
+          [ cls "tx-fine-print" ]
+          [ text "The token stays in this tab's memory only. It is never stored, never placed in an address and never sent anywhere but api.github.com. Addresses you share do not carry it, so other readers cannot open a private report with your link. Images and attachments in a private repository are not shown in this mode." ] ]
 
 let private homeView (model: Model) (baseHref: string) =
     let demo = Route.report (Source.GitHubConfig("kemiller2002", "textus", "main", "examples/helix-note-synthetic/textus.report.yaml")) View.Cover
@@ -1034,7 +1077,8 @@ let private homeView (model: Model) (baseHref: string) =
               [ cls "tx-demo-list" ]
               [ el "li" [] [ el "a" [ attr "href" demo ] [ text "Water Damage Review - HelixNote brand" ] ]
                 el "li" [] [ el "a" [ attr "href" demoHarbor ] [ text "The same report - Example Harbor brand" ] ] ]
-          el "p" [ cls "tx-fine-print" ] [ text "Public mode reads only public repositories, directly from GitHub, with no credentials. Private reports require a protected Textus deployment." ] ]
+          el "p" [ cls "tx-fine-print" ] [ text "Without a token, Textus reads only public repositories, directly from GitHub, with no credentials." ]
+          yield! tokenSection model ]
 
 let private selectView (model: Model) (browse: Browse) =
     let listingState =

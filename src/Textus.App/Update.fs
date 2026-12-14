@@ -67,6 +67,14 @@ let publicationOf (session: Session) =
 let private request (model: Model) (purpose: Purpose) (req: Request) (credentials: bool) =
     let correlation = $"c{model.NextCorrelation}"
 
+    // The reader's token accompanies reads of the report they asked for. The
+    // approved theme source is public and is always read without it.
+    let req =
+        match purpose with
+        | Purpose.ThemeSha _
+        | Purpose.ThemeFile _ -> req
+        | _ -> GitHub.authorize model.Token req
+
     { model with
         NextCorrelation = model.NextCorrelation + 1
         Pending = model.Pending.Add(correlation, purpose) },
@@ -119,7 +127,7 @@ let private syncTheme (model: Model) : Model * Effect list =
     | Some key, _ -> checkTheme model key
 
 let private protectedRequest url =
-    { Url = url; Accept = Some "application/json"; Text = true }
+    { Url = url; Accept = Some "application/json"; Bearer = None; Text = true }
 
 let private shaRequest (model: Model) (session: Session) =
     match session.Source with
@@ -684,6 +692,23 @@ let private activate (model: Model) name (key: string) (value: string option) (f
 
             { model with HomeError = None; HomeInput = input; HomeRef = gitRef |> Option.defaultValue "" }, navigate model (Route.Route.Report(source, View.Cover))
         | Error message -> { model with HomeError = Some message; HomeInput = input }, []
+    | "token-set" ->
+        match GitHub.parseToken (fields.TryFind "token" |> Option.defaultValue "") with
+        | Ok token -> { model with Token = Some token; TokenError = None }, []
+        | Error message -> { model with TokenError = Some message }, []
+    | "token-forget" ->
+        // Everything read with the token leaves memory with it.
+        let cancelled = model.Pending |> Map.toList |> List.map (fst >> Effect.Cancel)
+
+        { model with
+            Token = None
+            TokenError = None
+            Cache = Map.empty
+            Session = None
+            Incoming = None
+            Browse = None
+            Pending = Map.empty },
+        cancelled
     | "home-repo" -> { model with HomeInput = value |> Option.defaultValue model.HomeInput }, []
     | "home-ref" -> { model with HomeRef = value |> Option.defaultValue model.HomeRef }, []
     | "home-choose" ->

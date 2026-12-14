@@ -760,4 +760,5 @@
 @layer textus {
   /* Home: the two ways to open an address sit side by side and wrap on a phone. */
   .tx-home-actions { display: flex; flex-wrap: wrap; gap: var(--forma-space-2); }
+  .tx-token { display: grid; gap: var(--forma-space-2); margin-block: var(--forma-space-3); }
 }

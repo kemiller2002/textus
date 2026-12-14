@@ -2,7 +2,7 @@
 
 Review of the implementation at checkpoint `ba6251d` and of the evidence that claimed it was complete, followed by the remediation carried out in the same pass. Dates: 2026-12-13 to 2026-12-14.
 
-**Verdict: not ready for production.** 60 of 113 P0 requirements are met. 31 have work outstanding in this repository and 22 wait on an owner action or an upstream release. (The owner added 18 styling requirements, TXT-099 to TXT-116, after the first pass; 4 are met.) The per-requirement assessment is the [implementation register](IMPLEMENTATION-REGISTER.md), generated from [`readiness.json`](readiness.json), which is also what the evaluation reads; the two cannot disagree.
+**Verdict: not ready for production.** 59 of 113 P0 requirements are met. 32 have work outstanding in this repository and 22 wait on an owner action or an upstream release. (The owner added 18 styling requirements, TXT-099 to TXT-116, after the first pass; 4 are met. TXT-035 moved from met to not met when the owner asked for a token field for private repositories: a reader-supplied credential is now held in the browser, see D-024 and SR-011.) The per-requirement assessment is the [implementation register](IMPLEMENTATION-REGISTER.md), generated from [`readiness.json`](readiness.json), which is also what the evaluation reads; the two cannot disagree.
 
 What works today, verified in CI and against real GitHub: a directory of ordinary Markdown in a public repository opens at runtime as a branded report, each document readable on its own, all together, searchable, and printable to a PDF whose text has been read back. What does not: nothing is deployed, and private reports cannot be read by anyone.
 

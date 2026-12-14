@@ -32,12 +32,22 @@ let requestTimeoutMs = 30000L
 /// Response headers the provider needs to classify rate limiting.
 let observedHeaders = [ "x-ratelimit-remaining"; "x-ratelimit-reset"; "retry-after"; "content-type" ]
 
+/// A reader's token travels only as a bearer header, and only on a request
+/// the application marked for it (GitHub API requests; see GitHub.authorize).
+let private headersOf (request: Request) =
+    [ request.Accept |> Option.map (fun accept -> "Accept", accept)
+      request.Bearer |> Option.map (fun token -> "Authorization", "Bearer " + token) ]
+    |> List.choose id
+    |> function
+        | [] -> None
+        | headers -> Some(Map.ofList headers)
+
 let private httpEffect (correlation: string) (request: Request) (sameOrigin: bool) =
     EffectRequest.Http
         { CorrelationId = CorrelationId correlation
           Method = HttpMethod.Get
           Url = request.Url
-          Headers = request.Accept |> Option.map (fun accept -> Map.ofList [ "Accept", accept ])
+          Headers = headersOf request
           Body = None
           TimeoutMs = requestTimeoutMs
           Response = Some HttpResponseKind.Text

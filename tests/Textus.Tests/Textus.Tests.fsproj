@@ -17,6 +17,7 @@
     <Compile Include="IngestionTests.fs" />
     <Compile Include="DiscoveryTests.fs" />
     <Compile Include="ThemeTests.fs" />
+    <Compile Include="TokenTests.fs" />
     <Compile Include="EngineScenarioTests.fs" />
     <Compile Include="LimenBridgeTests.fs" />
   </ItemGroup>

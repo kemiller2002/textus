@@ -126,6 +126,10 @@ type Model =
       HomeInput: string
       HomeRef: string
       HomeError: string option
+      /// The reader's own GitHub token for this tab. It lives only here, in
+      /// memory: never in an address, in storage or in the rendered tree.
+      Token: string option
+      TokenError: string option
       /// The reader explicitly accepted labelled incomplete print output.
       AcceptIncomplete: bool
       /// Element to bring into view after the next render, with a sequence
@@ -149,6 +153,8 @@ let initial location route now =
       HomeInput = ""
       HomeRef = ""
       HomeError = None
+      Token = None
+      TokenError = None
       AcceptIncomplete = false
       Reveal = None
       PrintRequest = 0
