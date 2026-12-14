@@ -2,8 +2,7 @@
 // TXT-080): paste a directory address on a phone and read, combine and
 // print everything in it. No configuration file is read, no files are
 // ticked, and nothing is typed in a terminal.
-import { devices } from "@playwright/test";
-import { test, expect, ORDINARY_ROOT, repositoryFiles } from "./support/fixtures.mjs";
+import { test, expect, ORDINARY_ROOT, repositoryFiles, iPhone } from "./support/fixtures.mjs";
 import { GitHubDouble } from "./support/github-double.mjs";
 
 const SHOTS = "docs/evidence/screenshots";
@@ -12,7 +11,7 @@ const SHOTS = "docs/evidence/screenshots";
 const plainDirectory = () => Object.fromEntries(Object.entries(repositoryFiles()).filter(([path]) => !path.endsWith(".yaml")));
 
 const phone = async (browser, files = plainDirectory()) => {
-  const context = await browser.newContext(devices["iPhone 13"]);
+  const context = await browser.newContext(iPhone(browser));
   const github = new GitHubDouble({ owner: "kemiller2002", repository: "textus", files });
   await github.install(context);
   return { context, github, page: await context.newPage() };

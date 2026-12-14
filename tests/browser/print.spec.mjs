@@ -10,6 +10,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect, reportHash, ORDINARY, ORDINARY_ROOT } from "./support/fixtures.mjs";
 import { GitHubDouble } from "./support/github-double.mjs";
+
+// Only Chromium can write a PDF from a test. In other engines these tests are
+// skipped and reported as skipped, never as passed.
+test.skip(({ browserName }) => browserName !== "chromium", "PDF output can be produced and read back only in Chromium");
 import { readPdf, flat, renderPages } from "./support/pdf.mjs";
 
 const OUT = "test-results/print";

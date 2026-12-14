@@ -1,9 +1,8 @@
 // End-to-end reader scenarios in Chromium: the real .NET WebAssembly engine,
 // Limen kernel, Forma and Folio, against a deterministic GitHub double.
-import { devices } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
-import { test, expect, reportHash, loaded, HARBOR, FIXTURE_ROOT, CONFIG } from "./support/fixtures.mjs";
+import { test, expect, reportHash, loaded, HARBOR, FIXTURE_ROOT, CONFIG, iPhone } from "./support/fixtures.mjs";
 import { GitHubDouble, filesFrom } from "./support/github-double.mjs";
 
 const SHOTS = "docs/evidence/screenshots";
@@ -121,7 +120,8 @@ test("S08 print one document through Folio, chrome excluded", async ({ page, ope
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".tx-print-toolbar")).toBeHidden();
   await expect(page.locator("ef-print-section")).toHaveCount(2); // document + source register
-  await page.pdf({ path: "test-results/print-chronology.pdf", format: "Letter" });
+  // Writing a PDF is a Chromium capability; the print view itself is checked in every engine.
+  if (page.context().browser().browserType().name() === "chromium") await page.pdf({ path: "test-results/print-chronology.pdf", format: "Letter" });
 });
 
 test("S09 printing the complete report is gated on missing content", async ({ page, open }) => {
@@ -141,7 +141,8 @@ test("S09 printing the complete report is gated on missing content", async ({ pa
   await expect.poll(() => page.evaluate(() => window.__printed)).toBe(1);
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".tx-print-cover .tx-print-incomplete")).toContainText("INCOMPLETE OUTPUT");
-  await page.pdf({ path: "test-results/print-all-incomplete.pdf", format: "Letter" });
+  // Writing a PDF is a Chromium capability; the print view itself is checked in every engine.
+  if (page.context().browser().browserType().name() === "chromium") await page.pdf({ path: "test-results/print-all-incomplete.pdf", format: "Letter" });
 });
 
 test("S10/S11 a second brand changes Forma and Folio together", async ({ page, open }) => {
@@ -221,7 +222,7 @@ test("accessibility: no serious axe violations on cover and document", async ({ 
 
 const deviceTest = (name, device, shot) =>
   test(`S12 ${name}: readable with no horizontal scrolling`, async ({ browser, site }) => {
-    const context = await browser.newContext(device);
+    const context = await browser.newContext(typeof device === "function" ? device(browser) : device);
     const github = new GitHubDouble({ owner: "kemiller2002", repository: "textus", files: filesFrom(FIXTURE_ROOT, FIXTURE_ROOT) });
     await github.install(context);
     const page = await context.newPage();
@@ -238,12 +239,12 @@ const deviceTest = (name, device, shot) =>
     await context.close();
   });
 
-deviceTest("iPhone", devices["iPhone 13"], "06-iphone-findings.png");
+deviceTest("iPhone", iPhone, "06-iphone-findings.png");
 deviceTest("320px", { viewport: { width: 320, height: 640 } }, "07-320-findings.png");
 deviceTest("tablet", { viewport: { width: 820, height: 1180 } }, "08-tablet-findings.png");
 
 test("repository selection works without a terminal (phone)", async ({ browser, site }) => {
-  const context = await browser.newContext(devices["iPhone 13"]);
+  const context = await browser.newContext(iPhone(browser));
   const github = new GitHubDouble({ owner: "kemiller2002", repository: "textus", files: filesFrom(FIXTURE_ROOT, FIXTURE_ROOT) });
   await github.install(context);
   const page = await context.newPage();

@@ -1,8 +1,7 @@
 // Full-text search end to end (TXT-019): the real WebAssembly engine, a
 // keyboard, a phone, and a source that changes or partly fails.
-import { devices } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, reportHash, loaded, CONFIG, FIXTURE_ROOT, ORDINARY, repositoryFiles } from "./support/fixtures.mjs";
+import { test, expect, reportHash, loaded, CONFIG, FIXTURE_ROOT, ORDINARY, repositoryFiles, iPhone } from "./support/fixtures.mjs";
 import { GitHubDouble } from "./support/github-double.mjs";
 
 const SHOTS = "docs/evidence/screenshots";
@@ -91,7 +90,7 @@ test("search works with the keyboard alone and has no serious accessibility viol
 });
 
 test("search on a phone: usable targets, no horizontal scrolling, whole ordinary corpus covered", async ({ browser, site }) => {
-  const context = await browser.newContext(devices["iPhone 13"]);
+  const context = await browser.newContext(iPhone(browser));
   const github = new GitHubDouble({ owner: "kemiller2002", repository: "textus", files: repositoryFiles() });
   await github.install(context);
   const page = await context.newPage();

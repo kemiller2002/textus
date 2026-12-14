@@ -68,3 +68,39 @@ jobs:
             docs/evidence/performance
             test-results
           if-no-files-found: ignore
+
+  # Firefox and WebKit (the engine every iPhone browser uses) against the same
+  # build. This job reports; it does not gate. A failure here is a finding to
+  # triage, recorded in the cross-browser artifact, and TXT-037 stays unmet
+  # until this job is green and made required.
+  cross-browser:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: site-dist
+      - name: Browser tests in Firefox and WebKit
+        env:
+          CROSS_BROWSER: "1"
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/cross-browser.json
+        run: |
+          npx playwright install --with-deps firefox webkit
+          npx playwright test --trace off --project firefox --project webkit --reporter=list,json
+      - name: Keep cross-browser results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-browser
+          path: test-results/cross-browser.json
+          if-no-files-found: ignore
+          retention-days: 7

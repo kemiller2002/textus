@@ -1,6 +1,20 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, devices } from "@playwright/test";
 import { serve } from "./static-server.mjs";
 import { GitHubDouble, filesFrom } from "./github-double.mjs";
+
+/**
+ * The iPhone 13 profile for whichever engine is running. Chromium and WebKit
+ * take it whole; Firefox has no mobile emulation, so it gets the viewport,
+ * touch and user agent without the mobile flag.
+ */
+export const iPhone = (browser) => {
+  const { defaultBrowserType, ...device } = devices["iPhone 13"];
+  void defaultBrowserType;
+  if (browser.browserType().name() !== "firefox") return device;
+  const { isMobile, ...rest } = device;
+  void isMobile;
+  return rest;
+};
 
 export const FIXTURE_ROOT = "examples/helix-note-synthetic";
 export const CONFIG = `${FIXTURE_ROOT}/textus.report.yaml`;
