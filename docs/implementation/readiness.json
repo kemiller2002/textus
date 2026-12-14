@@ -1357,9 +1357,9 @@
    "status": "implemented",
    "gate": "unmet",
    "files": "`src/Textus.Core/Paths.fs` (`resolve`), `src/Textus.Core/Composition.fs` (`listed`), `src/Textus.App/Views.fs` (`assetUrl`)",
-   "evidence": "PathTests (file above the report directory resolves; above the repository is refused); DiscoveryTests (image two directories above the opened directory is shown)",
-   "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Not yet exercised in a browser or on the deployed site.",
-   "next": "Browser and live check; owner decision on the protected server (SR-012)."
+   "evidence": "PathTests (file above the report directory resolves; above the repository is refused); DiscoveryTests (image two directories above the opened directory is shown); `docs/evidence/live/outside-directory.json` (deployed site, Chromium: two images two directories above the opened directory load)",
+   "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite.",
+   "next": "Add a browser test; owner decision on the protected server (SR-012)."
   },
   {
    "id": "TXT-127",

@@ -1,6 +1,6 @@
 # Textus evaluation
 
-Generated 2026-12-14T16:37:35.956Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-14T16:40:09.336Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
@@ -48,7 +48,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-114 | blocked | No persisted configuration. Theme state is held per session and keyed by theme key and revision. | Registry (B-012). |
 | TXT-115 | unmet | A fixed snapshot pins content. Its theme still follows the theme source, and Get latest styling is offered on a snapshot. | Pin theme commit and file hash in the snapshot address and manifest, verifying that the commit belongs to the approved source (fork commits are reachable through the parent repository). |
 | TXT-125 | unmet | Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests, in the browser suite on three engines, and once on the deployed site against real GitHub (title and order from the file). Unlisted Markdown files are left out and are not yet named as such in report status. | List unlisted files in report status; then review for acceptance. |
-| TXT-126 | unmet | In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Not yet exercised in a browser or on the deployed site. | Browser and live check; owner decision on the protected server (SR-012). |
+| TXT-126 | unmet | In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite. | Add a browser test; owner decision on the protected server (SR-012). |
 | TXT-127 | unmet | A project file can name a styling file for its report, read from the report's own repository and held to the approved-theme rules (SR-013). Not built: project styling for reports served by the protected server; a contrast check on project styling; styling-supplied logos or fonts. Not yet checked on the deployed site. | Live check with `examples/own-styling-synthetic` after deployment. |
 | TXT-064 | blocked | Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-119); upstream Fides request U-004. |
 | TXT-071 | unmet | Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata. | Decide which metadata key orders documents; implement and test. |
@@ -116,13 +116,13 @@ Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 232 |
-| engineReadyMs | 2467 |
-| coverMs | 2634 |
-| allDocumentsMs | 3529 |
-| uncompressedCoverMs | 5710 |
-| highLatencyCoverMs | 2209 |
-| unthrottledEngineMs | 459 |
+| firstContentfulPaintMs | 216 |
+| engineReadyMs | 2453 |
+| coverMs | 2649 |
+| allDocumentsMs | 3611 |
+| uncompressedCoverMs | 5781 |
+| highLatencyCoverMs | 2691 |
+| unthrottledEngineMs | 515 |
 | startupPlaceholderShown | true |
 
 No findings.
@@ -189,10 +189,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 30 |
-| documentSwitchMaxMs | 38 |
-| combinedSwitchMs | 67 |
-| samples | `[37,24,38,27,21,30]` |
+| documentSwitchP50Ms | 32 |
+| documentSwitchMaxMs | 35 |
+| combinedSwitchMs | 65 |
+| samples | `[32,23,35,35,19,30]` |
 
 No findings.
 
@@ -203,13 +203,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1265 |
-| allDocumentsMs | 4181 |
-| documentSwitchMedianMs | 46 |
-| documentSwitchSamples | `[56,43,44,46]` |
-| combinedViewMs | 806 |
+| coverMs | 1052 |
+| allDocumentsMs | 3634 |
+| documentSwitchMedianMs | 43 |
+| documentSwitchSamples | `[53,43,41,40]` |
+| combinedViewMs | 788 |
 | combinedDomNodes | 14802 |
-| combinedToDocumentMs | 59 |
+| combinedToDocumentMs | 55 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -220,8 +220,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1708 |
-| queryMs | 70 |
+| allDocumentsSearchedMs | 1041 |
+| queryMs | 56 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -285,7 +285,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 298 |
-| pdfMs | 49 |
+| pdfMs | 60 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -299,7 +299,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 19 |
 | pdfKiB | 293 |
-| pdfMs | 202 |
+| pdfMs | 156 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |

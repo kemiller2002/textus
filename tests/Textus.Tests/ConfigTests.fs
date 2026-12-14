@@ -24,7 +24,7 @@ let ``excluded documents are not included`` () =
 
 [<Fact>]
 let ``report.theme is a relative path to a css file and nothing else`` () =
-    let parse (theme: string) = ReportConfig.parse $"version: 1\nreport:\n  title: x\n  theme: \"{theme}\"\ndocuments:\n  - path: a.md\n"
+    let parse (theme: string) = ReportConfig.parse $"version: 1\nreport:\n  title: x\n  theme: \"{theme}\"\nsource:\n  provider: github\n  owner: o\n  repository: r\n  ref: main\ndocuments:\n  - path: a.md\n"
 
     for accepted in [ "branding/variables.css"; "../shared/brand.css"; "house style.css" ] do
         match parse accepted with
