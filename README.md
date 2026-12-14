@@ -9,6 +9,7 @@ Textus is the Echelon runtime knowledge publishing engine. Point a reusable webs
 - [Product requirements](docs/requirements/TEXTUS-REQUIREMENTS.md) — 46 foundational requirements, P0/P1 priorities.
 - [Helix Note report publishing](docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md) — 21 additional P0 requirements for the first report use case: individual/combined views, shared Forma/Folio branding and print.
 - [Directory publishing requirements](docs/requirements/DIRECTORY-PUBLISHING.md) — TXT-068–088, independent repository directories, stable report keys, and report/file Get latest actions without per-report builds or copied content.
+- [Publication operations](docs/requirements/PUBLICATION-OPERATIONS.md) — TXT-089–098, registry lifecycle, roles, runtime cache, snapshots and Helix Note integration.
 - [Architecture](docs/architecture/ARCHITECTURE.md) — F# WASM runtime, shared document model, security and deployment boundaries.
 - [Release plan](docs/implementation/RELEASE-PLAN.md) — milestones, acceptance tests, decision register and open choices.
 
