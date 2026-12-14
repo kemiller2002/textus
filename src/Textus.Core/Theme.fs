@@ -92,7 +92,11 @@ type private Kind =
 let private kindOf (name: string) =
     let has (part: string) = name.Contains part
 
-    if has "-color" || has "-surface" || name.EndsWith "-text" || name.EndsWith "-muted" || name.EndsWith "-accent" || name = "--ef-print-rule" then
+    // Checked against the shipped default of every inventory token: a rule or
+    // border "accent" is a width, not a colour.
+    if has "-rule-" || has "-border-width" then
+        Kind.Dimension
+    elif has "-color" || has "-surface" || name.EndsWith "-text" || name.EndsWith "-muted" || name.EndsWith "-accent" || name = "--ef-print-rule" then
         Kind.Colour
     elif name.EndsWith "-page-size" then
         Kind.Other // a paper name such as Letter or A4
@@ -125,7 +129,7 @@ let private valueProblem (name: string) (value: string) : string option =
         | _, Some r, _ -> Some $"refers to '{r}', which is not a token of the installed Forma, Folio or Textus releases"
         | _, _, Kind.Colour when not (colourValue.IsMatch(value.Trim())) -> Some "is not a colour"
         | _, _, Kind.Dimension when tooLarge -> Some "has a number outside the permitted range"
-        | _, _, Kind.Dimension when not (Seq.exists Char.IsDigit value) && not (lower.Contains "var(") -> Some "is not a length or number"
+        | _, _, Kind.Dimension when not (Seq.exists Char.IsDigit value) && not (lower.Contains "var(") && lower <> "none" && lower <> "auto" -> Some "is not a length or number"
         | _ -> None
 
 let private comments = Regex(@"/\*.*?\*/", RegexOptions.Singleline ||| RegexOptions.Compiled)

@@ -80,6 +80,11 @@ let ``values of the wrong type or out of range are refused`` () =
     refused "theme-value" ":root { --forma-type-size-body: 99999rem; }"
 
 [<Fact>]
+let ``a rule or border accent is a width, and a measure may be none`` () =
+    Assert.Empty(codes (Theme.parse ":root { --tx-print-rule-accent: 3pt; --forma-primitive-border-width-accent: 4px; --forma-type-measure-h1: none; }"))
+    refused "theme-value" ":root { --tx-print-rule-accent: thick; }"
+
+[<Fact>]
 let ``duplicates and cycles are refused`` () =
     refused "theme-duplicate" ":root { --forma-space-4: 1rem; --forma-space-4: 2rem; }"
     refused "theme-cycle" ":root { --forma-space-4: var(--forma-space-5); --forma-space-5: var(--forma-space-4); }"
