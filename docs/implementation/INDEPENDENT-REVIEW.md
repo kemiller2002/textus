@@ -87,13 +87,13 @@ The Firefox and WebKit job completed for the first time during the styling work.
 | Engine | Passed | Skipped (PDF tests, Chromium only) | Failed |
 |---|---:|---:|---:|
 | Firefox | 34 | 7 | 0 |
-| WebKit | 31 | 7 | 3 |
+| WebKit | 32 | 7 | 2 |
 
 Theme tests pass in both engines with the same computed values as Chromium (`docs/evidence/theme/screen.firefox.json`, `screen.webkit.json`).
 
-The three WebKit failures:
+An earlier run had a third WebKit failure, since resolved. The findings:
 
-- **Startup test** — a test-harness difference, not a product defect: WebKit holds the load event, and then screenshots, while the test withholds the engine module. The assertions on the startup message pass; the test was adjusted and is expected to pass on the next run.
+- **Startup test** — a test-harness difference, not a product defect: WebKit holds the load event, and then screenshots, while the test withholds the engine module. The test was adjusted and now passes in WebKit.
 - **S01 and S07 (contents rail)** — a real finding, **R-19, medium**. On wide screens the contents rail is the content of a closed `<details>`, forced visible with `::details-content { content-visibility: visible }`. WebKit paints it correctly (the failure screenshot shows the rail as designed) but reports the links as not visible, so the automated click never happens. A sighted pointer user is probably unaffected; whether Safari and VoiceOver expose a closed disclosure's forced-visible content is not verified and should not be assumed. The phone layout is not affected: there the reader opens the disclosure in the ordinary way. Remedy: on wide screens the rail should be a really open disclosure or a plain list, decided without CSS overriding the closed state. Not yet changed, because it cannot be checked in WebKit from this environment except through CI.
 
 ## Second requirements review

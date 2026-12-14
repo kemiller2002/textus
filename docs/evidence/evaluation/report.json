@@ -1,6 +1,6 @@
 {
   "meta": {
-    "at": "2026-12-14T04:07:13.383Z",
+    "at": "2026-12-14T04:18:08.680Z",
     "site": "site-dist",
     "browser": "158.0.8127.88"
   },
@@ -36,7 +36,7 @@
         {
           "id": "TXT-037",
           "gate": "unmet",
-          "note": "Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate non-gating job runs the browser tests in Firefox (34 pass, 7 PDF tests skipped) and WebKit (31 pass, 7 skipped, 3 fail). Two WebKit failures are the contents rail: it is painted and looks correct, but it is the forced-open content of a closed disclosure and WebKit reports it as not visible, so whether Safari exposes it to assistive technology is unverified. No deployment smoke test because nothing is deployed.",
+          "note": "Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate non-gating job runs the browser tests in Firefox (34 pass, 7 PDF tests skipped) and WebKit (32 pass, 7 skipped, 2 fail). Both WebKit failures are the contents rail: it is painted and looks correct, but it is the forced-open content of a closed disclosure and WebKit reports it as not visible, so whether Safari exposes it to assistive technology is unverified. No deployment smoke test because nothing is deployed.",
           "next": "Make the wide-screen contents rail a really open disclosure (or a plain list) and re-run WebKit; make the job gating once green; smoke test after B-004."
         },
         {
@@ -482,17 +482,17 @@
       "title": "Startup and loading",
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
-        "firstContentfulPaintMs": 232,
-        "engineReadyMs": 2480,
-        "coverMs": 2954,
-        "allDocumentsMs": 3658,
-        "uncompressedCoverMs": 5818,
-        "highLatencyCoverMs": 2505,
-        "unthrottledEngineMs": 537,
+        "firstContentfulPaintMs": 252,
+        "engineReadyMs": 2487,
+        "coverMs": 2695,
+        "allDocumentsMs": 3632,
+        "uncompressedCoverMs": 5757,
+        "highLatencyCoverMs": 2483,
+        "unthrottledEngineMs": 535,
         "startupPlaceholderShown": true
       },
       "findings": [],
-      "ms": 15154,
+      "ms": 15117,
       "score": 100
     },
     {
@@ -522,7 +522,7 @@
           "message": "62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1764,
+      "ms": 1511,
       "score": 100
     },
     {
@@ -552,7 +552,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3113,
+      "ms": 3375,
       "score": 100
     },
     {
@@ -566,7 +566,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 19806,
+      "ms": 19674,
       "score": 100
     },
     {
@@ -580,7 +580,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 22986,
+      "ms": 23061,
       "score": 100
     },
     {
@@ -589,20 +589,20 @@
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 32,
-        "documentSwitchMaxMs": 37,
-        "combinedSwitchMs": 68,
+        "documentSwitchP50Ms": 31,
+        "documentSwitchMaxMs": 35,
+        "combinedSwitchMs": 69,
         "samples": [
-          36,
-          30,
-          37,
-          26,
-          32,
+          35,
+          22,
+          34,
+          29,
+          28,
           31
         ]
       },
       "findings": [],
-      "ms": 1795,
+      "ms": 1776,
       "score": 100
     },
     {
@@ -612,22 +612,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1169,
-        "allDocumentsMs": 4146,
-        "documentSwitchMedianMs": 53,
+        "coverMs": 1166,
+        "allDocumentsMs": 4099,
+        "documentSwitchMedianMs": 47,
         "documentSwitchSamples": [
-          58,
-          53,
-          49,
-          47
+          60,
+          47,
+          46,
+          45
         ],
-        "combinedViewMs": 876,
+        "combinedViewMs": 897,
         "combinedDomNodes": 14790,
-        "combinedToDocumentMs": 60,
+        "combinedToDocumentMs": 63,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 5367,
+      "ms": 5316,
       "score": 100
     },
     {
@@ -636,8 +636,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 1113,
-        "queryMs": 71,
+        "allDocumentsSearchedMs": 1099,
+        "queryMs": 74,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -645,7 +645,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 1316,
+      "ms": 1349,
       "score": 100
     },
     {
@@ -660,7 +660,7 @@
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 1785,
+      "ms": 1816,
       "score": 100
     },
     {
@@ -678,7 +678,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 2161,
+      "ms": 2124,
       "score": 100
     },
     {
@@ -694,7 +694,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 7175,
+      "ms": 7307,
       "score": 100
     },
     {
@@ -709,11 +709,11 @@
         "leftMarginPt": 50,
         "rightMarginPt": 50,
         "pdfKiB": 298,
-        "pdfMs": 49,
+        "pdfMs": 53,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2488,
+      "ms": 2607,
       "score": 100
     },
     {
@@ -725,13 +725,13 @@
         "documents": 9,
         "pdfPages": 19,
         "pdfKiB": 293,
-        "pdfMs": 168,
+        "pdfMs": 166,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 1703,
+      "ms": 2043,
       "score": 100
     },
     {
@@ -745,7 +745,7 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1625,
+      "ms": 1629,
       "score": 100
     },
     {
@@ -762,7 +762,7 @@
         "staleExceptions": 0
       },
       "findings": [],
-      "ms": 28,
+      "ms": 30,
       "score": 100
     },
     {
@@ -781,7 +781,7 @@
           "message": "The public shell is not deployed: the Pages address returns 404. The owner must enable GitHub Pages (Settings > Pages > Source: GitHub Actions) and re-run the deploy workflow (B-004)."
         }
       ],
-      "ms": 349,
+      "ms": 569,
       "score": 100
     }
   ],

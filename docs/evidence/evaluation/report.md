@@ -1,6 +1,6 @@
 # Textus evaluation
 
-Generated 2026-12-14T04:07:13.383Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-14T04:18:08.680Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
@@ -26,7 +26,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 |---|---|---|---|
 | TXT-004 | unmet | Recursive discovery and truncated-tree honesty are tested. Glob include/exclude filters do not exist; filtering is per document. | Add include/exclude globs to the configuration, or revise the requirement. |
 | TXT-029 | unmet | Manifest records revision, blobs, configuration and versions. It does not record asset hashes, required/optional status or omissions, and there is no validation of a manifest against a later view. | Add asset digests and omissions to the manifest; add manifest validation. |
-| TXT-037 | unmet | Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate non-gating job runs the browser tests in Firefox (34 pass, 7 PDF tests skipped) and WebKit (31 pass, 7 skipped, 3 fail). Two WebKit failures are the contents rail: it is painted and looks correct, but it is the forced-open content of a closed disclosure and WebKit reports it as not visible, so whether Safari exposes it to assistive technology is unverified. No deployment smoke test because nothing is deployed. | Make the wide-screen contents rail a really open disclosure (or a plain list) and re-run WebKit; make the job gating once green; smoke test after B-004. |
+| TXT-037 | unmet | Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate non-gating job runs the browser tests in Firefox (34 pass, 7 PDF tests skipped) and WebKit (32 pass, 7 skipped, 2 fail). Both WebKit failures are the contents rail: it is painted and looks correct, but it is the forced-open content of a closed disclosure and WebKit reports it as not visible, so whether Safari exposes it to assistive technology is unverified. No deployment smoke test because nothing is deployed. | Make the wide-screen contents rail a really open disclosure (or a plain list) and re-run WebKit; make the job gating once green; smoke test after B-004. |
 | TXT-038 | unmet | Limen 0.9.1, Forma 1.6.0, Folio 0.4.3, Fides 0.3.0 pinned by checksum. Forma 1.6.0 is not in the echelon-registry set (which registers 1.3.1), and Textus has no conditor.json, ros.json or registry entry. | Register Textus and Forma 1.6.0 in echelon-registry, or record an owner exception. |
 | TXT-070 | unmet | Automatic recursive discovery, a top-level-only option, .md/.markdown in any case, and default exclusions (hidden paths, tooling directories, agent and contributor files) with the reason for each shown in report status. Explicit lists exist separately. Missing: hybrid discovery with overrides, glob filters, per-document overrides, and a way to re-include an excluded file. | Add a `discover:` section to the configuration (globs, depth, overrides). |
 | TXT-076 | unmet | Empty directories, unknown refs, missing directories, truncated listings (warned) and rate limits are handled and tested; work is bounded to four requests in flight. Missing: symbolic links are treated as documents, submodules are silently absent, a truncated listing does not block formal print, and directories beyond about 250 documents load too slowly (see PERFORMANCE.md). | Carry file mode in the listing; block formal print on a truncated listing; make search and status incremental. |
@@ -109,13 +109,13 @@ Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 232 |
-| engineReadyMs | 2480 |
-| coverMs | 2954 |
-| allDocumentsMs | 3658 |
-| uncompressedCoverMs | 5818 |
-| highLatencyCoverMs | 2505 |
-| unthrottledEngineMs | 537 |
+| firstContentfulPaintMs | 252 |
+| engineReadyMs | 2487 |
+| coverMs | 2695 |
+| allDocumentsMs | 3632 |
+| uncompressedCoverMs | 5757 |
+| highLatencyCoverMs | 2483 |
+| unthrottledEngineMs | 535 |
 | startupPlaceholderShown | true |
 
 No findings.
@@ -182,10 +182,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 32 |
-| documentSwitchMaxMs | 37 |
-| combinedSwitchMs | 68 |
-| samples | `[36,30,37,26,32,31]` |
+| documentSwitchP50Ms | 31 |
+| documentSwitchMaxMs | 35 |
+| combinedSwitchMs | 69 |
+| samples | `[35,22,34,29,28,31]` |
 
 No findings.
 
@@ -196,13 +196,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1169 |
-| allDocumentsMs | 4146 |
-| documentSwitchMedianMs | 53 |
-| documentSwitchSamples | `[58,53,49,47]` |
-| combinedViewMs | 876 |
+| coverMs | 1166 |
+| allDocumentsMs | 4099 |
+| documentSwitchMedianMs | 47 |
+| documentSwitchSamples | `[60,47,46,45]` |
+| combinedViewMs | 897 |
 | combinedDomNodes | 14790 |
-| combinedToDocumentMs | 60 |
+| combinedToDocumentMs | 63 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -213,8 +213,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1113 |
-| queryMs | 71 |
+| allDocumentsSearchedMs | 1099 |
+| queryMs | 74 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -278,7 +278,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 298 |
-| pdfMs | 49 |
+| pdfMs | 53 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -292,7 +292,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 19 |
 | pdfKiB | 293 |
-| pdfMs | 168 |
+| pdfMs | 166 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |
