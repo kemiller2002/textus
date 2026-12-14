@@ -617,7 +617,7 @@ const print = {
     await s.loaded();
     await s.page.emulateMedia({ media: "print" });
     const chrome = await s.page.evaluate(() =>
-      [...document.querySelectorAll(".tx-chrome, .tx-masthead, .tx-nav, .tx-footer, button, form")]
+      [...document.querySelectorAll(".tx-chrome, .forma-site-header, .tx-nav, .tx-footer, button, form")]
         .filter((e) => getComputedStyle(e).display !== "none" && e.getBoundingClientRect().height > 0).length);
     const t0 = Date.now();
     const pdf = await s.page.pdf({ preferCSSPageSize: true, printBackground: true });

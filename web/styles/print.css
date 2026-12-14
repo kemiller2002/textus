@@ -23,7 +23,6 @@
 
 .tx-chrome,
 .forma-skip-link,
-.tx-masthead,
 .tx-footer,
 .tx-nav,
 .tx-outline,
@@ -31,7 +30,6 @@
 .tx-notice,
 .tx-diagnostics,
 .tx-print-toolbar,
-.tx-view-switch,
 .tx-original-link,
 .tx-slot > .forma-startup { display: none !important; }
 

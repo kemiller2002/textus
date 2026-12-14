@@ -8,7 +8,7 @@ const SHOTS = "docs/evidence/screenshots";
 
 test("search finds text in a document that was never opened and navigates to the section", async ({ page, open }) => {
   await open(reportHash());
-  await page.locator(".tx-masthead").getByRole("link", { name: "Search" }).click();
+  await page.locator(".forma-site-header").getByRole("link", { name: "Search" }).click();
   await expect(page).toHaveURL(/view=search/);
   const input = page.getByRole("searchbox");
   await input.fill("tide marks");

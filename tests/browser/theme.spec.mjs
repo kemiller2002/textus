@@ -51,7 +51,7 @@ const reading = (page) =>
     return {
       proseFontSize: style(".tx-article > p", "fontSize"),
       articleWidth: first(".tx-article") ? Math.round(first(".tx-article").getBoundingClientRect().width) : null,
-      mastheadRuleWidth: style(".tx-masthead", "borderBottomWidth"),
+      mastheadRuleWidth: style(".forma-site-header", "borderBottomWidth"),
       navSpacing: style(".tx-nav__extras", "marginTop"),
     };
   });

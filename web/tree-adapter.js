@@ -133,6 +133,8 @@ const sameKind = (dom, node) =>
     ? dom.nodeType === Node.ELEMENT_NODE && dom.localName === node[0]
     : dom.nodeType === Node.TEXT_NODE;
 
+const COLLAPSE_KEY = "data-tx-collapse-key";
+
 const patchAttributes = (element, attributes) => {
   const next = new Map(safeAttributes(attributes));
   for (const { name } of Array.from(element.attributes)) {
@@ -142,6 +144,9 @@ const patchAttributes = (element, attributes) => {
   }
   for (const [name, value] of next) {
     if (element.getAttribute(name) !== value) {
+      // A disclosure keyed to the route closes when the route changes: a menu
+      // that has taken the reader somewhere gets out of the way.
+      if (name === COLLAPSE_KEY && element instanceof HTMLDetailsElement && element.hasAttribute(name)) element.open = false;
       element.setAttribute(name, value);
       // Only a changed projected value overwrites what the reader is typing.
       if (name === "value" && "value" in element && element !== document.activeElement) element.value = value;

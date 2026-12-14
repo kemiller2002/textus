@@ -50,12 +50,6 @@
   .tx-app:focus,
   .tx-app [tabindex="-1"]:focus { outline: none; box-shadow: none; }
 
-  /* The masthead stays in view on wider screens; on a phone it scrolls away
-     so the document has the whole screen. */
-  @media (min-width: 48rem) {
-    .tx-masthead { position: sticky; inset-block-start: 0; }
-  }
-
   .tx-article :is(td, th),
   .tx-article :is(td, th) a { overflow-wrap: normal; word-break: normal; hyphens: manual; }
   .tx-article .forma-table-region { overflow-x: auto; }
@@ -94,69 +88,6 @@
   }
 
   /* ---------------------------------------------------------------- masthead */
-
-  .tx-masthead {
-    z-index: 2;
-    background: var(--forma-color-surface-primary);
-    border-block-end: var(--forma-shape-border-width) solid var(--forma-color-border-subtle);
-  }
-
-  .tx-masthead__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--forma-space-2) var(--forma-space-4);
-    max-inline-size: var(--forma-layout-width-wide);
-    margin-inline: auto;
-    padding: var(--forma-space-2) var(--forma-layout-gutter, var(--forma-space-4));
-  }
-
-  .tx-masthead__title {
-    flex: 1 1 var(--tx-masthead-title-basis);
-    min-inline-size: 0;
-    color: var(--forma-color-text-secondary);
-    font-size: var(--forma-type-size-small, var(--forma-primitive-font-size-sm));
-    text-decoration: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding-block: var(--forma-space-1);
-  }
-
-  .tx-masthead__title:hover { color: var(--forma-color-text-heading); }
-
-  .tx-masthead__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--forma-space-2) var(--forma-space-3);
-  }
-
-  .tx-view-switch {
-    display: inline-flex;
-    border: var(--forma-shape-border-width) solid var(--forma-color-border-subtle);
-    border-radius: var(--forma-primitive-radius-pill);
-    padding: var(--tx-view-switch-inset);
-  }
-
-  .tx-view-switch a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--tx-view-switch-target);
-    padding-inline: var(--forma-space-3);
-    border-radius: var(--forma-primitive-radius-pill);
-    color: var(--forma-color-text-secondary);
-    font-size: var(--forma-type-size-small, var(--forma-primitive-font-size-sm));
-    font-weight: var(--forma-type-weight-nav);
-    text-decoration: none;
-  }
-
-  .tx-view-switch a:hover { color: var(--forma-color-text-heading); }
-
-  .tx-view-switch a[aria-current="page"] {
-    background: var(--forma-color-surface-inverse);
-    color: var(--forma-color-text-inverse);
-  }
 
   /* ----------------------------------------------------------------- layout */
 
@@ -726,8 +657,6 @@
 
   @media (max-width: 30rem) {
     .tx-identity__descriptor { display: none; }
-    .tx-masthead__title { order: 3; flex-basis: 100%; }
-    .tx-masthead__actions { inline-size: 100%; justify-content: space-between; }
   }
 }
 
