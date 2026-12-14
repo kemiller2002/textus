@@ -412,11 +412,6 @@
    "reason": "Rule and label between documents in the complete report and its preview. Forma's separator has no labelled document-boundary form."
   },
   {
-   "class": "tx-print-kicker",
-   "status": "gap",
-   "reason": "On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component."
-  },
-  {
    "class": "tx-source-line",
    "status": "gap",
    "reason": "Source path and revision line under a document title. Forma's provenance trail is a multi-step chain, not a one-line citation."

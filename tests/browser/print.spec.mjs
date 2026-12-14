@@ -124,6 +124,7 @@ test("the complete report prints every document in order with cover, contents an
   // source register, revision or software versions unless the project file asks.
   expect(text).not.toContain("Source register");
   expect(text).not.toContain("Source revision");
+  expect(text).not.toMatch(/Document \d+ of \d+/i);
   expect(text).not.toMatch(/commit [0-9a-f]{40}/);
   expect(text).not.toMatch(/Textus \d+\.\d+\.\d+ · Forma/);
   for (const path of ["long-form/monitoring-report.md", "construction/site-a/notes.md", "construction/site-b/notes.md", "medical/visit-summary.md", "legacy/OLD-NOTES.markdown"]) {
