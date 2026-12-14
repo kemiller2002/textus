@@ -110,10 +110,10 @@ const verify = async (browser, site, target) => {
     checks.push(check("the combined view does not scroll sideways", overflow <= 0, `${overflow}px`));
 
     await page.goto(`${address}&view=search&q=${encodeURIComponent(target.search)}`);
-    const results = page.locator(".tx-search-result, .tx-search__result, [data-tx-search-result]");
-    await page.waitForTimeout(3000);
-    const text = await page.locator("main").innerText();
-    checks.push(check(`search for "${target.search}" reads the real documents`, new RegExp(target.search, "i").test(text) && !/no matches|nothing matched/i.test(text), `${await results.count()} result elements`));
+    const hits = page.locator(".tx-search__hit");
+    await page.locator("[data-tx-search-coverage=complete]").waitFor({ timeout: 90_000 }).catch(() => {});
+    const coverage = await page.locator("[data-tx-search-coverage]").first().innerText().catch(() => "no coverage statement");
+    checks.push(check(`search for "${target.search}" finds matches in the real documents`, (await hits.count()) > 0, `${await hits.count()} matches shown; ${coverage.trim().split("\n")[0]}`));
 
     await page.goto(`${address}&view=print&print=all`);
     const ready = page.locator(".tx-print-ready");

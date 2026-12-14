@@ -1,6 +1,6 @@
 {
   "meta": {
-    "at": "2026-12-14T02:30:31.999Z",
+    "at": "2026-12-14T03:03:25.347Z",
     "site": "site-dist",
     "browser": "153.0.8010.12"
   },
@@ -16,10 +16,10 @@
       "id": "functional",
       "title": "Functional completeness",
       "status": "incomplete",
-      "score": 92,
+      "score": 74,
       "measured": 100,
-      "p0Met": 20,
-      "p0Total": 24,
+      "p0Met": 25,
+      "p0Total": 42,
       "open": [
         {
           "id": "TXT-004",
@@ -44,6 +44,84 @@
           "gate": "unmet",
           "note": "Limen 0.9.1, Forma 1.6.0, Folio 0.4.3, Fides 0.3.0 pinned by checksum. Forma 1.6.0 is not in the echelon-registry set (which registers 1.3.1), and Textus has no conditor.json, ros.json or registry entry.",
           "next": "Register Textus and Forma 1.6.0 in echelon-registry, or record an owner exception."
+        },
+        {
+          "id": "TXT-070",
+          "gate": "unmet",
+          "note": "Automatic recursive discovery, a top-level-only option, .md/.markdown in any case, and default exclusions (hidden paths, tooling directories, agent and contributor files) with the reason for each shown in report status. Explicit lists exist separately. Missing: hybrid discovery with overrides, glob filters, per-document overrides, and a way to re-include an excluded file.",
+          "next": "Add a `discover:` section to the configuration (globs, depth, overrides)."
+        },
+        {
+          "id": "TXT-076",
+          "gate": "unmet",
+          "note": "Empty directories, unknown refs, missing directories, truncated listings (warned) and rate limits are handled and tested; work is bounded to four requests in flight. Missing: symbolic links are treated as documents, submodules are silently absent, a truncated listing does not block formal print, and directories beyond about 250 documents load too slowly (see PERFORMANCE.md).",
+          "next": "Carry file mode in the listing; block formal print on a truncated listing; make search and status incremental."
+        },
+        {
+          "id": "TXT-077",
+          "gate": "unmet",
+          "note": "Discovery is a pure function of a listing, independent of GitHub. There is no local directory import and no documented provider contract.",
+          "next": "Local directory selection through limen.files; document the provider contract."
+        },
+        {
+          "id": "TXT-080",
+          "gate": "blocked",
+          "note": "A public directory report opens directly from its link, with brand and view preserved, with no deployment in either repository. Opaque identifiers for protected directories do not exist.",
+          "next": "Protected deployment (B-001, B-002, B-007)."
+        },
+        {
+          "id": "TXT-082",
+          "gate": "blocked",
+          "note": "No registry exists. Keys need durable server-side state, which needs the approved host.",
+          "next": "Owner chooses the durable store and host (B-001)."
+        },
+        {
+          "id": "TXT-084",
+          "gate": "unmet",
+          "note": "\"Get latest\" re-resolves the moving ref regardless of cache age, re-reads the configuration or re-discovers the directory, and switches coherently; unchanged documents are reused from the blob cache; nothing is redeployed or written. It sits in the page footer of every report view, which is not prominent.",
+          "next": "Move the action into the report header."
+        },
+        {
+          "id": "TXT-085",
+          "gate": "unmet",
+          "note": "No per-file \"Get latest file\". \"Try again\" retries failed retrieval at the pinned revision.",
+          "next": "Implement targeted refresh and its result states."
+        },
+        {
+          "id": "TXT-086",
+          "gate": "unmet",
+          "note": "The resolved commit and last-checked time are shown, and a refresh reports changed, unchanged or failed; outdated answers are ignored. Missing: last successful refresh as a separate time, per-file blob information, cancel, and a stale warning that persists after a failed check.",
+          "next": "Extend the revision panel."
+        },
+        {
+          "id": "TXT-089",
+          "gate": "unmet",
+          "note": "Direct public mode works with no registry and no database, and no report needs a rebuild. Registered mode does not exist.",
+          "next": "Design and build the registry once a durable store is approved."
+        },
+        {
+          "id": "TXT-092",
+          "gate": "blocked",
+          "note": "No registry record or store.",
+          "next": "Owner chooses the durable store."
+        },
+        {
+          "id": "TXT-093",
+          "gate": "blocked",
+          "note": "The direct-mode equivalent exists (resolve commit, discover, build navigation, load the requested document first). Nothing resolves a key.",
+          "next": "Registry."
+        },
+        {
+          "id": "TXT-097",
+          "gate": "unmet",
+          "note": "A living report offers \"Open this revision as a fixed snapshot\": a separate address pinned to the commit shown, which keeps its documents and order when the source moves. The manifest records commit, configuration, ordered documents and versions but not asset hashes, and no registry configuration version exists.",
+          "next": "Asset digests in the manifest; registry version when the registry exists."
+        },
+        {
+          "id": "TXT-098",
+          "gate": "blocked",
+          "note": "No programmatic contract. Helix Note today produces Typst PDFs from its database and no Markdown (see HELIX-NOTE-INTEGRATION.md).",
+          "next": "Registry and host; Helix Note Markdown export."
         }
       ],
       "checks": [
@@ -53,17 +131,23 @@
     {
       "id": "fidelity",
       "title": "Document fidelity",
-      "status": "blocked",
-      "score": 95,
+      "status": "incomplete",
+      "score": 91,
       "measured": 100,
-      "p0Met": 10,
+      "p0Met": 9,
       "p0Total": 11,
       "open": [
         {
           "id": "TXT-064",
           "gate": "blocked",
           "note": "Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
-          "next": "Decide the authenticated-asset design (TXT-072); upstream Fides request U-003."
+          "next": "Decide the authenticated-asset design (TXT-101); upstream Fides request U-004."
+        },
+        {
+          "id": "TXT-071",
+          "gate": "unmet",
+          "note": "Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata.",
+          "next": "Decide which metadata key orders documents; implement and test."
         }
       ],
       "checks": [
@@ -74,17 +158,23 @@
     {
       "id": "visual",
       "title": "Visual presentation",
-      "status": "blocked",
-      "score": 94,
+      "status": "incomplete",
+      "score": 89,
       "measured": 100,
       "p0Met": 7,
-      "p0Total": 8,
+      "p0Total": 9,
       "open": [
         {
           "id": "TXT-059",
           "gate": "blocked",
           "note": "No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text.",
           "next": "Owner approves a mark and brand manifest (B-003)."
+        },
+        {
+          "id": "TXT-096",
+          "gate": "unmet",
+          "note": "The same directory opens under different trusted brands by link, with no content copied, and brand does not leak between reports (S10/S11). Independent keys and access policies need the registry.",
+          "next": "Registry."
         }
       ],
       "checks": [
@@ -110,16 +200,22 @@
       "id": "performance",
       "title": "Runtime performance",
       "status": "incomplete",
-      "score": 83,
+      "score": 80,
       "measured": 100,
-      "p0Met": 2,
-      "p0Total": 3,
+      "p0Met": 3,
+      "p0Total": 5,
       "open": [
         {
-          "id": "TXT-009",
+          "id": "TXT-094",
           "gate": "unmet",
-          "note": "Cache by blob and parser version works. cacheDurationSeconds is parsed but nothing revalidates on navigation after the TTL; only manual refresh does.",
-          "next": "Revalidate the ref on navigation once the TTL has elapsed."
+          "note": "Parsed documents are cached by blob and parser version in memory (public only), so changing brand or order does not re-fetch unchanged Markdown. Manifest and composition are not cached separately, the cache is unbounded with no eviction, and configuration and content revisions are not tracked separately.",
+          "next": "Bound the cache; separate caches."
+        },
+        {
+          "id": "TXT-095",
+          "gate": "unmet",
+          "note": "Manual Get latest and revalidation on navigation after 300 seconds (configurable). No periodic check while a report is simply being read, no visibility or backoff handling, no per-file refresh.",
+          "next": "Periodic check through limen.schedule."
         }
       ],
       "checks": [
@@ -154,11 +250,11 @@
     {
       "id": "security",
       "title": "Security",
-      "status": "blocked",
-      "score": 70,
+      "status": "incomplete",
+      "score": 58,
       "measured": 100,
-      "p0Met": 5,
-      "p0Total": 10,
+      "p0Met": 4,
+      "p0Total": 12,
       "open": [
         {
           "id": "TXT-002",
@@ -175,7 +271,7 @@
         {
           "id": "TXT-045",
           "gate": "blocked",
-          "note": "Server-side leak tests pass, including the asset-root fix (SR-001). Cannot be confirmed end to end without a deployment.",
+          "note": "Server-side leak tests pass, including the asset admission fix (SR-001, TXT-075). Cannot be confirmed end to end without a deployment.",
           "next": "After B-001/B-002/B-007."
         },
         {
@@ -185,10 +281,28 @@
           "next": "As TXT-033."
         },
         {
-          "id": "TXT-072",
+          "id": "TXT-075",
+          "gate": "unmet",
+          "note": "The protected server authorizes every listing, document and asset request and no longer serves a file merely because it is under the report root (SR-001). It still admits any servable file under a declared `assetRoots` directory, which is a declared prefix rather than a resolved reference, and it has no directory discovery at all.",
+          "next": "Server-side directory discovery; admit only assets declared or referenced by an included document."
+        },
+        {
+          "id": "TXT-083",
+          "gate": "blocked",
+          "note": "The server reads private repositories only through a GitHub App installation token minted server-side; no token is accepted from or sent to the browser, a URL, a configuration or a log. There is no registry to associate a credential with a report key.",
+          "next": "B-002; registry."
+        },
+        {
+          "id": "TXT-091",
+          "gate": "blocked",
+          "note": "The server policy distinguishes readers per publication and resource kind. There are no manager or administrator roles and no management operations to authorize.",
+          "next": "Registry and host."
+        },
+        {
+          "id": "TXT-101",
           "gate": "blocked",
           "note": "Authenticated retrieval of images and attachments in protected reports.",
-          "next": "Design decision plus Fides resource session (U-003)."
+          "next": "Design decision plus Fides resource session (U-004, B-008)."
         }
       ],
       "checks": [
@@ -202,7 +316,7 @@
       "score": 33,
       "measured": 100,
       "p0Met": 0,
-      "p0Total": 3,
+      "p0Total": 6,
       "open": [
         {
           "id": "TXT-018",
@@ -221,6 +335,24 @@
           "gate": "blocked",
           "note": "One ASP.NET Core process, no database. No approved host exists for it.",
           "next": "Owner chooses a host (B-001)."
+        },
+        {
+          "id": "TXT-078",
+          "gate": "blocked",
+          "note": "A one-step quickstart is documented (MAKING-A-REPORT.md) and the phone workflow is tested against the built shell. There is no deployed example to run, and no protected directory example.",
+          "next": "Owner enables Pages (B-004)."
+        },
+        {
+          "id": "TXT-079",
+          "gate": "blocked",
+          "note": "Any public owner/repository/ref/directory is read at runtime and the shell artifact contains no report content (the Pages build rejects Markdown and YAML). Not demonstrated against a repository other than this one, because no separate synthetic content repository exists.",
+          "next": "Owner creates or authorizes a public synthetic content repository (B-011)."
+        },
+        {
+          "id": "TXT-088",
+          "gate": "blocked",
+          "note": "Nothing has been verified against real GitHub or against two external repositories; all evidence is from provider doubles.",
+          "next": "B-004, B-011."
         }
       ],
       "checks": [
@@ -231,16 +363,28 @@
       "id": "usability",
       "title": "Operational usability",
       "status": "incomplete",
-      "score": 83,
+      "score": 60,
       "measured": null,
       "p0Met": 2,
-      "p0Total": 3,
+      "p0Total": 5,
       "open": [
         {
-          "id": "TXT-071",
+          "id": "TXT-074",
           "gate": "unmet",
-          "note": "The report definition can be copied as YAML and reads back unchanged. There is no file download or import from the device, and the round trip is not yet exercised in a browser test.",
-          "next": "Download and import through limen.files v1."
+          "note": "Public directory reports have shareable, reloadable links, and the derived configuration can be copied and reads back identically. Missing: import of a saved configuration from the device, any remembered list of reports, and opaque identifiers for private reports (needs the protected deployment).",
+          "next": "Download/import through limen.files; remembered reports in registered mode."
+        },
+        {
+          "id": "TXT-081",
+          "gate": "unmet",
+          "note": "The home form takes an address or repository, branch (default: the provider's default branch) and brand, and opens the report without code or deployment. There is no report key and nothing is saved.",
+          "next": "Registered mode (TXT-089)."
+        },
+        {
+          "id": "TXT-090",
+          "gate": "blocked",
+          "note": "No administration interface.",
+          "next": "Registry and host (B-001)."
         }
       ],
       "checks": []
@@ -253,17 +397,17 @@
       "title": "Startup and loading",
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
-        "firstContentfulPaintMs": 248,
-        "engineReadyMs": 2465,
-        "coverMs": 2925,
-        "allDocumentsMs": 3615,
-        "uncompressedCoverMs": 5798,
-        "highLatencyCoverMs": 2495,
-        "unthrottledEngineMs": 619,
+        "firstContentfulPaintMs": 232,
+        "engineReadyMs": 2456,
+        "coverMs": 2943,
+        "allDocumentsMs": 3645,
+        "uncompressedCoverMs": 5783,
+        "highLatencyCoverMs": 2272,
+        "unthrottledEngineMs": 595,
         "startupPlaceholderShown": true
       },
       "findings": [],
-      "ms": 15167,
+      "ms": 15304,
       "score": 100
     },
     {
@@ -273,18 +417,18 @@
       "description": "Bytes the site itself serves for a cold report open, raw and gzip-estimated (GitHub Pages compresses text), and the largest files.",
       "metrics": {
         "requests": 61,
-        "rawKiB": 5848,
-        "gzipKiB": 2377,
-        "frameworkGzipKiB": 2132,
+        "rawKiB": 5877,
+        "gzipKiB": 2389,
+        "frameworkGzipKiB": 2145,
         "cssGzipKiB": 91,
         "fontGzipKiB": 110,
         "largest": [
           "_framework/dotnet.native.ne8ry7lqd5.wasm 487 KiB gz",
           "_framework/System.Private.CoreLib.c66ix3ks8g.wasm 478 KiB gz",
           "_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz",
-          "_framework/FSharp.Core.2ypmu03z8c.wasm 148 KiB gz",
-          "_framework/Textus.Core.pq5y1cs8yh.wasm 143 KiB gz",
-          "_framework/System.Text.RegularExpressions.c16m0qhm7l.wasm 116 KiB gz"
+          "_framework/Textus.Core.cs616s63hd.wasm 150 KiB gz",
+          "_framework/FSharp.Core.hrndrkddef.wasm 149 KiB gz",
+          "_framework/System.Text.RegularExpressions.bf0n6rknzm.wasm 116 KiB gz"
         ]
       },
       "findings": [
@@ -293,7 +437,7 @@
           "message": "61 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1618,
+      "ms": 1955,
       "score": 100
     },
     {
@@ -323,7 +467,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3559,
+      "ms": 3472,
       "score": 100
     },
     {
@@ -337,7 +481,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 21855,
+      "ms": 21552,
       "score": 100
     },
     {
@@ -351,7 +495,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 23149,
+      "ms": 23333,
       "score": 100
     },
     {
@@ -360,20 +504,20 @@
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 33,
-        "documentSwitchMaxMs": 44,
-        "combinedSwitchMs": 73,
+        "documentSwitchP50Ms": 30,
+        "documentSwitchMaxMs": 40,
+        "combinedSwitchMs": 79,
         "samples": [
-          44,
-          25,
-          37,
-          33,
+          40,
+          27,
+          39,
+          29,
           23,
-          25
+          30
         ]
       },
       "findings": [],
-      "ms": 2053,
+      "ms": 1700,
       "score": 100
     },
     {
@@ -383,22 +527,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1352,
-        "allDocumentsMs": 4629,
-        "documentSwitchMedianMs": 55,
+        "coverMs": 1365,
+        "allDocumentsMs": 5039,
+        "documentSwitchMedianMs": 72,
         "documentSwitchSamples": [
-          65,
-          53,
-          55,
-          52
+          72,
+          60,
+          81,
+          60
         ],
-        "combinedViewMs": 1007,
+        "combinedViewMs": 1102,
         "combinedDomNodes": 14789,
-        "combinedToDocumentMs": 66,
+        "combinedToDocumentMs": 72,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 5987,
+      "ms": 6561,
       "score": 100
     },
     {
@@ -407,8 +551,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 1194,
-        "queryMs": 66,
+        "allDocumentsSearchedMs": 1636,
+        "queryMs": 60,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -416,7 +560,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 1405,
+      "ms": 1836,
       "score": 100
     },
     {
@@ -431,7 +575,7 @@
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 1854,
+      "ms": 1914,
       "score": 100
     },
     {
@@ -449,7 +593,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 2268,
+      "ms": 2308,
       "score": 100
     },
     {
@@ -465,7 +609,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 7238,
+      "ms": 7263,
       "score": 100
     },
     {
@@ -480,11 +624,11 @@
         "leftMarginPt": 50,
         "rightMarginPt": 50,
         "pdfKiB": 306,
-        "pdfMs": 49,
+        "pdfMs": 46,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2555,
+      "ms": 2558,
       "score": 100
     },
     {
@@ -496,13 +640,13 @@
         "documents": 9,
         "pdfPages": 19,
         "pdfKiB": 293,
-        "pdfMs": 160,
+        "pdfMs": 176,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 2162,
+      "ms": 1858,
       "score": 100
     },
     {
@@ -516,7 +660,7 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1849,
+      "ms": 1929,
       "score": 100
     },
     {
@@ -530,7 +674,7 @@
         "inlineStyleSites": 0
       },
       "findings": [],
-      "ms": 2,
+      "ms": 3,
       "score": 100
     },
     {
@@ -549,23 +693,36 @@
           "message": "The public shell is not deployed: the Pages address returns 404. The owner must enable GitHub Pages (Settings > Pages > Source: GitHub Actions) and re-run the deploy workflow (B-004)."
         }
       ],
-      "ms": 334,
+      "ms": 110,
       "score": 100
     }
   ],
   "readiness": {
     "ready": false,
     "verdict": "NOT READY FOR PRODUCTION",
-    "p0Met": 50,
-    "p0Total": 67,
+    "p0Met": 54,
+    "p0Total": 95,
     "unmet": [
       "TXT-004",
-      "TXT-009",
       "TXT-020",
       "TXT-029",
       "TXT-037",
       "TXT-038",
-      "TXT-071"
+      "TXT-070",
+      "TXT-071",
+      "TXT-074",
+      "TXT-075",
+      "TXT-076",
+      "TXT-077",
+      "TXT-081",
+      "TXT-084",
+      "TXT-085",
+      "TXT-086",
+      "TXT-089",
+      "TXT-094",
+      "TXT-095",
+      "TXT-096",
+      "TXT-097"
     ],
     "blocked": [
       "TXT-002",
@@ -577,7 +734,18 @@
       "TXT-059",
       "TXT-064",
       "TXT-067",
-      "TXT-072"
+      "TXT-078",
+      "TXT-079",
+      "TXT-080",
+      "TXT-082",
+      "TXT-083",
+      "TXT-088",
+      "TXT-090",
+      "TXT-091",
+      "TXT-092",
+      "TXT-093",
+      "TXT-098",
+      "TXT-101"
     ],
     "allChecksRun": true
   }

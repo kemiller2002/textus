@@ -1,24 +1,24 @@
 # Textus evaluation
 
-Generated 2026-12-14T02:30:31.999Z by `tools/evaluate.mjs` against `site-dist` (Chromium 153.0.8010.12).
+Generated 2026-12-14T03:03:25.347Z by `tools/evaluate.mjs` against `site-dist` (Chromium 153.0.8010.12).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
-50 of 67 P0 requirements are met. 7 have work outstanding in this repository (TXT-004, TXT-009, TXT-020, TXT-029, TXT-037, TXT-038, TXT-071); 10 wait on an owner action or an upstream release (TXT-002, TXT-018, TXT-032, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-072).
+54 of 95 P0 requirements are met. 20 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097); 21 wait on an owner action or an upstream release (TXT-002, TXT-018, TXT-032, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-101).
 
 A category's score is the lower of what was measured and the share of its P0 requirements that are met (a requirement that is partly built and tested but not accepted counts half; a planned or wholly blocked one counts nothing). Requirement status comes from [`readiness.json`](../../implementation/readiness.json).
 
 | Category | Status | Score | Measured | P0 met | Open |
 |---|---|---:|---:|---:|---|
-| Functional completeness | incomplete | 92 | 100 | 20/24 | TXT-004, TXT-029, TXT-037, TXT-038 |
-| Document fidelity | blocked | 95 | 100 | 10/11 | TXT-064 |
-| Visual presentation | blocked | 94 | 100 | 7/8 | TXT-059 |
+| Functional completeness | incomplete | 74 | 100 | 25/42 | TXT-004, TXT-029, TXT-037, TXT-038, TXT-070, TXT-076, TXT-077, TXT-080, TXT-082, TXT-084, TXT-085, TXT-086, TXT-089, TXT-092, TXT-093, TXT-097, TXT-098 |
+| Document fidelity | incomplete | 91 | 100 | 9/11 | TXT-064, TXT-071 |
+| Visual presentation | incomplete | 89 | 100 | 7/9 | TXT-059, TXT-096 |
 | Print quality | verified | 100 | 100 | 4/4 | — |
-| Runtime performance | incomplete | 83 | 100 | 2/3 | TXT-009 |
+| Runtime performance | incomplete | 80 | 100 | 3/5 | TXT-094, TXT-095 |
 | Accessibility | incomplete | 50 | 100 | 0/1 | TXT-020 |
-| Security | blocked | 70 | 100 | 5/10 | TXT-002, TXT-033, TXT-045, TXT-067, TXT-072 |
-| Deployment readiness | blocked | 33 | 100 | 0/3 | TXT-018, TXT-032, TXT-044 |
-| Operational usability | incomplete | 83 | — | 2/3 | TXT-071 |
+| Security | incomplete | 58 | 100 | 4/12 | TXT-002, TXT-033, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-101 |
+| Deployment readiness | blocked | 33 | 100 | 0/6 | TXT-018, TXT-032, TXT-044, TXT-078, TXT-079, TXT-088 |
+| Operational usability | incomplete | 60 | — | 2/5 | TXT-074, TXT-081, TXT-090 |
 
 ### Open P0 requirements
 
@@ -28,19 +28,43 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-029 | unmet | Manifest records revision, blobs, configuration and versions. It does not record asset hashes, required/optional status or omissions, and there is no validation of a manifest against a later view. | Add asset digests and omissions to the manifest; add manifest validation. |
 | TXT-037 | unmet | Unit, scenario, server, browser, accessibility and print tests run in CI on Chromium. No Firefox or WebKit run; no deployment smoke test because nothing is deployed. | Add Firefox/WebKit projects; smoke test after B-004. |
 | TXT-038 | unmet | Limen 0.9.1, Forma 1.6.0, Folio 0.4.3, Fides 0.3.0 pinned by checksum. Forma 1.6.0 is not in the echelon-registry set (which registers 1.3.1), and Textus has no conditor.json, ros.json or registry entry. | Register Textus and Forma 1.6.0 in echelon-registry, or record an owner exception. |
-| TXT-064 | blocked | Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-072); upstream Fides request U-003. |
+| TXT-070 | unmet | Automatic recursive discovery, a top-level-only option, .md/.markdown in any case, and default exclusions (hidden paths, tooling directories, agent and contributor files) with the reason for each shown in report status. Explicit lists exist separately. Missing: hybrid discovery with overrides, glob filters, per-document overrides, and a way to re-include an excluded file. | Add a `discover:` section to the configuration (globs, depth, overrides). |
+| TXT-076 | unmet | Empty directories, unknown refs, missing directories, truncated listings (warned) and rate limits are handled and tested; work is bounded to four requests in flight. Missing: symbolic links are treated as documents, submodules are silently absent, a truncated listing does not block formal print, and directories beyond about 250 documents load too slowly (see PERFORMANCE.md). | Carry file mode in the listing; block formal print on a truncated listing; make search and status incremental. |
+| TXT-077 | unmet | Discovery is a pure function of a listing, independent of GitHub. There is no local directory import and no documented provider contract. | Local directory selection through limen.files; document the provider contract. |
+| TXT-080 | blocked | A public directory report opens directly from its link, with brand and view preserved, with no deployment in either repository. Opaque identifiers for protected directories do not exist. | Protected deployment (B-001, B-002, B-007). |
+| TXT-082 | blocked | No registry exists. Keys need durable server-side state, which needs the approved host. | Owner chooses the durable store and host (B-001). |
+| TXT-084 | unmet | "Get latest" re-resolves the moving ref regardless of cache age, re-reads the configuration or re-discovers the directory, and switches coherently; unchanged documents are reused from the blob cache; nothing is redeployed or written. It sits in the page footer of every report view, which is not prominent. | Move the action into the report header. |
+| TXT-085 | unmet | No per-file "Get latest file". "Try again" retries failed retrieval at the pinned revision. | Implement targeted refresh and its result states. |
+| TXT-086 | unmet | The resolved commit and last-checked time are shown, and a refresh reports changed, unchanged or failed; outdated answers are ignored. Missing: last successful refresh as a separate time, per-file blob information, cancel, and a stale warning that persists after a failed check. | Extend the revision panel. |
+| TXT-089 | unmet | Direct public mode works with no registry and no database, and no report needs a rebuild. Registered mode does not exist. | Design and build the registry once a durable store is approved. |
+| TXT-092 | blocked | No registry record or store. | Owner chooses the durable store. |
+| TXT-093 | blocked | The direct-mode equivalent exists (resolve commit, discover, build navigation, load the requested document first). Nothing resolves a key. | Registry. |
+| TXT-097 | unmet | A living report offers "Open this revision as a fixed snapshot": a separate address pinned to the commit shown, which keeps its documents and order when the source moves. The manifest records commit, configuration, ordered documents and versions but not asset hashes, and no registry configuration version exists. | Asset digests in the manifest; registry version when the registry exists. |
+| TXT-098 | blocked | No programmatic contract. Helix Note today produces Typst PDFs from its database and no Markdown (see HELIX-NOTE-INTEGRATION.md). | Registry and host; Helix Note Markdown export. |
+| TXT-064 | blocked | Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-101); upstream Fides request U-004. |
+| TXT-071 | unmet | Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata. | Decide which metadata key orders documents; implement and test. |
 | TXT-059 | blocked | No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text. | Owner approves a mark and brand manifest (B-003). |
-| TXT-009 | unmet | Cache by blob and parser version works. cacheDurationSeconds is parsed but nothing revalidates on navigation after the TTL; only manual refresh does. | Revalidate the ref on navigation once the TTL has elapsed. |
+| TXT-096 | unmet | The same directory opens under different trusted brands by link, with no content copied, and brand does not leak between reports (S10/S11). Independent keys and access policies need the registry. | Registry. |
+| TXT-094 | unmet | Parsed documents are cached by blob and parser version in memory (public only), so changing brand or order does not re-fetch unchanged Markdown. Manifest and composition are not cached separately, the cache is unbounded with no eviction, and configuration and content revisions are not tracked separately. | Bound the cache; separate caches. |
+| TXT-095 | unmet | Manual Get latest and revalidation on navigation after 300 seconds (configurable). No periodic check while a report is simply being read, no visibility or backoff handling, no per-file refresh. | Periodic check through limen.schedule. |
 | TXT-020 | unmet | Automated axe and keyboard tests pass. No manual screen-reader or VoiceOver pass has been recorded, which WCAG 2.2 AA conformance requires. | Manual assistive-technology review on a real device. |
 | TXT-002 | blocked | Public repositories work. Private repositories: server tested, but the browser cannot sign in (B-007) and nothing is hosted (B-001, B-002). | Wire Fides.Client into the shell; owner provides host and GitHub App. |
 | TXT-033 | blocked | Server authorization tested on every route. The browser shell sends no bearer token, so no reader can sign in (B-007). Not deployed. | Fides.Client sign-in in the shell; hosting (B-001). |
-| TXT-045 | blocked | Server-side leak tests pass, including the asset-root fix (SR-001). Cannot be confirmed end to end without a deployment. | After B-001/B-002/B-007. |
+| TXT-045 | blocked | Server-side leak tests pass, including the asset admission fix (SR-001, TXT-075). Cannot be confirmed end to end without a deployment. | After B-001/B-002/B-007. |
 | TXT-067 | blocked | Server routes deny by default. Not usable end to end (B-001, B-002, B-007). | As TXT-033. |
-| TXT-072 | blocked | Authenticated retrieval of images and attachments in protected reports. | Design decision plus Fides resource session (U-003). |
+| TXT-075 | unmet | The protected server authorizes every listing, document and asset request and no longer serves a file merely because it is under the report root (SR-001). It still admits any servable file under a declared `assetRoots` directory, which is a declared prefix rather than a resolved reference, and it has no directory discovery at all. | Server-side directory discovery; admit only assets declared or referenced by an included document. |
+| TXT-083 | blocked | The server reads private repositories only through a GitHub App installation token minted server-side; no token is accepted from or sent to the browser, a URL, a configuration or a log. There is no registry to associate a credential with a report key. | B-002; registry. |
+| TXT-091 | blocked | The server policy distinguishes readers per publication and resource kind. There are no manager or administrator roles and no management operations to authorize. | Registry and host. |
+| TXT-101 | blocked | Authenticated retrieval of images and attachments in protected reports. | Design decision plus Fides resource session (U-004, B-008). |
 | TXT-018 | blocked | Hash routes, reload, back/forward tested under /textus/ locally. Never exercised on the real Pages origin. | Owner enables Pages (B-004); then run the live smoke test. |
 | TXT-032 | blocked | Workflow builds and tests the shell; the deploy step fails because Pages is not enabled. | Owner: Settings > Pages > Source: GitHub Actions, then re-run 'Deploy public shell to GitHub Pages' (B-004). |
 | TXT-044 | blocked | One ASP.NET Core process, no database. No approved host exists for it. | Owner chooses a host (B-001). |
-| TXT-071 | unmet | The report definition can be copied as YAML and reads back unchanged. There is no file download or import from the device, and the round trip is not yet exercised in a browser test. | Download and import through limen.files v1. |
+| TXT-078 | blocked | A one-step quickstart is documented (MAKING-A-REPORT.md) and the phone workflow is tested against the built shell. There is no deployed example to run, and no protected directory example. | Owner enables Pages (B-004). |
+| TXT-079 | blocked | Any public owner/repository/ref/directory is read at runtime and the shell artifact contains no report content (the Pages build rejects Markdown and YAML). Not demonstrated against a repository other than this one, because no separate synthetic content repository exists. | Owner creates or authorizes a public synthetic content repository (B-011). |
+| TXT-088 | blocked | Nothing has been verified against real GitHub or against two external repositories; all evidence is from provider doubles. | B-004, B-011. |
+| TXT-074 | unmet | Public directory reports have shareable, reloadable links, and the derived configuration can be copied and reads back identically. Missing: import of a saved configuration from the device, any remembered list of reports, and opaque identifiers for private reports (needs the protected deployment). | Download/import through limen.files; remembered reports in registered mode. |
+| TXT-081 | unmet | The home form takes an address or repository, branch (default: the provider's default branch) and brand, and opens the report without code or deployment. There is no report key and nothing is saved. | Registered mode (TXT-089). |
+| TXT-090 | blocked | No administration interface. | Registry and host (B-001). |
 
 ## Measured quality of what is built
 
@@ -71,13 +95,13 @@ Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 248 |
-| engineReadyMs | 2465 |
-| coverMs | 2925 |
-| allDocumentsMs | 3615 |
-| uncompressedCoverMs | 5798 |
-| highLatencyCoverMs | 2495 |
-| unthrottledEngineMs | 619 |
+| firstContentfulPaintMs | 232 |
+| engineReadyMs | 2456 |
+| coverMs | 2943 |
+| allDocumentsMs | 3645 |
+| uncompressedCoverMs | 5783 |
+| highLatencyCoverMs | 2272 |
+| unthrottledEngineMs | 595 |
 | startupPlaceholderShown | true |
 
 No findings.
@@ -89,12 +113,12 @@ Bytes the site itself serves for a cold report open, raw and gzip-estimated (Git
 | Metric | Value |
 |---|---|
 | requests | 61 |
-| rawKiB | 5848 |
-| gzipKiB | 2377 |
-| frameworkGzipKiB | 2132 |
+| rawKiB | 5877 |
+| gzipKiB | 2389 |
+| frameworkGzipKiB | 2145 |
 | cssGzipKiB | 91 |
 | fontGzipKiB | 110 |
-| largest | `["_framework/dotnet.native.ne8ry7lqd5.wasm 487 KiB gz","_framework/System.Private.CoreLib.c66ix3ks8g.wasm 478 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/FSharp.Core.2ypmu03z8c.wasm 148 KiB gz","_framework/Textus.Core.pq5y1cs8yh.wasm 143 KiB gz","_framework/System.Text.RegularExpressions.c16m0qhm7l.wasm 116 KiB gz"]` |
+| largest | `["_framework/dotnet.native.ne8ry7lqd5.wasm 487 KiB gz","_framework/System.Private.CoreLib.c66ix3ks8g.wasm 478 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/Textus.Core.cs616s63hd.wasm 150 KiB gz","_framework/FSharp.Core.hrndrkddef.wasm 149 KiB gz","_framework/System.Text.RegularExpressions.bf0n6rknzm.wasm 116 KiB gz"]` |
 
 - **info** 61 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)
 
@@ -144,10 +168,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 33 |
-| documentSwitchMaxMs | 44 |
-| combinedSwitchMs | 73 |
-| samples | `[44,25,37,33,23,25]` |
+| documentSwitchP50Ms | 30 |
+| documentSwitchMaxMs | 40 |
+| combinedSwitchMs | 79 |
+| samples | `[40,27,39,29,23,30]` |
 
 No findings.
 
@@ -158,13 +182,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1352 |
-| allDocumentsMs | 4629 |
-| documentSwitchMedianMs | 55 |
-| documentSwitchSamples | `[65,53,55,52]` |
-| combinedViewMs | 1007 |
+| coverMs | 1365 |
+| allDocumentsMs | 5039 |
+| documentSwitchMedianMs | 72 |
+| documentSwitchSamples | `[72,60,81,60]` |
+| combinedViewMs | 1102 |
 | combinedDomNodes | 14789 |
-| combinedToDocumentMs | 66 |
+| combinedToDocumentMs | 72 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -175,8 +199,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1194 |
-| queryMs | 66 |
+| allDocumentsSearchedMs | 1636 |
+| queryMs | 60 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -240,7 +264,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 306 |
-| pdfMs | 49 |
+| pdfMs | 46 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -254,7 +278,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 19 |
 | pdfKiB | 293 |
-| pdfMs | 160 |
+| pdfMs | 176 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |

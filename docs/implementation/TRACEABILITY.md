@@ -5,7 +5,7 @@ Unit and integration tests: `tests/Textus.Tests` (run with
 `Update.update` loop against a pure GitHub double, so they cover the full
 state machine without a browser.
 
-Browser tests: `tests/browser/reader.spec.mjs`, `print.spec.mjs` and `search.spec.mjs` (run with
+Browser tests: `tests/browser/reader.spec.mjs`, `print.spec.mjs`, `search.spec.mjs` and `directory.spec.mjs` (run with
 `npx playwright test --trace off` after `tools/build-site.sh`). They load the
 published WebAssembly site under `/textus/` and answer GitHub requests from
 `tests/browser/support/github-double.mjs`, which serves the synthetic
@@ -46,6 +46,10 @@ fixtures in `examples/helix-note-synthetic` (deliberately incomplete) and
 | S25 | Same-named files | `ConfigTests` path-qualified ids; `IngestionTests` distinct addresses | — | — |
 | S26 | Unrelated files are not assets | `AccessTests` (3), `ApiTests: unrelated files under the report root are not served as assets` | — | [SECURITY-REVIEW.md](SECURITY-REVIEW.md) SR-001 |
 | S27 | Keep and reopen a report | `ConfigTests`: written configuration reads back to the same report (5 cases) | — (not yet in a browser test) | — |
+| S28 | A directory becomes a report with no configuration | `DiscoveryTests`: discovery rules, exclusions with reasons, natural order, README first, top level only, generated title | `directory.spec`: phone, pasted address, cover, combined, print | screenshot 12; `docs/evidence/real-github/` |
+| S29 | Directory changes arrive without deployment | `DiscoveryTests`: added and removed files on refresh | `directory.spec`: a new file joins on "Get latest" | — |
+| S30 | Refs as GitHub really answers them | `DiscoveryTests`: a branch name containing a slash; default branch; unknown ref (422) | `directory.spec`: default branch and empty directory | `docs/evidence/real-github/result.md` (branch with a slash) |
+| S31 | Fixed snapshot of a living directory report | `DiscoveryTests`: a living directory report offers a fixed snapshot; a pinned report does not follow | — | — |
 
 Additional browser checks: startup is never blank (screenshot 00), rate
 limiting is explained, axe has no serious violations on cover and document,
@@ -60,7 +64,7 @@ deployed.
 
 What the tests do not cover, stated so that a pass is not over-read: all
 browser tests run in Chromium only; GitHub is a double at the network
-boundary (the real API is never called in CI); Fides identity is a test
+boundary in CI (the real API is exercised only by `tools/verify-real-github.mjs`, run by hand, against this repository's own public directories); Fides identity is a test
 double in the server tests; no test runs against a deployed site.
 
 ## Requirements

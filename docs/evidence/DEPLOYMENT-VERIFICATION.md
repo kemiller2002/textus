@@ -27,3 +27,9 @@ Built and tested in CI (`tests/Textus.Server.Tests`). It cannot serve a reader t
 ## What "works" means until then
 
 Every statement about behaviour in this repository is about the built shell under `/textus/` on a local static server, talking to a GitHub double. That is strong evidence for the engine and weak evidence for the deployment.
+
+## Real GitHub, without a deployment
+
+The shell does not need Pages to be checked against the real provider. `node tools/verify-real-github.mjs` serves the CI build locally under `/textus/` and lets the browser read `api.github.com` and `raw.githubusercontent.com` directly, with no double. The latest run and its checks are in [real-github/result.md](real-github/result.md): three public directories of this repository (the default branch by pasted address, a branch whose name contains a slash, and a link that names no branch) were discovered, read together, searched and printed, and compared with GitHub's own listing. Only GET requests were issued.
+
+This is evidence that the built reader works against GitHub. It is not evidence of deployment: the origin was `127.0.0.1`, not `kemiller2002.github.io`.

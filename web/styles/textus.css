@@ -59,6 +59,9 @@
   .tx-article :is(td, th),
   .tx-article :is(td, th) a { overflow-wrap: normal; word-break: normal; hyphens: manual; }
   .tx-article .forma-table-region { overflow-x: auto; }
+  /* An attachment link is a flex row (Forma's target size); in a narrow cell
+     its kind label drops below the link text instead of splitting it. */
+  .tx-article a[data-tx-link="evidence"] { flex-wrap: wrap; column-gap: 0.25em; align-content: center; }
 
   /* ---------------------------------------------------------------- identity */
 

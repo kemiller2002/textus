@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-14T02:57:57.342Z",
+  "when": "2026-12-14T03:04:38.430Z",
   "results": [
     {
       "name": "owner-documents",
@@ -12,14 +12,14 @@
       "brand": "Textus",
       "search": "directory",
       "device": "iPhone 13",
-      "commit": "933bf1e87338059ddc145a94755efbd1dfdd8d47",
+      "commit": "2c3b3c8fd6dbef35c406e551c0a333467bec35fe",
       "documents": 5,
-      "firstVisibleMs": 1478,
+      "firstVisibleMs": 1683,
       "githubRequests": 7,
       "apiRequests": 2,
       "pdf": {
-        "pages": 24,
-        "words": 7160
+        "pages": 26,
+        "words": 8078
       },
       "checks": [
         {
@@ -35,7 +35,7 @@
         {
           "name": "the commit shown is the one GitHub reports",
           "pass": true,
-          "detail": "Revision 933bf1e (latest on main)"
+          "detail": "Revision 2c3b3c8 (latest on main)"
         },
         {
           "name": "the combined view holds every document once",
@@ -48,9 +48,9 @@
           "detail": "0px"
         },
         {
-          "name": "search for \"directory\" reads the real documents",
+          "name": "search for \"directory\" finds matches in the real documents",
           "pass": true,
-          "detail": "0 result elements"
+          "detail": "13 matches shown; All 5 documents were searched."
         },
         {
           "name": "the print view reaches a stated outcome for the whole report",
@@ -60,7 +60,7 @@
         {
           "name": "the PDF has pages and text",
           "pass": true,
-          "detail": "24 pages, 7160 words"
+          "detail": "26 pages, 8078 words"
         },
         {
           "name": "only GET requests reached GitHub",
@@ -80,13 +80,60 @@
       "brand": "Example Harbor",
       "search": "gateway",
       "device": null,
-      "commit": "286780a41e2a4aa1329ba7e9a9b6b677e6f11422",
+      "commit": "2d4e897e5f16f104d874dd349c094a2e43cf8aaf",
       "documents": 9,
+      "firstVisibleMs": 1935,
+      "githubRequests": 15,
+      "apiRequests": 3,
+      "pdf": {
+        "pages": 19,
+        "words": 3452
+      },
       "checks": [
         {
-          "name": "the run completed",
-          "pass": false,
-          "detail": "locator.waitFor: Timeout 45000ms exceeded."
+          "name": "every Markdown file GitHub lists is in the report",
+          "pass": true,
+          "detail": "9 listed, 9 expected"
+        },
+        {
+          "name": "the address names the directory and nothing private",
+          "pass": true,
+          "detail": "#/report?gh=kemiller2002%2Ftextus&ref=claude%2Fdreamy-bohr-0vv1ib&dir=examples%2Fordinary-markdown-synthetic&brand=example-harbor"
+        },
+        {
+          "name": "the commit shown is the one GitHub reports",
+          "pass": true,
+          "detail": "Revision 2d4e897 (latest on claude/dreamy-bohr-0vv1ib)"
+        },
+        {
+          "name": "the combined view holds every document once",
+          "pass": true,
+          "detail": "9 sections"
+        },
+        {
+          "name": "the combined view does not scroll sideways",
+          "pass": true,
+          "detail": "0px"
+        },
+        {
+          "name": "search for \"gateway\" finds matches in the real documents",
+          "pass": true,
+          "detail": "5 matches shown; All 9 documents were searched."
+        },
+        {
+          "name": "the print view reaches a stated outcome for the whole report",
+          "pass": true,
+          "detail": "Ready to print: 9 document(s), all content loaded."
+        },
+        {
+          "name": "the PDF has pages and text",
+          "pass": true,
+          "detail": "19 pages, 3452 words"
+        },
+        {
+          "name": "only GET requests reached GitHub",
+          "pass": true,
+          "detail": "15 requests, 0 not GET"
         }
       ]
     },
@@ -101,14 +148,14 @@
       "brand": null,
       "search": "blocker",
       "device": null,
-      "commit": "933bf1e87338059ddc145a94755efbd1dfdd8d47",
+      "commit": "2c3b3c8fd6dbef35c406e551c0a333467bec35fe",
       "documents": 5,
-      "firstVisibleMs": 1304,
+      "firstVisibleMs": 1407,
       "githubRequests": 7,
       "apiRequests": 2,
       "pdf": {
         "pages": 21,
-        "words": 4205
+        "words": 4251
       },
       "checks": [
         {
@@ -124,7 +171,7 @@
         {
           "name": "the commit shown is the one GitHub reports",
           "pass": true,
-          "detail": "Revision 933bf1e (latest on HEAD)"
+          "detail": "Revision 2c3b3c8 (latest on the default branch)"
         },
         {
           "name": "the combined view holds every document once",
@@ -137,9 +184,9 @@
           "detail": "0px"
         },
         {
-          "name": "search for \"blocker\" reads the real documents",
+          "name": "search for \"blocker\" finds matches in the real documents",
           "pass": true,
-          "detail": "0 result elements"
+          "detail": "5 matches shown; All 5 documents were searched."
         },
         {
           "name": "the print view reaches a stated outcome for the whole report",
@@ -149,7 +196,7 @@
         {
           "name": "the PDF has pages and text",
           "pass": true,
-          "detail": "21 pages, 4205 words"
+          "detail": "21 pages, 4251 words"
         },
         {
           "name": "only GET requests reached GitHub",
@@ -159,7 +206,5 @@
       ]
     }
   ],
-  "failed": [
-    "branch-with-slash: the run completed (locator.waitFor: Timeout 45000ms exceeded.)"
-  ]
+  "failed": []
 }
