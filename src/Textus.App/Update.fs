@@ -177,15 +177,45 @@ let private afterSha (model: Model) (session: Session) =
         { session with Listing = Remote.Pending }, model, [ effect ]
     | _ -> session, model, []
 
+/// The project file of a directory: `textus.report.yaml` directly in it.
+let projectFileName = "textus.report.yaml"
+
+let private projectFileIn (listing: TreeListing) =
+    listing.Entries |> List.tryFind (fun e -> e.Path = projectFileName) |> Option.map (fun e -> e.Path)
+
+/// A project file found in a directory is read for what the report contains
+/// and in what order. Where it is read from stays the address the reader
+/// opened: the file cannot point the report at another repository, revision
+/// or directory. A brand or title given in the address still applies.
+let pinToDirectory (source: Source) (outcome: ConfigOutcome) : ConfigOutcome =
+    match source, outcome with
+    | Source.GitHubDirectory (o, r, gitRef, root, brand, title, _), (Ok config, diagnostics) ->
+        let pinned =
+            { config with
+                Source = SourceConfig.GitHub { Owner = o; Repository = r; Ref = gitRef; Root = root }
+                Brand = (if brand = "textus" then config.Brand else brand)
+                Title = title |> Option.defaultValue config.Title }
+
+        Ok pinned, diagnostics
+    | _ -> outcome
+
 /// After a directory's listing: derive its report (TXT-069). The same
 /// derivation runs on every refresh, so files added to or removed from the
 /// directory join or leave the report with the new revision (TXT-073).
 let private afterListing (model: Model) (session: Session) =
     match session.Source, session.Listing with
     | Source.GitHubDirectory (o, r, gitRef, root, brand, title, recursive), Remote.Ready listing when session.Config = Remote.Idle ->
-        let depth = if recursive then Discovery.Depth.Recursive else Discovery.Depth.TopLevel
-        let outcome = Discovery.configure { Owner = o; Repository = r; Ref = gitRef; Root = root } title brand depth listing
-        { session with Config = Remote.Ready outcome }, model, []
+        match projectFileIn listing, effectiveSha session with
+        | Some file, Some sha ->
+            // The directory has a project file: it names the documents and
+            // their order, so it is read instead of deriving them (TXT-125).
+            let path = if root = "" then file else $"{root}/{file}"
+            let model, effect = request model (Purpose.Config session.Generation) (GitHub.rawRequest o r sha path) false
+            { session with Config = Remote.Pending }, model, [ effect ]
+        | _ ->
+            let depth = if recursive then Discovery.Depth.Recursive else Discovery.Depth.TopLevel
+            let outcome = Discovery.configure { Owner = o; Repository = r; Ref = gitRef; Root = root } title brand depth listing
+            { session with Config = Remote.Ready outcome }, model, []
     | Source.GitHubDirectory _, Remote.Failed failure when session.Config = Remote.Idle -> { session with Config = Remote.Failed failure }, model, []
     | _ -> session, model, []
 
@@ -486,10 +516,12 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
         | Some session ->
             let config =
                 match decodeFailure result with
-                | Ok body -> Remote.Ready(ReportConfig.parse body)
+                | Ok body -> Remote.Ready(ReportConfig.parse body |> pinToDirectory session.Source)
                 | Error failure -> Remote.Failed failure
 
             let session, model, effects = advance model { session with Config = config }
+            // A directory's listing is already here when its project file arrives.
+            let session = if model.Session |> Option.exists (fun s -> s.Generation = generation) then seedDocuments model session else session
             updateSession model generation (fun _ -> session), effects
     | Purpose.Listing generation ->
         match sessionByGeneration model generation with

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 64" role="img" aria-label="Textus">
+  <!-- Horizontal lockup: the woven T mark with the name. The name is live
+       text in a serif stack; convert it to outlines before using the file
+       anywhere the fonts cannot be relied on. -->
+  <g>
+  <rect width="64" height="64" rx="12" fill="#18222d"/>
+  <path fill="#f4f1ea" d="M10 13h44v7H10zM10 25h44v7H10z"/>
+  <path fill="#18222d" d="M20.5 13h10v7h-10zM33.5 25h10v7h-10z"/>
+  <path fill="#f4f1ea" d="M22 13h7v39h-7z"/>
+  <path fill="#3fb8a6" d="M35 13h7v39h-7z"/>
+  <path fill="#18222d" d="M35 11.5h7v10h-7zM22 23.5h7v10h-7z"/>
+  <path fill="#f4f1ea" d="M33.5 13h10v7h-10zM20.5 25h10v7h-10z"/></g>
+  <text x="80" y="45" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="600" letter-spacing="0.5" fill="#18222d">Textus</text>
+</svg>

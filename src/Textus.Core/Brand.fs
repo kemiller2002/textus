@@ -50,14 +50,16 @@ let harbor =
       MarkLabel = None
       FooterText = Some "Example Harbor (fictional organization) - demonstration brand" }
 
-/// Textus' own neutral identity, the default when a report names no brand.
+/// Textus' own identity. It names the application in every header, and is
+/// also the publication identity when a report names no brand. The mark is
+/// Textus' own (web/brand/textus-mark.svg), made at the owner's request.
 let textus =
     { Id = "textus"
       FormaBrand = None
       Name = "Textus"
-      Descriptor = "Publication"
-      Mark = None
-      MarkLabel = None
+      Descriptor = "Report reader"
+      Mark = Some "brand-assets/textus/mark.svg"
+      MarkLabel = Some "Textus"
       FooterText = Some "Published with Textus" }
 
 let registry = [ helixNote; harbor; textus ]
