@@ -106,6 +106,20 @@ let ``S08 printing one document is ready when it is loaded`` () =
     Assert.DoesNotContain("tx-print-view tx-print-blocked", html)
 
 [<Fact>]
+let ``S08b printing one or several documents is blocked by a missing asset they reference`` () =
+    let gh = fixture ()
+    let single, _ = openRoute gh (configHash + "&view=print&print=doc&doc=supporting-evidence")
+    Assert.Contains("Formal print is blocked", rendered single)
+    Assert.Contains("photo-ceiling-void.png", rendered single)
+    Assert.Contains("tx-print-view tx-print-blocked", rendered single)
+    let selected, _ = navigate gh (configHash + "&view=print&print=selected&pick=chronology&pick=supporting-evidence") single
+    Assert.Contains("Formal print is blocked", rendered selected)
+    // Documents that reference nothing missing still print.
+    let clean, _ = navigate gh (configHash + "&view=print&print=selected&pick=chronology&pick=10-conclusions") single
+    Assert.Contains("Ready to print: 2 document(s)", rendered clean)
+    Assert.DoesNotContain("tx-print-view tx-print-blocked", rendered clean)
+
+[<Fact>]
 let ``S09 printing the complete report is blocked while a required asset is missing`` () =
     let model, _ = openRoute (fixture ()) (configHash + "&view=print")
     let html = rendered model

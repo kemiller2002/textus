@@ -21,12 +21,19 @@ let repoRoot =
 
 let fixtureRoot = "examples/helix-note-synthetic"
 
-let fixtureFiles () : Map<string, byte[]> =
-    let dir = Path.Combine(repoRoot, fixtureRoot)
+/// Every file under a repository directory, keyed by repository path.
+let filesUnder (root: string) : Map<string, byte[]> =
+    let dir = Path.Combine(repoRoot, root)
 
     Directory.GetFiles(dir, "*", SearchOption.AllDirectories)
-    |> Array.map (fun f -> fixtureRoot + "/" + Path.GetRelativePath(dir, f).Replace('\\', '/'), File.ReadAllBytes f)
+    |> Array.map (fun f -> root + "/" + Path.GetRelativePath(dir, f).Replace('\\', '/'), File.ReadAllBytes f)
     |> Map.ofArray
+
+let fixtureFiles () : Map<string, byte[]> = filesUnder fixtureRoot
+
+/// A complete report assembled from ordinary Markdown not written for Textus.
+let ordinaryRoot = "examples/ordinary-markdown-synthetic"
+let ordinaryHash = "#/report?gh=kemiller2002/textus&ref=main&config=examples/ordinary-markdown-synthetic/textus.report.yaml"
 
 let fixtureText (relative: string) = File.ReadAllText(Path.Combine(repoRoot, fixtureRoot, relative))
 

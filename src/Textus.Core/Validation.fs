@@ -197,5 +197,27 @@ let printReadyFor (publication: Publication) (ids: string list) =
            | DocState.Loaded _ -> true
            | _ -> false)
 
+/// Assets that the given occurrences reference, that are missing at this
+/// revision and that configuration has not declared optional. Individual and
+/// selected print are blocked by these exactly as the complete report is.
+let missingRequiredAssetsFor (publication: Publication) (ids: string list) : string list =
+    let declaredOptional =
+        publication.Config.Assets
+        |> List.filter (fun a -> not a.Required)
+        |> List.map (fun a -> repositoryPath publication.Config a.Path)
+        |> Set.ofList
+
+    publication.Occurrences
+    |> List.filter (fun o -> List.contains o.Entry.Id ids)
+    |> List.collect (fun o ->
+        loadedDocument o
+        |> Option.map documentTargets
+        |> Option.defaultValue []
+        |> List.choose (fun (_, (target, _)) ->
+            match resolveLink publication o.Entry.Id target with
+            | LinkResolution.Asset (path, AssetState.Missing) when not (declaredOptional.Contains path) -> Some path
+            | _ -> None))
+    |> List.distinct
+
 let warningCount (summary: Summary) =
     summary.Failed.Length + summary.MissingDocuments.Length + summary.ParseErrors.Length + summary.BrokenReferences.Length + summary.MissingAssets.Length

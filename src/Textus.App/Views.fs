@@ -584,8 +584,13 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
     let loaded = Validation.printReadyFor ctx.Publication ids
     let waiting = chosen |> List.exists (fun o -> match o.State with DocState.Pending | DocState.Loading -> true | _ -> false)
 
+    // A partial print is held to the same standard as the complete report:
+    // a missing required asset that a chosen document references blocks it.
+    let missingForChosen =
+        if scope = PrintScope.All then [] else Validation.missingRequiredAssetsFor ctx.Publication ids
+
     let blockedByAssets =
-        scope = PrintScope.All && not ctx.Summary.PrintReady && loaded
+        loaded && ((scope = PrintScope.All && not ctx.Summary.PrintReady) || not missingForChosen.IsEmpty)
 
     let ready = loaded && not blockedByAssets && not chosen.IsEmpty
     let policyAllows = ctx.Publication.Config.Print.Incomplete = IncompletePolicy.AllowLabelled
@@ -605,7 +610,8 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
         else
             let reasons =
                 [ yield! chosen |> List.choose (fun o -> match o.State with DocState.Loaded _ -> None | _ -> Some $"""{fst (displayTitle o)}: {stateLabel o.State |> Option.defaultValue "unavailable"}""")
-                  if blockedByAssets then yield! (ctx.Summary.MissingAssets |> List.map _.Message) ]
+                  if blockedByAssets && scope = PrintScope.All then yield! (ctx.Summary.MissingAssets |> List.map _.Message)
+                  yield! missingForChosen |> List.map (fun path -> $"Asset '{path}' is missing at this revision.") ]
 
             alert
                 "danger"
