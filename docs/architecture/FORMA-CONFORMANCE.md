@@ -70,7 +70,7 @@ Forma has an equivalent. These are outstanding work, not accepted exceptions.
 | `.tx-select-form` | font-size | `forma-form` | Font-size override on the document-selection form. |
 | `.tx-selected__order` | color, font-family | `forma-ranking` | Position number in the chosen-documents list. |
 | `.tx-selected-list` | border-block-end | `forma-ranking` | Ordered list of chosen documents with move controls. |
-| `.tx-startup__identity` | color, font-family, font-size, letter-spacing | `forma-app-identity` | Product name on the startup screen. |
+| `.tx-startup__identity` | color, font-family, font-size, letter-spacing, text-decoration | `forma-app-identity` | Product name on the startup screen. |
 | `.tx-status-none` | color | `forma-empty-state` | Muted 'nothing to report' text on the status page. |
 | `.tx-status-verdict` | background, border-inline-start, border-inline-start-color | `forma-alert` | Overall verdict box on the status page. |
 | `.tx-unsupported` | background, border, border-radius, color, font-family, font-size | `forma-inline-message` | Block shown for Markdown that is not rendered (Mermaid, mathematics), with its source. |
