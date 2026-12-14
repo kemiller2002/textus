@@ -45,6 +45,10 @@ Styling is separate from content. If the report uses a theme (see [Branding](BRA
 - A document's title is its `title:` front matter if it has one, otherwise its first heading, otherwise its file name.
 - The report title is the directory name. To set a different one, add `&title=Your%20title` to the address, or use a project file (below).
 
+## Tables
+
+A table may start on the line straight after a paragraph, as GitHub allows; Textus treats it as a table without a blank line in between. A table still ends at the first blank line, so leave one before the text that follows it, otherwise that text becomes a row of the table (GitHub does the same).
+
 ## What is left out
 
 Hidden files and directories (names starting with a dot), tooling and build directories (`node_modules`, `bin`, `obj`, `dist`, `build`, `target`, `vendor`), and files written for contributors rather than readers (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `LICENSE.md`) are not treated as report documents. **Report status** lists every file left out and the reason. Leaving a file out is a presentation choice, not a security control: in a public repository everything is public.
