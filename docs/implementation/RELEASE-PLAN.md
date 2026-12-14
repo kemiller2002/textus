@@ -16,7 +16,7 @@ Implement [TXT-089–098](../requirements/PUBLICATION-OPERATIONS.md) alongside d
 
 ## Mandatory styling gate
 
-Implement [TXT-099–108](../requirements/VARIABLE-DRIVEN-STYLING.md) as part of the immediate Helix Note report remediation. Audit current CSS and generated markup, migrate hardcoded appearance values (including numeric print and layout values) to canonical Forma/Folio or documented semantic tokens, establish a trusted brand contract, and prove runtime theme changes with screenshots, computed styles and actual complete-report PDFs. CI must enforce the expanded token contract; no report-specific code, copied CSS or content changes for branding.
+Implement [TXT-099–116](../requirements/VARIABLE-DRIVEN-STYLING.md) as part of the immediate Helix Note report remediation. Audit current CSS and generated markup, migrate hardcoded appearance values (including numeric print and layout values) to canonical Forma/Folio or documented semantic tokens, establish a trusted brand contract, and prove runtime theme changes with screenshots, computed styles and actual complete-report PDFs. Implement editable theme source alongside Markdown source, runtime retrieval of approved compatible variable definitions and assets, independent Get latest styling and Get latest all, revision reporting, and pinned snapshot styling. Prove no content reparse or shell deployment is required for theme-only updates. CI must enforce the expanded token contract; no report-specific code, copied CSS or content changes for branding.
 
 ## M0: establish foundations
 - Inspect current Echelon releases and governing instructions; pin compatible versions and record evidence. Install applicable ROS/Ordo, build F# solution and WASM/Limen boundary, CI build/test and Pages deployment. Use synthetic test repository content. Verify actual deployed shell and nonblank startup.
@@ -43,7 +43,7 @@ Implement [TXT-099–108](../requirements/VARIABLE-DRIVEN-STYLING.md) as part of
 - Acceptance: TXT-002,033,035,044–046. Do not enable real private sources until tests pass and owner authorizes access.
 
 ## M5: full production release
-- Trace all TXT-001–108 P0 requirements to test/evidence or explicit owner exception; leave P1 tracked. Verify performance budgets under documented conditions, keyboard/manual accessibility, print renderer limitations, CI, public Pages and protected deployment smoke tests.
+- Trace all TXT-001–116 P0 requirements to test/evidence or explicit owner exception; leave P1 tracked. Verify performance budgets under documented conditions, keyboard/manual accessibility, print renderer limitations, CI, public Pages and protected deployment smoke tests.
 - Choose approved real public corpus first. Private construction evidence is a proposed acceptance corpus only, not authorized for public publication or fixture copying.
 - Deliver README quickstart, deployment instructions, example config, diagnostics and release notes. Report exact tested versions and known limitations. Release status distinguishes implemented, verified, deployed and blocked.
 
