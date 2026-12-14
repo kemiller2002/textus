@@ -525,6 +525,10 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
     let brand = ctx.Publication.Brand
     let printHref id anchor = "#" + (match anchor with Some a -> Ids.heading id a | None -> Ids.document id)
 
+    let incompleteWords =
+        "INCOMPLETE OUTPUT: one or more selected documents or required assets could not be loaded. "
+        + (if config.Print.PreserveSourceReferences then "See the source register at the end of this document." else "Each one is marked where it would have appeared.")
+
     let titlePage =
         el
             "ef-print-title-page"
@@ -544,11 +548,11 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
                      config.Author |> Option.map (fun v -> "Author", v)
                      config.Date |> Option.map (fun v -> "Report date", v)
                      Some("Contents", scopeLabel)
-                     Some("Source revision", revisionText ctx) ]
+                     (if config.Print.PreserveSourceReferences then Some("Source revision", revisionText ctx) else None) ]
                    |> List.choose id
                    |> List.collect (fun (k, v) -> [ el "dt" [] [ text k ]; el "dd" [] [ text v ] ]))
               if incomplete then
-                  el "p" [ cls "tx-print-incomplete" ] [ text "INCOMPLETE OUTPUT: one or more selected documents or required assets could not be loaded. See the source register at the end of this document." ]
+                  el "p" [ cls "tx-print-incomplete" ] [ text incompleteWords ]
               yield! brand.FooterText |> Option.map (fun t -> [ el "ef-print-footer" [] [ el "span" [ attr "slot" "left" ] [ text t ] ] ]) |> Option.defaultValue [] ]
 
     let toc =
@@ -575,7 +579,8 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
                   "header"
                   [ cls "tx-boundary" ]
                   [ el "p" [ cls "tx-print-kicker" ] [ text $"Document {o.Ordinal} of {ctx.Publication.Occurrences.Length} · {title}" ]
-                    el "p" [ cls "tx-source-line" ] [ text $"Source: {o.Entry.Path}" ] ]
+                    if config.Print.PreserveSourceReferences then
+                        el "p" [ cls "tx-source-line" ] [ text $"Source: {o.Entry.Path}" ] ]
               match o.State with
               | DocState.Loaded doc -> el "div" [ cls "tx-article" ] (Render.documentBody rctx doc)
               | _ -> el "p" [ cls "tx-print-incomplete" ] [ text $"""NOT INCLUDED: {title} could not be loaded ({stateLabel o.State |> Option.defaultValue "unknown"}). Nothing has been substituted.""" ] ]

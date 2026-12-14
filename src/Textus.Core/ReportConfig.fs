@@ -79,6 +79,10 @@ type Print =
     { Enabled: bool
       CoverPage: bool
       TableOfContents: bool
+      /// Whether print names where the report came from: the source file
+      /// under each document, the source revision on the cover, and the
+      /// source register at the end. Off unless the project file asks for it
+      /// (TXT-128); the printed report is then the report alone.
       PreserveSourceReferences: bool
       Incomplete: IncompletePolicy
       PageSize: string }
@@ -149,7 +153,7 @@ let defaultPrint =
     { Enabled = true
       CoverPage = true
       TableOfContents = true
-      PreserveSourceReferences = true
+      PreserveSourceReferences = false
       Incomplete = IncompletePolicy.Block
       PageSize = "Letter" }
 
@@ -434,7 +438,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
         let pEnabled, p1 = flag "enabled" true print
         let pCover, p2 = flag "coverPage" true print
         let pToc, p3 = flag "tableOfContents" true print
-        let pRefs, p4 = flag "preserveSourceReferences" true print
+        let pRefs, p4 = flag "preserveSourceReferences" false print
         let pIncomplete, p5 = choice "incomplete" [ "block", IncompletePolicy.Block; "allow-labelled", IncompletePolicy.AllowLabelled; "allow-labeled", IncompletePolicy.AllowLabelled ] IncompletePolicy.Block print
         let pSize, p6 = choice "pageSize" [ "letter", "Letter"; "a4", "A4"; "legal", "Legal" ] "Letter" print
 

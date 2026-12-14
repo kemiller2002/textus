@@ -213,6 +213,34 @@ let ``a project file cannot move the report away from the address that was opene
         Assert.Equal("example-harbor", config.Brand)
     | Error diagnostics, _ -> failwithf "the project file did not parse: %A" diagnostics
 
+// Print is the report alone unless the project file asks for source details (TXT-128).
+
+[<Fact>]
+let ``print leaves out source files, the source register, the revision and versions by default`` () =
+    let gh = FakeGitHub.create (filesUnder ordinaryRoot)
+    let model, _ = openRoute gh directoryHash
+    let printed, _ = navigate gh (directoryHash + "&view=print&print=all") model
+    let html = rendered printed
+    Assert.Contains("ef-print-document", html)
+    Assert.Contains("Damp Investigation, Lot 14", html)
+
+    for absent in [ "Source register"; "Source revision"; "tx-source-line"; "tx-print-versions"; "Source: long-form/monitoring-report.md" ] do
+        Assert.DoesNotContain(absent, html)
+
+[<Fact>]
+let ``print carries the source details when the project file asks for them`` () =
+    let project = ordinaryRoot + "/textus.report.yaml"
+    let files = filesUnder ordinaryRoot
+    let text = (Encoding.UTF8.GetString files.[project]).Replace("print:\n", "print:\n  preserveSourceReferences: true\n")
+    Assert.Contains("preserveSourceReferences: true", text)
+    let gh = FakeGitHub.create (files.Add(project, Encoding.UTF8.GetBytes text))
+    let model, _ = openRoute gh directoryHash
+    let printed, _ = navigate gh (directoryHash + "&view=print&print=all") model
+    let html = rendered printed
+
+    for present in [ "Source register"; "Source revision"; "Source: long-form/monitoring-report.md"; "tx-print-versions" ] do
+        Assert.Contains(present, html)
+
 // A project file may name a styling file of the report's own (TXT-127).
 
 /// The example directory with `theme:` added to its project file, and the
