@@ -4,7 +4,7 @@ Status: initial implementation baseline, 2026-12-13. Requirements are normative 
 
 ## First use case
 
-The [Helix Note report publishing requirements](HELIX-NOTE-REPORT-PUBLISHING.md), TXT-047–067, supplement this baseline and govern the first report slice. Where explicitly stated, their P0 priorities supersede earlier P1 deferrals for footnotes and basic report cover/TOC. Full release gates remain in force. [Directory publishing](DIRECTORY-PUBLISHING.md), TXT-068–088, adds P0 requirements for directories in independent content repositories, automatic discovery, stable report registration keys, direct links and explicit Get latest actions for an entire report or a specific file; explicit ordered file lists remain supported.
+The [Helix Note report publishing requirements](HELIX-NOTE-REPORT-PUBLISHING.md), TXT-047–067, supplement this baseline and govern the first report slice. Where explicitly stated, their P0 priorities supersede earlier P1 deferrals for footnotes and basic report cover/TOC. Full release gates remain in force. [Directory publishing](DIRECTORY-PUBLISHING.md), TXT-068–088, adds P0 requirements for directories in independent content repositories, automatic discovery, stable report registration keys, direct links and explicit Get latest actions for an entire report or a specific file; explicit ordered file lists remain supported. [Publication operations](PUBLICATION-OPERATIONS.md), TXT-089–098, formalizes runtime registration, administration, durable mappings, authorization, cache boundaries, periodic refresh, snapshots and producer integration.
 
 ## Purpose and boundaries
 
