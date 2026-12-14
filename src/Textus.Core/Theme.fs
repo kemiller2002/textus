@@ -239,4 +239,20 @@ let private mediaName =
 /// The validated theme as the browser adapter receives it: a JSON array of
 /// [token, value, medium] triples. Data, never CSS text.
 let encode (declarations: Declaration list) : string =
-    declarations |> List.map (fun d -> [| d.Name; d.Value; mediaName d.Media |]) |> Array.ofList |> JsonSerializer.Serialize
+    // Written explicitly: reflection-based serialization is disabled in the
+    // trimmed WebAssembly build.
+    use stream = new IO.MemoryStream()
+    use w = new Utf8JsonWriter(stream)
+    w.WriteStartArray()
+
+    declarations
+    |> List.iter (fun d ->
+        w.WriteStartArray()
+        w.WriteStringValue d.Name
+        w.WriteStringValue d.Value
+        w.WriteStringValue(mediaName d.Media)
+        w.WriteEndArray())
+
+    w.WriteEndArray()
+    w.Flush()
+    Text.Encoding.UTF8.GetString(stream.ToArray())

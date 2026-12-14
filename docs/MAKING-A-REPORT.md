@@ -36,6 +36,8 @@ Two kinds of address exist, and the footer of every page says which one you have
 
 Edit, add or delete Markdown files in GitHub (the GitHub mobile app or website is enough) and commit. Then press **Get latest** in the report. No one has to rebuild or redeploy anything.
 
+Styling is separate from content. If the report uses a theme (see [Branding](BRANDING.md#themes-changing-styling-without-a-deployment)), editing the theme file and pressing **Get latest styling** on the Status page changes how the report looks without fetching any document; **Get latest all** checks both.
+
 ## Order and titles
 
 - Documents are ordered by path, with numbers read as numbers: `2-site.md` comes before `10-summary.md`. A `README.md` or `index.md` comes first within its directory.

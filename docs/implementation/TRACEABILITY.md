@@ -50,6 +50,10 @@ fixtures in `examples/helix-note-synthetic` (deliberately incomplete) and
 | S29 | Directory changes arrive without deployment | `DiscoveryTests`: added and removed files on refresh | `directory.spec`: a new file joins on "Get latest" | — |
 | S30 | Refs as GitHub really answers them | `DiscoveryTests`: a branch name containing a slash; default branch; unknown ref (422) | `directory.spec`: default branch and empty directory | `docs/evidence/real-github/result.md` (branch with a slash) |
 | S31 | Fixed snapshot of a living directory report | `DiscoveryTests`: a living directory report offers a fixed snapshot; a pinned report does not follow | — | — |
+| S32 | Styling is a run-time input | `ThemeTests`: a report that names a theme has it retrieved from the approved source and applied; the shipped synthetic themes are valid and differ in every token | `theme.spec`: two themes, one unchanged report, computed styles differ; printed PDFs differ in page size and margins | `docs/evidence/theme/screen.json`, `print.json`; screenshots 13, 14 |
+| S33 | Get latest styling, Get latest all | `ThemeTests`: applies a changed theme without fetching or parsing any document; unchanged; Get latest all checks content and styling independently | `theme.spec`: Get latest styling changes the styling without fetching any document | — |
+| S34 | A theme is data, refused whole when unsafe | `ThemeTests`: 12 validator tests (selectors, imports, URLs, unknown tokens, types, cycles, size); invalid newer theme keeps the last valid one; an address cannot name a theme outside the approved source | `theme.spec`: hostile theme refused under the unchanged CSP; the address cannot supply CSS | — |
+| S35 | No visual literal outside the token layer | — | — | CI "Token hygiene" self-test and check; `tools/token-inventory.mjs --check` |
 
 Additional browser checks: startup is never blank (screenshot 00), rate
 limiting is explained, axe has no serious violations on cover and document,

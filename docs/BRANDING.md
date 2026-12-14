@@ -25,6 +25,36 @@ There is one definition and one mapping. No colour, font or spacing value appear
 
 **Helix Note has no approved mark** (blocker B-003). The design-system logo catalogue approves only the Echelon Foundry and Signal marks. Textus therefore shows the text wordmark "HelixNote" with the Echelon Foundry parent mark and the line "Created by HelixNote, an Echelon Foundry initiative". No Helix artwork has been drawn or adapted. The review notes that a reader may take the parent mark for a Helix logo (V-04 in the [visual review](evidence/VISUAL-REVIEW.md)); the remedy is an approved mark, not an invented one.
 
+## Themes: changing styling without a deployment
+
+A brand is a trusted identity built into Textus. A **theme** is a file of token values that Textus reads at run time, so it can be edited at any moment with no build.
+
+To use one, name it after the brand:
+
+```yaml
+report:
+  brand: helix-note@clinic-warm
+```
+
+or add `&brand=helix-note@clinic-warm` to a directory report's address. The name selects `themes/clinic-warm/variables.css` in the approved theme source. The file holds custom-property definitions and nothing else:
+
+```css
+:root {
+  --forma-color-accent-primary: #8a3b12;
+  --forma-layout-measure: 38rem;
+}
+@media print {
+  :root {
+    --ef-print-page-size: A4;
+    --ef-print-page-margin: 1in;
+  }
+}
+```
+
+After editing the file, open the report's **Status** page and press **Get latest styling**. The new values apply to reading, the combined report and print at once; no document is fetched again. If the file has a mistake (an unknown token, a selector, a URL), none of it is applied, the previous styling stays, and the Status page lists what is wrong.
+
+Which tokens exist, what a theme may contain, and what is not built yet (theme-supplied logos and fonts, a separate theme repository per report, pinning a theme in a snapshot) are in [the token contract](architecture/TOKEN-CONTRACT.md) and [the token inventory](architecture/TOKEN-INVENTORY.md). The two themes shipped, `clinic-warm` and `ledger-cool`, are fictional test themes.
+
 ## Adding a brand
 
 A brand needs an approved Forma brand stylesheet. Everything else is identity text.
