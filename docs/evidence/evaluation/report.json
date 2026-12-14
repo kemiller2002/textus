@@ -1,0 +1,235 @@
+{
+  "meta": {
+    "at": "2026-12-14T00:24:13.099Z",
+    "site": "site-dist",
+    "browser": "158.0.8127.88"
+  },
+  "overall": 100,
+  "counts": {
+    "fail": 0,
+    "warn": 0,
+    "info": 3
+  },
+  "results": [
+    {
+      "id": "startup",
+      "title": "Startup and loading",
+      "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
+      "metrics": {
+        "firstContentfulPaintMs": 212,
+        "engineReadyMs": 2406,
+        "coverMs": 2831,
+        "allDocumentsMs": 3513,
+        "uncompressedCoverMs": 5419,
+        "highLatencyCoverMs": 2330,
+        "unthrottledEngineMs": 465,
+        "startupPlaceholderShown": true
+      },
+      "findings": [],
+      "ms": 14252,
+      "score": 100
+    },
+    {
+      "id": "payload",
+      "title": "Payload",
+      "description": "Bytes the site itself serves for a cold report open, raw and gzip-estimated (GitHub Pages compresses text), and the largest files.",
+      "metrics": {
+        "requests": 61,
+        "rawKiB": 5754,
+        "gzipKiB": 2336,
+        "frameworkGzipKiB": 2092,
+        "cssGzipKiB": 91,
+        "fontGzipKiB": 110,
+        "largest": [
+          "_framework/dotnet.native.5ljpe9yevl.wasm 487 KiB gz",
+          "_framework/System.Private.CoreLib.2oqly5n69n.wasm 461 KiB gz",
+          "_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz",
+          "_framework/FSharp.Core.u7k3oli3o9.wasm 145 KiB gz",
+          "_framework/Textus.Core.53d2r8ann0.wasm 126 KiB gz",
+          "_framework/System.Text.RegularExpressions.c16m0qhm7l.wasm 116 KiB gz"
+        ]
+      },
+      "findings": [
+        {
+          "severity": "info",
+          "message": "61 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
+        }
+      ],
+      "ms": 1456,
+      "score": 100
+    },
+    {
+      "id": "network",
+      "title": "GitHub request budget",
+      "description": "Requests to GitHub for opening a report, moving between views and refreshing. Unauthenticated readers get 60 API calls an hour, so API calls are the scarce resource.",
+      "metrics": {
+        "openApiCalls": 2,
+        "openRawFetches": 7,
+        "viewSwitchApiCalls": 0,
+        "viewSwitchRawFetches": 2,
+        "reloadApiCalls": 2,
+        "reloadRawFetches": 7
+      },
+      "findings": [
+        {
+          "severity": "info",
+          "message": "2 images or attachments loaded when first shown",
+          "detail": [
+            "floor-plan.png",
+            "photo-ceiling-stain.png"
+          ]
+        },
+        {
+          "severity": "info",
+          "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
+        }
+      ],
+      "ms": 3086,
+      "score": 100
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility (axe, WCAG 2.2 AA)",
+      "description": "axe-core with WCAG 2.0–2.2 A/AA rules on every view, plus best practices reported as warnings.",
+      "metrics": {
+        "viewsChecked": 14,
+        "wcagViolations": 0,
+        "bestPracticeIssues": 0
+      },
+      "findings": [],
+      "ms": 18256,
+      "score": 100
+    },
+    {
+      "id": "layout",
+      "title": "Responsive layout",
+      "description": "Horizontal overflow and elements wider than the viewport at five widths, and WCAG 2.2 target size (24×24 CSS px) on touch widths.",
+      "metrics": {
+        "combinations": 30,
+        "overflowing": 0,
+        "smallTargetViews": 0
+      },
+      "findings": [],
+      "ms": 21749,
+      "score": 100
+    },
+    {
+      "id": "navigation",
+      "title": "Navigation responsiveness",
+      "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
+      "metrics": {
+        "documentSwitchP50Ms": 32,
+        "documentSwitchMaxMs": 37,
+        "combinedSwitchMs": 50,
+        "samples": [
+          37,
+          23,
+          31,
+          32,
+          33,
+          29
+        ]
+      },
+      "findings": [],
+      "ms": 1486,
+      "score": 100
+    },
+    {
+      "id": "scale",
+      "title": "Scale (60 documents)",
+      "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
+      "metrics": {
+        "markdownKiB": 1414,
+        "coverMs": 982,
+        "allDocumentsMs": 3368,
+        "documentSwitchMedianMs": 40,
+        "documentSwitchSamples": [
+          52,
+          40,
+          37,
+          36
+        ],
+        "combinedViewMs": 734,
+        "combinedDomNodes": 14786,
+        "combinedToDocumentMs": 48,
+        "jsHeapMiB": 10
+      },
+      "findings": [],
+      "ms": 4380,
+      "score": 100
+    },
+    {
+      "id": "integrity",
+      "title": "Content integrity",
+      "description": "In the combined view: unique ids, every in-page link has a target, images have text alternatives, new-window links are isolated, and the projection stays semantic (no inline styles).",
+      "metrics": {
+        "elementsWithIds": 48,
+        "inPageLinks": 1,
+        "routeLinks": 60,
+        "headingLevelSkips": 0
+      },
+      "findings": [],
+      "ms": 1570,
+      "score": 100
+    },
+    {
+      "id": "hygiene",
+      "title": "Runtime hygiene",
+      "description": "Console errors and warnings, uncaught exceptions, Content-Security-Policy violations and failed requests across every view.",
+      "metrics": {
+        "consoleMessages": 0,
+        "pageErrors": 0,
+        "cspViolations": 0,
+        "failedRequests": 0,
+        "ownErrors": 0
+      },
+      "findings": [],
+      "ms": 6873,
+      "score": 100
+    },
+    {
+      "id": "print",
+      "title": "Print (Folio)",
+      "description": "Formal print of the incomplete fixture report must be blocked. The Findings document printed to PDF by Chromium: interface chrome hidden, no text past the page margins (measured in the PDF with pdftotext), page count and time to produce.",
+      "metrics": {
+        "completeReportBlocked": true,
+        "pdfPages": 4,
+        "pageSizePt": "612×792",
+        "leftMarginPt": 50,
+        "rightMarginPt": 50,
+        "pdfKiB": 304,
+        "pdfMs": 47,
+        "visibleChromeElements": 0
+      },
+      "findings": [],
+      "ms": 2162,
+      "score": 100
+    },
+    {
+      "id": "keyboard",
+      "title": "Keyboard",
+      "description": "The first Tab reaches a skip link that moves focus to the main content, and focus is visible.",
+      "metrics": {
+        "firstFocus": "Skip to content",
+        "focusIndicator": true,
+        "skipLandsInMain": true
+      },
+      "findings": [],
+      "ms": 1607,
+      "score": 100
+    },
+    {
+      "id": "brand",
+      "title": "Brand hygiene (static)",
+      "description": "Textus CSS uses Forma/Folio tokens, not literal colours or font names, so a brand change needs no CSS change. F# view code emits no inline styles.",
+      "metrics": {
+        "stylesheets": 4,
+        "literalValues": 0,
+        "inlineStyleSites": 0
+      },
+      "findings": [],
+      "ms": 2,
+      "score": 100
+    }
+  ]
+}

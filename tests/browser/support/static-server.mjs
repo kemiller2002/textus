@@ -3,6 +3,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
+import { gzipSync } from "node:zlib";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
@@ -10,7 +11,10 @@ const TYPES = {
   ".woff2": "font/woff2", ".dat": "application/octet-stream", ".txt": "text/plain",
 };
 
-export const serve = ({ root, base = "/", port = 0 }) =>
+const COMPRESSIBLE = /^(text\/|application\/(json|wasm|octet-stream)|image\/svg)/;
+
+/** With `compress`, gzip responses the way a CDN does when the client accepts it. */
+export const serve = ({ root, base = "/", port = 0, compress = false }) =>
   new Promise((resolve) => {
     const server = createServer(async (request, response) => {
       const url = new URL(request.url, "http://localhost");
@@ -20,8 +24,10 @@ export const serve = ({ root, base = "/", port = 0 }) =>
       try {
         if ((await stat(file)).isDirectory()) file = join(file, "index.html");
         const body = await readFile(file);
-        response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
-        response.end(body);
+        const type = TYPES[extname(file)] ?? "application/octet-stream";
+        const gzip = compress && COMPRESSIBLE.test(type) && /\bgzip\b/.test(request.headers["accept-encoding"] ?? "");
+        response.writeHead(200, { "content-type": type, "cache-control": "no-store", ...(gzip ? { "content-encoding": "gzip", vary: "accept-encoding" } : {}) });
+        response.end(gzip ? gzipSync(body) : body);
       } catch {
         response.writeHead(404, { "content-type": "text/plain" }).end("Not found");
       }

@@ -7,6 +7,15 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <PublishTrimmed>true</PublishTrimmed>
     <WasmEnableWebcil>true</WasmEnableWebcil>
+    <!-- Trim every assembly, not only those marked trimmable, and drop runtime
+         features the reader never uses. The browser suite guards behaviour. -->
+    <TrimMode>full</TrimMode>
+    <InvariantTimezone>true</InvariantTimezone>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <EventSourceSupport>false</EventSourceSupport>
+    <DebuggerSupport>false</DebuggerSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
     <!-- FSharp.Core ships trim substitutions for resources it no longer embeds;
          those linker notices are not application warnings. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>

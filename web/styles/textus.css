@@ -117,6 +117,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    padding-block: var(--forma-space-1);
   }
 
   .tx-masthead__title:hover { color: var(--forma-color-text-heading); }
@@ -306,7 +307,11 @@
     color: var(--forma-color-text-secondary);
   }
 
-  .tx-original-link { font-size: var(--forma-type-size-small, var(--forma-primitive-font-size-sm)); }
+  .tx-original-link {
+    display: inline-block;
+    padding-block: var(--forma-space-1);
+    font-size: var(--forma-type-size-small, var(--forma-primitive-font-size-sm));
+  }
 
   .tx-code {
     overflow-x: auto;
@@ -528,7 +533,11 @@
     font-size: var(--forma-type-size-small, var(--forma-primitive-font-size-sm));
   }
 
-  .tx-combined-toc > ol > li > ol a { color: var(--forma-color-text-secondary); }
+  .tx-combined-toc > ol > li > ol a {
+    display: inline-block;
+    padding-block: var(--forma-space-1);
+    color: var(--forma-color-text-secondary);
+  }
 
   /* --------------------------------------------------------- combined view */
 

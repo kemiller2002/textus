@@ -17,4 +17,4 @@
 |---|---|---|---|
 | U-001 | Limen 0.9.1 | No nested/rich content projection | Governed adapter (D-002) |
 | U-002 | Folio 0.4.3 | No P1 page-number adapter | `@page` margin boxes (D-003) |
-| U-003 | Folio 0.4.3 | `@page { size: var(--ef-print-page-size) }` — custom properties are not valid in `@page` descriptors, so browsers ignore it and use the reader's chosen paper size | None needed for Textus; recorded for Folio |
+| ~~U-003~~ | Folio 0.4.3 | **Withdrawn.** This row said `@page { size: var(--ef-print-page-size) }` is ignored by browsers. Measured with `tools/evaluate.mjs` and `pdfinfo`, Chromium applies both `size` and `margin` from custom properties (Letter, 0.7 in). Other engines are untested. | — |

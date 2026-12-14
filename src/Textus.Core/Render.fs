@@ -175,7 +175,9 @@ let rec block (ctx: Context) (node: Block) : Node list =
 
         match ctx.Mode with
         | Mode.Print -> [ el "ef-print-code" [] [ pre ] ]
-        | Mode.Screen -> [ pre ]
+        | Mode.Screen ->
+            // Long lines scroll horizontally; a tab stop lets keyboard users scroll them.
+            [ el "pre" [ cls "tx-code"; attr "tabindex" "0" ] [ el "code" (lang |> Option.map (attr "data-language") |> Option.toList) [ text code ] ] ]
     | Block.Table (alignments, header, rows) ->
         let alignAttr i =
             match List.tryItem i alignments with
@@ -240,7 +242,11 @@ let footnotes (ctx: Context) (notes: Footnote list) : Node list =
         let heading = el "p" [ cls "tx-footnotes-heading" ] [ text "Notes" ]
 
         match ctx.Mode with
-        | Mode.Screen -> [ el "section" [ cls "tx-footnotes"; attr "aria-label" "Footnotes" ] [ heading; list ] ]
+        | Mode.Screen ->
+            // Each document's notes are their own landmark, named after the
+            // document so landmarks stay distinguishable in the combined view.
+            let title, _ = displayTitle ctx.Occurrence
+            [ el "section" [ cls "tx-footnotes"; attr "aria-label" $"Notes to {title}" ] [ heading; list ] ]
         | Mode.Print -> [ el "ef-print-note" [ cls "tx-footnotes" ] [ heading; list ] ]
 
 /// The source content of one document. A generated title heading is added

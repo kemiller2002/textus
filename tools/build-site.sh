@@ -13,8 +13,9 @@ dotnet publish src/Textus.Wasm/Textus.Wasm.csproj -c "$CONFIG" -o artifacts/wasm
 
 mkdir -p "$OUT"/vendor/{limen,forma/brands,folio,echelon} "$OUT"/brand-assets/echelon-foundry "$OUT"/styles
 cp -R artifacts/wasm/wwwroot/_framework "$OUT"/_framework
-# The browser loads uncompressed assets from Pages; keep the payload small.
-find "$OUT"/_framework -name '*.gz' -delete
+# The loader fetches the plain files and the host compresses them in transit;
+# precompressed copies are never requested.
+find "$OUT"/_framework \( -name '*.gz' -o -name '*.br' \) -delete
 
 M=node_modules/@echelon-foundry
 cp -R $M/limen/dist/. "$OUT"/vendor/limen/
@@ -29,6 +30,7 @@ cp $M/echelon-theme/logos/echelon-foundry/mark.svg "$OUT"/brand-assets/echelon-f
 cp web/index.html web/main.js web/tree-adapter.js "$OUT"/
 cp web/styles/*.css "$OUT"/styles/
 cp web/404.html "$OUT"/404.html 2>/dev/null || true
+node tools/preload.mjs "$OUT"
 # GitHub Pages runs Jekyll by default, which drops _framework/.
 touch "$OUT"/.nojekyll
 

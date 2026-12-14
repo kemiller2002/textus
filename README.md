@@ -23,7 +23,25 @@ tools/fetch-dotnet-deps.sh          # pinned Limen packages, checksum-verified
 dotnet test tests/Textus.Tests      # F# unit and engine scenario tests
 tools/build-site.sh                 # publishes WASM and assembles site-dist/
 npx playwright test --trace off     # browser tests against site-dist under /textus/
+node tools/evaluate.mjs             # scored evaluation of the built site
 ```
+
+`tools/evaluate.mjs` drives the real WebAssembly build in Chromium against the synthetic report and scores it on:
+
+- startup, under four network profiles;
+- payload size;
+- GitHub request budget;
+- accessibility (axe, WCAG 2.2 AA, including the dark scheme and error states);
+- responsive layout and touch targets at five widths;
+- navigation speed;
+- a 60-document scale test;
+- content integrity;
+- runtime errors and CSP violations;
+- print, with PDF margins measured using `pdftotext`;
+- keyboard access;
+- brand-token hygiene.
+
+It writes `docs/evidence/evaluation/report.md` and `report.json`. With `--strict` it exits non-zero on any failing finding, and CI runs it that way. `--only startup,scale` runs a subset.
 
 The synthetic report lives in [`examples/helix-note-synthetic`](examples/helix-note-synthetic). Its configuration (`textus.report.yaml`) is read at runtime from GitHub; editing it or the documents on `main` changes the live report without rebuilding the site.
 
