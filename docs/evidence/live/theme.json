@@ -1,0 +1,115 @@
+{
+  "when": "2026-12-14T12:45:13.248Z",
+  "site": "https://textus.echelonfoundry.com/",
+  "results": [
+    {
+      "theme": "clinic-warm",
+      "revision": "0ac9c40ad6d44838b1d31d4910da62f5cda9c187",
+      "screen": {
+        "proseFontSize": "18px",
+        "articleWidth": 448,
+        "headingColour": "rgb(59, 29, 10)",
+        "surface": "rgb(251, 246, 238)",
+        "inlineStyles": 0
+      },
+      "print": {
+        "pageCount": 23,
+        "width": 595,
+        "height": 842,
+        "leftEdge": 72
+      },
+      "checks": [
+        {
+          "name": "the theme file came from the approved source at a resolved commit",
+          "pass": true,
+          "detail": "https://raw.githubusercontent.com/kemiller2002/textus/0ac9c40ad6d44838b1d31d4910da62f5cda9c187/themes/clinic-warm/variables.css"
+        },
+        {
+          "name": "reading text has the theme's size",
+          "pass": true,
+          "detail": "18px"
+        },
+        {
+          "name": "no inline styles",
+          "pass": true,
+          "detail": "0"
+        },
+        {
+          "name": "Get latest styling asked GitHub for the theme revision and fetched no document",
+          "pass": true,
+          "detail": "https://api.github.com/repos/kemiller2002/textus/commits/HEAD"
+        },
+        {
+          "name": "the printed page has the theme's size",
+          "pass": true,
+          "detail": "595 x 842 pt"
+        },
+        {
+          "name": "the printed margin is the theme's",
+          "pass": true,
+          "detail": "72 pt"
+        },
+        {
+          "name": "only GET requests were made",
+          "pass": true,
+          "detail": "GET"
+        }
+      ]
+    },
+    {
+      "theme": "ledger-cool",
+      "revision": "0ac9c40ad6d44838b1d31d4910da62f5cda9c187",
+      "screen": {
+        "proseFontSize": "15px",
+        "articleWidth": 557,
+        "headingColour": "rgb(11, 42, 51)",
+        "surface": "rgb(243, 248, 249)",
+        "inlineStyles": 0
+      },
+      "print": {
+        "pageCount": 17,
+        "width": 612,
+        "height": 792,
+        "leftEdge": 36
+      },
+      "checks": [
+        {
+          "name": "the theme file came from the approved source at a resolved commit",
+          "pass": true,
+          "detail": "https://raw.githubusercontent.com/kemiller2002/textus/0ac9c40ad6d44838b1d31d4910da62f5cda9c187/themes/ledger-cool/variables.css"
+        },
+        {
+          "name": "reading text has the theme's size",
+          "pass": true,
+          "detail": "15px"
+        },
+        {
+          "name": "no inline styles",
+          "pass": true,
+          "detail": "0"
+        },
+        {
+          "name": "Get latest styling asked GitHub for the theme revision and fetched no document",
+          "pass": true,
+          "detail": "https://api.github.com/repos/kemiller2002/textus/commits/HEAD"
+        },
+        {
+          "name": "the printed page has the theme's size",
+          "pass": true,
+          "detail": "612 x 792 pt"
+        },
+        {
+          "name": "the printed margin is the theme's",
+          "pass": true,
+          "detail": "36 pt"
+        },
+        {
+          "name": "only GET requests were made",
+          "pass": true,
+          "detail": "GET"
+        }
+      ]
+    }
+  ],
+  "failed": []
+}

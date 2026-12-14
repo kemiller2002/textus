@@ -1,6 +1,6 @@
 {
   "meta": {
-    "at": "2026-12-14T04:18:08.680Z",
+    "at": "2026-12-14T12:47:40.827Z",
     "site": "site-dist",
     "browser": "158.0.8127.88"
   },
@@ -8,7 +8,7 @@
   "counts": {
     "fail": 0,
     "warn": 0,
-    "blocked": 1,
+    "blocked": 0,
     "info": 3
   },
   "categories": [
@@ -36,8 +36,8 @@
         {
           "id": "TXT-037",
           "gate": "unmet",
-          "note": "Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate non-gating job runs the browser tests in Firefox (34 pass, 7 PDF tests skipped) and WebKit (32 pass, 7 skipped, 2 fail). Both WebKit failures are the contents rail: it is painted and looks correct, but it is the forced-open content of a closed disclosure and WebKit reports it as not visible, so whether Safari exposes it to assistive technology is unverified. No deployment smoke test because nothing is deployed.",
-          "next": "Make the wide-screen contents rail a really open disclosure (or a plain list) and re-run WebKit; make the job gating once green; smoke test after B-004."
+          "note": "Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate job runs the browser tests in Firefox and WebKit: 35 pass in each, 7 PDF tests skipped in each. It has been green once and does not gate yet. No deployment smoke test because nothing is deployed.",
+          "next": "Make the cross-browser job required after a second green run (D-019); smoke test after B-004."
         },
         {
           "id": "TXT-038",
@@ -392,23 +392,11 @@
       "id": "deployment",
       "title": "Deployment readiness",
       "status": "blocked",
-      "score": 43,
+      "score": 64,
       "measured": 100,
-      "p0Met": 0,
+      "p0Met": 2,
       "p0Total": 7,
       "open": [
-        {
-          "id": "TXT-018",
-          "gate": "blocked",
-          "note": "Hash routes, reload, back/forward tested under /textus/ locally. Never exercised on the real Pages origin.",
-          "next": "Owner enables Pages (B-004); then run the live smoke test."
-        },
-        {
-          "id": "TXT-032",
-          "gate": "blocked",
-          "note": "Workflow builds and tests the shell; the deploy step fails because Pages is not enabled.",
-          "next": "Owner: Settings > Pages > Source: GitHub Actions, then re-run 'Deploy public shell to GitHub Pages' (B-004)."
-        },
         {
           "id": "TXT-044",
           "gate": "blocked",
@@ -418,8 +406,8 @@
         {
           "id": "TXT-078",
           "gate": "blocked",
-          "note": "A one-step quickstart is documented (MAKING-A-REPORT.md) and the phone workflow is tested against the built shell. There is no deployed example to run, and no protected directory example.",
-          "next": "Owner enables Pages (B-004)."
+          "note": "A one-step quickstart is documented (MAKING-A-REPORT.md), and it works on the deployed site at an iPhone viewport against real GitHub. There is no protected directory example.",
+          "next": "Protected host and sign-in (B-001, B-007)."
         },
         {
           "id": "TXT-079",
@@ -430,14 +418,14 @@
         {
           "id": "TXT-088",
           "gate": "blocked",
-          "note": "The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site.",
+          "note": "The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). The same checks pass on the deployed site (docs/evidence/live/result.md). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site.",
           "next": "Owner provides two synthetic content repositories (B-011) and enables Pages (B-004)."
         },
         {
           "id": "TXT-116",
           "gate": "blocked",
-          "note": "The sequence is demonstrated against the GitHub double with the real WASM build: edit only the theme file, Get latest styling, computed styles and PDF change, no content request, same address. Not demonstrated on a deployed shell, with a separate theme repository, through mobile settings, or with theme assets.",
-          "next": "Pages (B-004); registry (B-012); approved theme repository (B-013)."
+          "note": "On the deployed shell, against real GitHub, one unchanged report takes two themes from the theme source at a resolved commit; reading text, page size and margins follow the theme, and Get latest styling asks only for the theme revision. Not demonstrated: a separate theme repository, editing through mobile settings, theme assets.",
+          "next": "Registry (B-012); approved theme repository (B-013)."
         }
       ],
       "checks": [
@@ -482,17 +470,17 @@
       "title": "Startup and loading",
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
-        "firstContentfulPaintMs": 252,
-        "engineReadyMs": 2487,
-        "coverMs": 2695,
-        "allDocumentsMs": 3632,
-        "uncompressedCoverMs": 5757,
-        "highLatencyCoverMs": 2483,
-        "unthrottledEngineMs": 535,
+        "firstContentfulPaintMs": 224,
+        "engineReadyMs": 2498,
+        "coverMs": 2642,
+        "allDocumentsMs": 3544,
+        "uncompressedCoverMs": 5696,
+        "highLatencyCoverMs": 2206,
+        "unthrottledEngineMs": 496,
         "startupPlaceholderShown": true
       },
       "findings": [],
-      "ms": 15117,
+      "ms": 14651,
       "score": 100
     },
     {
@@ -502,7 +490,7 @@
       "description": "Bytes the site itself serves for a cold report open, raw and gzip-estimated (GitHub Pages compresses text), and the largest files.",
       "metrics": {
         "requests": 62,
-        "rawKiB": 5983,
+        "rawKiB": 5984,
         "gzipKiB": 2421,
         "frameworkGzipKiB": 2173,
         "cssGzipKiB": 93,
@@ -522,7 +510,7 @@
           "message": "62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1511,
+      "ms": 1406,
       "score": 100
     },
     {
@@ -552,7 +540,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3375,
+      "ms": 3185,
       "score": 100
     },
     {
@@ -566,7 +554,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 19674,
+      "ms": 18808,
       "score": 100
     },
     {
@@ -580,7 +568,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 23061,
+      "ms": 22237,
       "score": 100
     },
     {
@@ -589,20 +577,20 @@
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 31,
-        "documentSwitchMaxMs": 35,
-        "combinedSwitchMs": 69,
+        "documentSwitchP50Ms": 32,
+        "documentSwitchMaxMs": 33,
+        "combinedSwitchMs": 78,
         "samples": [
-          35,
-          22,
-          34,
-          29,
-          28,
-          31
+          33,
+          30,
+          33,
+          32,
+          30,
+          30
         ]
       },
       "findings": [],
-      "ms": 1776,
+      "ms": 1490,
       "score": 100
     },
     {
@@ -612,22 +600,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1166,
-        "allDocumentsMs": 4099,
-        "documentSwitchMedianMs": 47,
+        "coverMs": 1114,
+        "allDocumentsMs": 3876,
+        "documentSwitchMedianMs": 45,
         "documentSwitchSamples": [
-          60,
-          47,
-          46,
+          53,
+          40,
+          42,
           45
         ],
-        "combinedViewMs": 897,
+        "combinedViewMs": 784,
         "combinedDomNodes": 14790,
-        "combinedToDocumentMs": 63,
+        "combinedToDocumentMs": 50,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 5316,
+      "ms": 4938,
       "score": 100
     },
     {
@@ -636,8 +624,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 1099,
-        "queryMs": 74,
+        "allDocumentsSearchedMs": 1389,
+        "queryMs": 56,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -645,7 +633,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 1349,
+      "ms": 1572,
       "score": 100
     },
     {
@@ -660,7 +648,7 @@
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 1816,
+      "ms": 1622,
       "score": 100
     },
     {
@@ -678,7 +666,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 2124,
+      "ms": 1894,
       "score": 100
     },
     {
@@ -694,7 +682,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 7307,
+      "ms": 6999,
       "score": 100
     },
     {
@@ -709,11 +697,11 @@
         "leftMarginPt": 50,
         "rightMarginPt": 50,
         "pdfKiB": 298,
-        "pdfMs": 53,
+        "pdfMs": 44,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2607,
+      "ms": 2247,
       "score": 100
     },
     {
@@ -725,13 +713,13 @@
         "documents": 9,
         "pdfPages": 19,
         "pdfKiB": 293,
-        "pdfMs": 166,
+        "pdfMs": 132,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 2043,
+      "ms": 1946,
       "score": 100
     },
     {
@@ -745,7 +733,7 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1629,
+      "ms": 1553,
       "score": 100
     },
     {
@@ -762,33 +750,28 @@
         "staleExceptions": 0
       },
       "findings": [],
-      "ms": 30,
+      "ms": 26,
       "score": 100
     },
     {
       "id": "deployment",
       "category": "deployment",
       "title": "Live public deployment",
-      "description": "Whether the public shell is actually being served at https://kemiller2002.github.io/textus/. This check reads the live address; it does not deploy anything. If the address cannot be reached from where the evaluation runs, the result is recorded as not verified rather than as a pass.",
+      "description": "Whether the public shell is actually being served at https://textus.echelonfoundry.com/. This check reads the live address; it does not deploy anything. If the address cannot be reached from where the evaluation runs, the result is recorded as not verified rather than as a pass.",
       "metrics": {
-        "url": "https://kemiller2002.github.io/textus/",
-        "httpStatus": 404,
-        "servesTextusShell": false
+        "url": "https://textus.echelonfoundry.com/",
+        "httpStatus": 200,
+        "servesTextusShell": true
       },
-      "findings": [
-        {
-          "severity": "blocked",
-          "message": "The public shell is not deployed: the Pages address returns 404. The owner must enable GitHub Pages (Settings > Pages > Source: GitHub Actions) and re-run the deploy workflow (B-004)."
-        }
-      ],
-      "ms": 569,
+      "findings": [],
+      "ms": 243,
       "score": 100
     }
   ],
   "readiness": {
     "ready": false,
     "verdict": "NOT READY FOR PRODUCTION",
-    "p0Met": 58,
+    "p0Met": 60,
     "p0Total": 113,
     "unmet": [
       "TXT-004",
@@ -825,8 +808,6 @@
     ],
     "blocked": [
       "TXT-002",
-      "TXT-018",
-      "TXT-032",
       "TXT-033",
       "TXT-044",
       "TXT-045",

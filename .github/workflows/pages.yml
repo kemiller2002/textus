@@ -1,13 +1,14 @@
 name: Deploy public shell to GitHub Pages
 
 # The shell is redeployed only when Textus itself changes. Report sources
-# (examples/**) and documentation are read at runtime, so editing them never
+# (examples/**), themes (themes/**) and documentation are read at runtime, so editing them never
 # requires a deployment.
 on:
   push:
     branches: [main]
     paths-ignore:
       - "examples/**"
+      - "themes/**"
       - "docs/**"
       - "**/*.md"
   workflow_dispatch:

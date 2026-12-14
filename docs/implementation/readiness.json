@@ -216,12 +216,11 @@
    "id": "TXT-018",
    "priority": "P0",
    "category": "deployment",
-   "status": "tested",
-   "gate": "blocked",
+   "status": "verified",
+   "gate": "met",
    "files": "`App/Route.fs`, `Engine/Dispatch.fs`",
    "evidence": "Route tests; browser S06 (direct URL, reload, back/forward)",
-   "note": "Hash routes, reload, back/forward tested under /textus/ locally. Never exercised on the real Pages origin.",
-   "next": "Owner enables Pages (B-004); then run the live smoke test."
+   "note": "Hash routes, reload and back/forward are tested against the built shell. On the deployed site a pasted address, a direct report link and a link with no branch each open the right report (tools/verify-real-github.mjs --site)."
   },
   {
    "id": "TXT-019",
@@ -359,12 +358,11 @@
    "id": "TXT-032",
    "priority": "P0",
    "category": "deployment",
-   "status": "blocked",
-   "gate": "blocked",
+   "status": "verified",
+   "gate": "met",
    "files": "`.github/workflows/pages.yml`, `tools/build-site.sh`",
-   "evidence": "Local `/textus/` base-path server in browser tests",
-   "note": "Workflow builds and tests the shell; the deploy step fails because Pages is not enabled.",
-   "next": "Owner: Settings > Pages > Source: GitHub Actions, then re-run 'Deploy public shell to GitHub Pages' (B-004)."
+   "evidence": "[DEPLOYMENT-VERIFICATION.md](../evidence/DEPLOYMENT-VERIFICATION.md); `docs/evidence/live/result.md`, `theme.md`; evaluation check `deployment`",
+   "note": "The deploy workflow publishes the shell to GitHub Pages, served at https://textus.echelonfoundry.com/ (kemiller2002.github.io/textus/ redirects there). The deployed shell was verified against real GitHub: three directories, and two runtime themes. Theme and example changes do not trigger a deployment."
   },
   {
    "id": "TXT-033",
@@ -838,8 +836,8 @@
    "gate": "blocked",
    "files": "`docs/MAKING-A-REPORT.md`",
    "evidence": "directory.spec phone test (local build); real GitHub run on an iPhone viewport",
-   "note": "A one-step quickstart is documented (MAKING-A-REPORT.md) and the phone workflow is tested against the built shell. There is no deployed example to run, and no protected directory example.",
-   "next": "Owner enables Pages (B-004)."
+   "note": "A one-step quickstart is documented (MAKING-A-REPORT.md), and it works on the deployed site at an iPhone viewport against real GitHub. There is no protected directory example.",
+   "next": "Protected host and sign-in (B-001, B-007)."
   },
   {
    "id": "TXT-079",
@@ -947,7 +945,7 @@
    "gate": "blocked",
    "files": "`tools/verify-real-github.mjs`",
    "evidence": "`docs/evidence/real-github/result.md` (3 real public directories, run by hand)",
-   "note": "The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site.",
+   "note": "The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). The same checks pass on the deployed site (docs/evidence/live/result.md). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site.",
    "next": "Owner provides two synthetic content repositories (B-011) and enables Pages (B-004)."
   },
   {
@@ -1251,8 +1249,8 @@
    "gate": "blocked",
    "files": "`tests/browser/theme.spec.mjs`",
    "evidence": "theme.spec (provider double only)",
-   "note": "The sequence is demonstrated against the GitHub double with the real WASM build: edit only the theme file, Get latest styling, computed styles and PDF change, no content request, same address. Not demonstrated on a deployed shell, with a separate theme repository, through mobile settings, or with theme assets.",
-   "next": "Pages (B-004); registry (B-012); approved theme repository (B-013)."
+   "note": "On the deployed shell, against real GitHub, one unchanged report takes two themes from the theme source at a resolved commit; reading text, page size and margins follow the theme, and Get latest styling asks only for the theme revision. Not demonstrated: a separate theme repository, editing through mobile settings, theme assets.",
+   "next": "Registry (B-012); approved theme repository (B-013)."
   },
   {
    "id": "TXT-117",

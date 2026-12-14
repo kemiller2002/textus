@@ -1,0 +1,210 @@
+{
+  "when": "2026-12-14T12:44:39.662Z",
+  "results": [
+    {
+      "name": "owner-documents",
+      "describe": "A directory of ordinary project documents on the default branch, pasted as a GitHub address",
+      "owner": "kemiller2002",
+      "repository": "textus",
+      "ref": "main",
+      "directory": "docs/requirements",
+      "address": "https://github.com/kemiller2002/textus/tree/main/docs/requirements",
+      "brand": "Textus",
+      "search": "directory",
+      "device": "iPhone 13",
+      "commit": "0ac9c40ad6d44838b1d31d4910da62f5cda9c187",
+      "documents": 6,
+      "firstVisibleMs": 1823,
+      "githubRequests": 8,
+      "apiRequests": 2,
+      "pdf": {
+        "pages": 32,
+        "words": 9647
+      },
+      "checks": [
+        {
+          "name": "every Markdown file GitHub lists is in the report",
+          "pass": true,
+          "detail": "6 listed, 6 expected"
+        },
+        {
+          "name": "the address names the directory and nothing private",
+          "pass": true,
+          "detail": "#/report?gh=kemiller2002%2Ftextus&ref=main&dir=docs%2Frequirements&brand=textus"
+        },
+        {
+          "name": "the commit shown is the one GitHub reports",
+          "pass": true,
+          "detail": "Revision 0ac9c40 (latest on main)"
+        },
+        {
+          "name": "the combined view holds every document once",
+          "pass": true,
+          "detail": "6 sections"
+        },
+        {
+          "name": "the combined view does not scroll sideways",
+          "pass": true,
+          "detail": "0px"
+        },
+        {
+          "name": "search for \"directory\" finds matches in the real documents",
+          "pass": true,
+          "detail": "18 matches shown; All 6 documents were searched."
+        },
+        {
+          "name": "the print view reaches a stated outcome for the whole report",
+          "pass": true,
+          "detail": "Ready to print: 6 document(s), all content loaded."
+        },
+        {
+          "name": "the PDF has pages and text",
+          "pass": true,
+          "detail": "32 pages, 9647 words"
+        },
+        {
+          "name": "only GET requests reached GitHub",
+          "pass": true,
+          "detail": "8 requests, 0 not GET"
+        }
+      ]
+    },
+    {
+      "name": "branch-with-slash",
+      "describe": "A nested synthetic corpus on a branch whose name contains a slash, so the address is ambiguous until GitHub is asked",
+      "owner": "kemiller2002",
+      "repository": "textus",
+      "ref": "claude/dreamy-bohr-0vv1ib",
+      "directory": "examples/ordinary-markdown-synthetic",
+      "address": "https://github.com/kemiller2002/textus/tree/claude/dreamy-bohr-0vv1ib/examples/ordinary-markdown-synthetic",
+      "brand": "Example Harbor",
+      "search": "gateway",
+      "device": null,
+      "commit": "681e7fee38196eadfa3bcccb5c7e2863afd355db",
+      "documents": 9,
+      "firstVisibleMs": 1813,
+      "githubRequests": 15,
+      "apiRequests": 3,
+      "pdf": {
+        "pages": 19,
+        "words": 3452
+      },
+      "checks": [
+        {
+          "name": "every Markdown file GitHub lists is in the report",
+          "pass": true,
+          "detail": "9 listed, 9 expected"
+        },
+        {
+          "name": "the address names the directory and nothing private",
+          "pass": true,
+          "detail": "#/report?gh=kemiller2002%2Ftextus&ref=claude%2Fdreamy-bohr-0vv1ib&dir=examples%2Fordinary-markdown-synthetic&brand=example-harbor"
+        },
+        {
+          "name": "the commit shown is the one GitHub reports",
+          "pass": true,
+          "detail": "Revision 681e7fe (latest on claude/dreamy-bohr-0vv1ib)"
+        },
+        {
+          "name": "the combined view holds every document once",
+          "pass": true,
+          "detail": "9 sections"
+        },
+        {
+          "name": "the combined view does not scroll sideways",
+          "pass": true,
+          "detail": "0px"
+        },
+        {
+          "name": "search for \"gateway\" finds matches in the real documents",
+          "pass": true,
+          "detail": "5 matches shown; All 9 documents were searched."
+        },
+        {
+          "name": "the print view reaches a stated outcome for the whole report",
+          "pass": true,
+          "detail": "Ready to print: 9 document(s), all content loaded."
+        },
+        {
+          "name": "the PDF has pages and text",
+          "pass": true,
+          "detail": "19 pages, 3452 words"
+        },
+        {
+          "name": "only GET requests reached GitHub",
+          "pass": true,
+          "detail": "15 requests, 0 not GET"
+        }
+      ]
+    },
+    {
+      "name": "default-branch-link",
+      "describe": "A report link that names no branch, so the provider's default branch is used",
+      "owner": "kemiller2002",
+      "repository": "textus",
+      "ref": null,
+      "directory": "docs/implementation",
+      "link": "#/report?gh=kemiller2002/textus&dir=docs%2Fimplementation&brand=textus",
+      "brand": null,
+      "search": "blocker",
+      "device": null,
+      "commit": "0ac9c40ad6d44838b1d31d4910da62f5cda9c187",
+      "documents": 8,
+      "firstVisibleMs": 1617,
+      "githubRequests": 10,
+      "apiRequests": 2,
+      "pdf": {
+        "pages": 61,
+        "words": 16404
+      },
+      "checks": [
+        {
+          "name": "every Markdown file GitHub lists is in the report",
+          "pass": true,
+          "detail": "8 listed, 8 expected"
+        },
+        {
+          "name": "the address names the directory and nothing private",
+          "pass": true,
+          "detail": "#/report?gh=kemiller2002/textus&dir=docs%2Fimplementation&brand=textus"
+        },
+        {
+          "name": "the commit shown is the one GitHub reports",
+          "pass": true,
+          "detail": "Revision 0ac9c40 (latest on the default branch)"
+        },
+        {
+          "name": "the combined view holds every document once",
+          "pass": true,
+          "detail": "8 sections"
+        },
+        {
+          "name": "the combined view does not scroll sideways",
+          "pass": true,
+          "detail": "0px"
+        },
+        {
+          "name": "search for \"blocker\" finds matches in the real documents",
+          "pass": true,
+          "detail": "5 matches shown; All 8 documents were searched."
+        },
+        {
+          "name": "the print view reaches a stated outcome for the whole report",
+          "pass": true,
+          "detail": "Ready to print: 8 document(s), all content loaded."
+        },
+        {
+          "name": "the PDF has pages and text",
+          "pass": true,
+          "detail": "61 pages, 16404 words"
+        },
+        {
+          "name": "only GET requests reached GitHub",
+          "pass": true,
+          "detail": "10 requests, 0 not GET"
+        }
+      ]
+    }
+  ],
+  "failed": []
+}

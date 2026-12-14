@@ -60,7 +60,7 @@ const text = [
   "",
   "| Target | Status | Evidence | Blocker |",
   "|---|---|---|---|",
-  "| Public shell, GitHub Pages (`/textus/`) | blocked | The deploy workflow builds and tests the shell, then `configure-pages` fails; the Pages address returns 404. See [DEPLOYMENT-VERIFICATION.md](../evidence/DEPLOYMENT-VERIFICATION.md). | B-004 |",
+  "| Public shell, GitHub Pages | deployed and verified | Served at `https://textus.echelonfoundry.com/`. Three real directories and two runtime themes verified on the deployed site against real GitHub. See [DEPLOYMENT-VERIFICATION.md](../evidence/DEPLOYMENT-VERIFICATION.md). | — |",
   "| Protected backend | built and tested, not deployed, not usable from a browser | `tests/Textus.Server.Tests`; [PROTECTED-MODE.md](../deployment/PROTECTED-MODE.md); [SECURITY-REVIEW.md](SECURITY-REVIEW.md) SR-002 | B-001, B-002, B-007 |",
   "",
 ].join("\n");

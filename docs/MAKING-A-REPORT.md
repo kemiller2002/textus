@@ -2,7 +2,7 @@
 
 For an author with a phone and a GitHub repository. No terminal, no build, no configuration file.
 
-Until the owner enables GitHub Pages (blocker B-004) there is no public address to open. The steps below are exercised in CI against the built site at an iPhone 13 viewport (`tests/browser/directory.spec.mjs`), and against real GitHub by `tools/verify-real-github.mjs`. When Pages is enabled the address will be `https://kemiller2002.github.io/textus/`.
+Textus is at **https://textus.echelonfoundry.com/**. The steps below are tested in CI at an iPhone 13 viewport (`tests/browser/directory.spec.mjs`) and were checked on that address against real GitHub (`tools/verify-real-github.mjs --site`). Only public repositories can be read; private reports are not available yet.
 
 ## The short version
 
