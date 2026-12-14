@@ -34,6 +34,10 @@ jobs:
           ./tools/fetch-dotnet-deps.sh
       - name: The register a person reads matches the one the evaluation uses
         run: node tools/register.mjs --check
+      - name: Token hygiene (every appearance value resolves through a CSS custom property)
+        run: |
+          node tools/token-hygiene.mjs --self-test
+          node tools/token-hygiene.mjs
       - name: Unit, integration and scenario tests (F#)
         run: dotnet test tests/Textus.Tests --nologo
       - name: Protected server tests

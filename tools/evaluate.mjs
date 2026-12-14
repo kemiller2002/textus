@@ -20,6 +20,7 @@
 //      "blocked" records something only the owner or an upstream release can
 //      change; it does not fail --strict, and it does prevent "ready".
 
+import { checkAll } from "./token-hygiene.mjs";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { gzipSync } from "node:zlib";
@@ -688,31 +689,19 @@ const keyboard = {
   },
 };
 
-/** Static scan: generated markup and Textus CSS must not hardcode brand values. */
+/** Static scan by tools/token-hygiene.mjs: every appearance value resolves through a token. */
 const brand = {
   id: "brand",
   category: "visual",
-  title: "Brand hygiene (static)",
-  description: "Textus CSS uses Forma/Folio tokens, not literal colours or font names, so a brand change needs no CSS change. F# view code emits no inline styles.",
+  title: "Token hygiene (static)",
+  description: "Every appearance-affecting value in Textus-owned CSS resolves through a Forma, Folio or Textus custom property; literals exist only in the token layer. No inline styles, style elements, script-written appearance or styled F# output. A static scan is necessary, not sufficient: computed styles and printed output are checked by the browser tests.",
   run: async () => {
-    const stylesDir = "web/styles";
-    const sheets = readdirSync(stylesDir).filter((f) => f.endsWith(".css"));
-    const literal = sheets.flatMap((file) =>
-      readFileSync(join(stylesDir, file), "utf8").split("\n").flatMap((line, i) => {
-        const code = line.replace(/\/\*.*?\*\//g, "");
-        const stripVars = (text) => { const next = text.replace(/var\([^()]*\)/g, ""); return next === text ? text : stripVars(next); };
-        const values = stripVars(code);
-        const colour = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/.test(values) && !/^\s*--/.test(code);
-        const font = [...code.matchAll(/font-family\s*:\s*([^;}]+)/g)].some(([, value]) => !/^(var\(|inherit|initial|unset)/.test(value.trim()));
-        return colour || font ? [`${file}:${i + 1} ${code.trim().slice(0, 90)}`] : [];
-      }));
-    const fsSources = ["src/Textus.App/Views.fs", "src/Textus.Core/Render.fs", "src/Textus.Core/Html.fs"];
-    const inline = fsSources.flatMap((file) => readFileSync(file, "utf8").split("\n").flatMap((line, i) => (/"style"/.test(line) ? [`${file}:${i + 1}`] : [])));
+    const result = checkAll();
     return {
-      metrics: { stylesheets: sheets.length, literalValues: literal.length, inlineStyleSites: inline.length },
+      metrics: { stylesheets: result.files.css, scripts: result.files.scripts, fsharpFiles: result.files.fsharp, findings: result.findings.length, reviewedExceptions: result.excepted, staleExceptions: result.stale.length },
       findings: [
-        ...literal.map((l) => warn(`Literal colour or font outside a token: ${l}`)),
-        ...(inline.length ? [fail("View code can emit inline styles", inline)] : []),
+        ...result.findings.map((f) => fail(`${f.problem}: ${f.file}:${f.line} ${f.property}: ${f.value}`)),
+        ...result.stale.map((e) => fail(`Stale hygiene exception: ${JSON.stringify(e)}`)),
       ],
     };
   },
