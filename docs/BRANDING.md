@@ -55,6 +55,17 @@ After editing the file, open the report's **Status** page and press **Get latest
 
 Which tokens exist, what a theme may contain, and what is not built yet (theme-supplied logos and fonts, a separate theme repository per report, pinning a theme in a snapshot) are in [the token contract](architecture/TOKEN-CONTRACT.md) and [the token inventory](architecture/TOKEN-INVENTORY.md). The two themes shipped, `clinic-warm` and `ledger-cool`, are fictional test themes.
 
+## Professional report theme
+
+The `professional-report` theme is a neutral professional publication style, not a replacement for the official Helix Note identity. It defines 72 existing public Forma and Folio tokens only: white paper-like surfaces, restrained slate/teal accents, an editorial serif heading face, readable sans-serif body text, a moderated heading scale and Letter print geometry. No new Textus tokens, component rules, remote fonts or external stylesheets are introduced.
+
+- [Runtime theme file](../themes/professional-report/variables.css)
+- [Open the complete synthetic corpus with this theme](https://textus.echelonfoundry.com/#/report?gh=kemiller2002%2Ftextus&ref=main&dir=examples%2Fordinary-markdown-synthetic&brand=helix-note%40professional-report&title=Professional%20report%20preview)
+
+For a configured report, set `report.brand: helix-note@professional-report`. For a public directory address, set `brand=helix-note%40professional-report`. Use **Report status → Get latest styling** to reload revisions without fetching Markdown or rebuilding the shell.
+
+The existing brand defaults and regression fixtures remain unchanged. All 72 distinct token names were checked against the current generated inventory; visual and print acceptance of this specific theme still needs a browser run (desktop, mobile and complete PDF). Forma remains the screen design system, with existing Textus publication-specific composition CSS and Folio for print. This theme does not certify the elimination of all custom composition rules.
+
 ## Adding a brand
 
 A brand needs an approved Forma brand stylesheet. Everything else is identity text.
