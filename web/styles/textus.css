@@ -196,18 +196,25 @@
     align-items: center;
   }
 
-  /* Contents and outline are collapsed disclosures on narrow screens. Where
-     the browser can style a disclosure's content, wide screens show it as an
-     always-open rail; elsewhere the summary stays and the reader opens it. */
+  /* Contents and outline are collapsed disclosures on narrow screens. On
+     wide screens they are always-shown rails: the summary is hidden here and
+     the adapter really opens the disclosure (tree-adapter.js, syncRails), so
+     the content is exposed and not only painted. */
+  @container forma-main (inline-size >= 48rem) {
+    .tx-nav__summary { display: none; }
+  }
+
+  @container forma-main (inline-size >= 62rem) {
+    .tx-outline__disclosure > summary { display: none; }
+  }
+
   @supports selector(::details-content) {
     @container forma-main (inline-size >= 48rem) {
-      .tx-nav__summary { display: none; }
-      .tx-nav__disclosure::details-content { content-visibility: visible; display: contents; }
+      .tx-nav__disclosure::details-content { display: contents; }
     }
 
     @container forma-main (inline-size >= 62rem) {
-      .tx-outline__disclosure > summary { display: none; }
-      .tx-outline__disclosure::details-content { content-visibility: visible; display: contents; }
+      .tx-outline__disclosure::details-content { display: contents; }
     }
   }
 

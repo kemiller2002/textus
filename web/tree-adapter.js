@@ -137,7 +137,7 @@ const patchAttributes = (element, attributes) => {
   const next = new Map(safeAttributes(attributes));
   for (const { name } of Array.from(element.attributes)) {
     // A disclosure the reader opened stays open: that state is theirs.
-    if (name === "open" && element instanceof HTMLDetailsElement) continue;
+    if ((name === "open" || name === RAIL_OPENED) && element instanceof HTMLDetailsElement) continue;
     if (!next.has(name)) element.removeAttribute(name);
   }
   for (const [name, value] of next) {
@@ -228,6 +228,30 @@ const reveal = (slot, target) => {
   return true;
 };
 
+// --- rails -------------------------------------------------------------------
+
+// Contents and outline are disclosures. Where the layout presents one as an
+// always-shown rail it hides the disclosure's summary; the disclosure is then
+// really opened, so its content is visible to the browser and to assistive
+// technology and not merely painted. When the layout returns to a collapsed
+// disclosure, one that was opened here (and not by the reader) closes again.
+const RAIL_OPENED = "data-tx-rail-open";
+
+const syncRails = (root) => {
+  root.querySelectorAll("details[data-tx-disclosure]").forEach((details) => {
+    const summary = details.querySelector(":scope > summary");
+    if (summary === null) return;
+    const isRail = getComputedStyle(summary).display === "none";
+    if (isRail && !details.open) {
+      details.open = true;
+      details.setAttribute(RAIL_OPENED, "");
+    } else if (!isRail && details.hasAttribute(RAIL_OPENED)) {
+      details.open = false;
+      details.removeAttribute(RAIL_OPENED);
+    }
+  });
+};
+
 export const textusDocumentAdapter = defineAdapter({
   id: "textus.document",
   version: 1,
@@ -237,6 +261,8 @@ export const textusDocumentAdapter = defineAdapter({
     let lastPrint = 0;
     let first = true;
     const unwire = wire(slot, emit);
+    const onResize = () => syncRails(slot);
+    window.addEventListener("resize", onResize);
 
     const render = (props) => {
       if (typeof props !== "object" || props === null || !isElement(props.tree)) return;
@@ -252,6 +278,7 @@ export const textusDocumentAdapter = defineAdapter({
       if (typeof brand === "string") document.documentElement.setAttribute("data-forma-brand", brand);
       else document.documentElement.removeAttribute("data-forma-brand");
       applyTheme(props.tree[1]?.["data-tx-theme"]);
+      syncRails(slot);
       if (props.reveal && typeof props.reveal.seq === "number" && props.reveal.seq !== lastReveal) {
         lastReveal = props.reveal.seq;
         pendingReveal = props.reveal.id;
@@ -276,6 +303,7 @@ export const textusDocumentAdapter = defineAdapter({
       update: render,
       unmount: () => {
         unwire();
+        window.removeEventListener("resize", onResize);
         slot.replaceChildren();
       },
     };

@@ -104,6 +104,28 @@ test("S06 direct URLs, reload and browser history", async ({ page, open }) => {
   await expect(page.locator("main h1").first()).toHaveText("Findings");
 });
 
+test("the contents rail is a really open disclosure on wide screens and a collapsed one on a phone", async ({ page, open }) => {
+  await open(reportHash());
+  await loaded(page);
+  const contents = page.locator("details[data-tx-disclosure=contents]");
+  // Wide: open in fact, not merely painted, so every engine and assistive technology sees the links.
+  await expect(contents).toHaveJSProperty("open", true);
+  await expect(page.locator(".tx-nav__summary")).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Report contents" }).getByRole("link", { name: /Executive Summary/ })).toBeVisible();
+  // Narrow: the rail becomes a collapsed disclosure again, which the reader opens.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".tx-nav__summary")).toBeVisible();
+  await expect(contents).toHaveJSProperty("open", false);
+  await page.locator(".tx-nav__summary").click();
+  await expect(contents).toHaveJSProperty("open", true);
+  await expect(page.locator(".tx-nav__list a", { hasText: "Findings" })).toBeVisible();
+  // What the reader opened stays open when the layout changes back and forth.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(contents).toHaveJSProperty("open", true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(contents).toHaveJSProperty("open", true);
+});
+
 test("S07 rapid navigation settles on the last choice", async ({ page, open, github }) => {
   github.delayMs = 150;
   await open(reportHash());
