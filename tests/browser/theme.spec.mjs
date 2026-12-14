@@ -30,7 +30,7 @@ const computed = (page) =>
     const paragraph = style("main p");
     return {
       measureToken: app.getPropertyValue("--forma-layout-measure").trim(),
-      readingWidth: style(".tx-cover__description")?.maxInlineSize ?? null,
+      readingWidth: style(".tx-cover__meta")?.maxInlineSize ?? null,
       headingColour: heading?.color ?? null,
       headingFont: heading?.fontFamily ?? null,
       bodyFontSize: paragraph?.fontSize ?? null,
