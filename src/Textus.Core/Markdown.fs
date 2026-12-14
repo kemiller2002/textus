@@ -19,7 +19,7 @@ type private Block = Textus.Core.Block
 type private Inline = Textus.Core.Inline
 
 let parserName = "markdig"
-let parserVersion = "markdig-1.6.0+textus-2"
+let parserVersion = "markdig-1.6.0+textus-3"
 
 /// The largest Markdown document Textus will parse (bytes of UTF-16 text).
 let maxDocumentChars = 2 * 1024 * 1024
@@ -36,50 +36,83 @@ let private pipeline =
         .UseEmphasisExtras(Markdig.Extensions.EmphasisExtras.EmphasisExtraOptions.Strikethrough)
         .Build()
 
-let private delimiterRow = RegularExpressions.Regex(@"^ {0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
-let private fenceLine = RegularExpressions.Regex(@"^ {0,3}(`{3,}|~{3,})")
-let private listOrQuote = RegularExpressions.Regex(@"^\s*([-*+]|\d+[.)]|>)(\s|$)")
+let private delimiterRow = RegularExpressions.Regex(@"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+let private fenceLine = RegularExpressions.Regex(@"^\s*(`{3,}|~{3,})")
+let private quotePrefix = RegularExpressions.Regex(@"^\s*(>\s?)+")
+let private listMarker = RegularExpressions.Regex(@"^([-*+]|\d+[.)])(\s|$)")
 
-/// GitHub starts a table on the line straight after a paragraph; Markdig
-/// needs a blank line between them and otherwise shows the table as running
-/// text. This adds that blank line, outside code fences, so a table written
-/// the way GitHub accepts is a table here too. Returns the text to parse and
-/// the 1-based numbers, in that text, of the lines that were added.
+/// What has been seen so far while looking for tables, line by line.
+type private TableScan =
+    { Fence: string option
+      InTable: bool
+      /// The last line that began at the margin was a list item, so indented
+      /// lines belong to a list rather than being an indented code block.
+      InList: bool
+      /// Newest first.
+      Out: string list
+      Added: int list }
+
+/// GitHub shows a table whether or not blank lines surround it. Markdig
+/// needs a blank line before a table that follows text, and shows the whole
+/// table as running text when a line of text follows its last row directly.
+/// This adds those blank lines, outside code, so a table written the way
+/// GitHub accepts is a table here too, including inside a list item or a
+/// block quote. A line of text straight after a table becomes a paragraph
+/// (GitHub would make it a one-cell row). Returns the text to parse and the
+/// 1-based numbers, in that text, of the lines that were added.
 let separateTables (source: string) : string * int list =
     let lines = source.Split('\n')
-    let isDelimiter (line: string) = line.Contains '|' && delimiterRow.IsMatch(line.TrimEnd('\r'))
+    let prefixOf (line: string) = (quotePrefix.Match line).Value.TrimEnd()
+    let body (line: string) = quotePrefix.Replace(line, "")
+    let isDelimiter (line: string) = line.Contains '|' && delimiterRow.IsMatch((body line).TrimEnd('\r'))
+    let indented (line: string) = line.StartsWith "    " || line.StartsWith "\t"
 
-    let step (fence: string option, out: string list, added: int list) (index: int) =
+    let step (scan: TableScan) (index: int) : TableScan =
         let line = lines.[index]
-        let opener = fenceLine.Match line
+        let content = body line
+        let opener = fenceLine.Match content
 
         let fenceAfter =
-            match fence with
+            match scan.Fence with
             | None when opener.Success -> Some(opener.Groups.[1].Value.Substring(0, 1))
-            | Some mark when opener.Success && opener.Groups.[1].Value.StartsWith mark && line.Trim().Trim(mark.[0]) = "" -> None
+            | Some mark when opener.Success && opener.Groups.[1].Value.StartsWith mark && content.Trim().Trim(mark.[0]) = "" -> None
             | current -> current
 
-        let startsTable =
-            fence.IsNone
-            && not opener.Success
-            && index > 0
-            && index + 1 < lines.Length
-            && line.Contains '|'
-            && not (isDelimiter line)
-            && isDelimiter lines.[index + 1]
-            && lines.[index - 1].Trim() <> ""
-            && not (lines.[index - 1].Contains '|')
-            && not (listOrQuote.IsMatch lines.[index - 1])
-            && not (lines.[index - 1].StartsWith "    ")
+        let plain = scan.Fence.IsNone && not opener.Success
+        let blank = content.Trim() = ""
+        let inList = if blank || line.StartsWith " " || line.StartsWith "\t" then scan.InList else listMarker.IsMatch line
+        let keep = { scan with Fence = fenceAfter; InList = inList; Out = line :: scan.Out }
 
-        if startsTable then
-            // `out` is newest first; the added line's number is its position in the output.
-            fenceAfter, line :: "" :: out, (out.Length + 1) :: added
+        // The added line carries the quote marks of the line it precedes, so
+        // a table inside a block quote stays inside it.
+        let gapThen (inTable: bool) =
+            { keep with
+                InTable = inTable
+                Out = line :: prefixOf line :: scan.Out
+                Added = (scan.Out.Length + 1) :: scan.Added }
+
+        if scan.InTable then
+            if blank || not plain then { keep with InTable = false }
+            elif line.Contains '|' then keep
+            else gapThen false
         else
-            fenceAfter, line :: out, added
+            let startsTable =
+                plain
+                && (not (indented line) || scan.InList)
+                && index + 1 < lines.Length
+                && line.Contains '|'
+                && not (isDelimiter line)
+                && isDelimiter lines.[index + 1]
 
-    let _, out, added = List.fold step (None, [], []) [ 0 .. lines.Length - 1 ]
-    String.Join("\n", List.rev out), List.rev added
+            let previous = if index > 0 then lines.[index - 1] else ""
+            let followsText = (body previous).Trim() <> "" && prefixOf previous = prefixOf line && (not (indented previous) || scan.InList)
+
+            if startsTable && followsText then gapThen true
+            elif startsTable then { keep with InTable = true }
+            else keep
+
+    let scan = List.fold step { Fence = None; InTable = false; InList = false; Out = []; Added = [] } [ 0 .. lines.Length - 1 ]
+    String.Join("\n", List.rev scan.Out), List.rev scan.Added
 
 /// GitHub-compatible heading slug: lower case, punctuation removed, spaces to
 /// hyphens. Letters and digits of any script are kept.

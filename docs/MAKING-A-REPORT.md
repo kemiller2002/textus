@@ -51,7 +51,11 @@ A document can point at an image, attachment or another document anywhere in the
 
 ## Tables
 
-A table may start on the line straight after a paragraph, as GitHub allows; Textus treats it as a table without a blank line in between. A table still ends at the first blank line, so leave one before the text that follows it, otherwise that text becomes a row of the table (GitHub does the same).
+A table does not need blank lines around it. It may start on the line straight after a paragraph, heading or list item, sit inside a list item or a block quote, and be followed directly by a line of text. Textus shows it as a table in each case.
+
+One difference from GitHub: a line of text straight after the last row is shown as a paragraph under the table. GitHub would put it in the table as a one-cell row.
+
+A table inside an indented or fenced code block stays code. A table whose rows are all on one line of the file is not a table, here or on GitHub: each row needs its own line.
 
 ## What is left out
 

@@ -1368,9 +1368,9 @@
    "status": "implemented",
    "gate": "unmet",
    "files": "`src/Textus.Core/ReportConfig.fs` (`report.theme`), `src/Textus.Core/Theme.fs` (`isProjectFile`, `Location`), `src/Textus.App/Update.fs` (`themeKeyOf`, `themeLocation`), `src/Textus.App/Views.fs` (`stylingSection`), `examples/own-styling-synthetic`",
-   "evidence": "DiscoveryTests (styling file applied; file above the report directory; hostile file refused whole; path leaving the repository refused without a request; missing file; approved theme in the address takes precedence); ConfigTests (`report.theme` accepts only a relative .css path); TokenTests (private report's styling read with the reader's token, from the one repository); ThemeTests (the example is valid); `tests/browser/theme.spec.mjs` (TXT-127)",
-   "note": "A project file can name a styling file for its report, read from the report's own repository and held to the approved-theme rules (SR-013). Not built: project styling for reports served by the protected server; a contrast check on project styling; styling-supplied logos or fonts. Not yet checked on the deployed site.",
-   "next": "Live check with `examples/own-styling-synthetic` after deployment."
+   "evidence": "DiscoveryTests (styling file applied; file above the report directory; hostile file refused whole; path leaving the repository refused without a request; missing file; approved theme in the address takes precedence); ConfigTests (`report.theme` accepts only a relative .css path); TokenTests (private report's styling read with the reader's token, from the one repository); ThemeTests (the example is valid); `tests/browser/theme.spec.mjs` (TXT-127); `docs/evidence/live/project-styling.json` (deployed site, Chromium)",
+   "note": "A project file can name a styling file for its report, read from the report's own repository and held to the approved-theme rules (SR-013). Not built: project styling for reports served by the protected server; a contrast check on project styling; styling-supplied logos or fonts. Checked on the deployed site in Chromium on 2026-12-14 (applied on load); Get latest styling and print were not exercised there.",
+   "next": "Owner decision on project styling for the protected server."
   }
  ]
 }
