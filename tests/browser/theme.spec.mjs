@@ -7,7 +7,7 @@
 // computes and what the printed PDF actually measures, not the token text.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { test, expect, ORDINARY_ROOT } from "./support/fixtures.mjs";
+import { test, expect, ORDINARY_ROOT, repositoryFiles } from "./support/fixtures.mjs";
 import { readPdf } from "./support/pdf.mjs";
 
 const OUT = "test-results/theme";
@@ -219,6 +219,44 @@ test("a report without a theme, and a theme that does not exist, use the built-i
   await open(report(null, "&view=status"));
   await expect(page.locator("#tx-styling")).toContainText("built-in styling of its brand");
   expect((await computed(page)).measureToken).toBe(builtIn);
+});
+
+test("a project file names the report's own styling file (TXT-127)", async ({ page, open, github }) => {
+  const project = `${ORDINARY_ROOT}/textus.report.yaml`;
+  const styling = `${ORDINARY_ROOT}/branding/variables.css`;
+  const original = repositoryFiles()[project].toString("utf8");
+  github.change({
+    [project]: original.replace("  brand: example-harbor\n", "  brand: example-harbor\n  theme: branding/variables.css\n"),
+    [styling]: ":root { --forma-layout-measure: 31rem; --forma-color-text-heading: #004400; }\n",
+  });
+
+  await open(report(null, "&view=status"));
+  await themed(page, styling);
+  await expect(page.locator("#tx-styling")).toContainText(`Styling file: ${styling}`);
+  expect((await computed(page)).measureToken).toBe("31rem");
+  // The styling came from the report's own directory; the approved theme source was not read.
+  expect(github.requests.some((url) => url.endsWith("/branding/variables.css"))).toBe(true);
+  expect(github.requests.some((url) => url.includes("/themes/"))).toBe(false);
+
+  // The report's owner edits the file; the reader gets it without re-reading a document.
+  const before = github.requests.length;
+  github.change({ [styling]: ":root { --forma-layout-measure: 33rem; }\n" });
+  await page.getByRole("button", { name: "Get latest styling" }).click();
+  await expect(page.locator("#tx-styling")).toContainText("Newer styling was found and applied.");
+  expect((await computed(page)).measureToken).toBe("33rem");
+  expect(github.requests.slice(before).filter((url) => /\.(md|markdown)$/.test(url))).toEqual([]);
+
+  // A file with anything but variable definitions is refused whole; the last valid styling stays.
+  github.change({ [styling]: ":root { --forma-layout-measure: 20rem; }\nbody { display: none }\n" });
+  await page.getByRole("button", { name: "Get latest styling" }).click();
+  await expect(page.locator("[data-tx-styling-status]")).toHaveAttribute("data-tx-styling-status", "invalid");
+  expect((await computed(page)).measureToken).toBe("33rem");
+  await expect(page.locator("body")).toBeVisible();
+
+  // An approved theme named in the address takes the place of the project's file.
+  await open(report("clinic-warm", "&view=status"));
+  await themed(page, "clinic-warm");
+  expect((await computed(page)).measureToken).toBe("28rem");
 });
 
 test("the address cannot supply CSS or point styling at another source", async ({ page, open, github }) => {

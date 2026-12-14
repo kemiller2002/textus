@@ -23,6 +23,29 @@ let ``excluded documents are not included`` () =
     Assert.DoesNotContain(included config, fun e -> e.Path = "appendix-draft-notes.md")
 
 [<Fact>]
+let ``report.theme is a relative path to a css file and nothing else`` () =
+    let parse (theme: string) = ReportConfig.parse $"version: 1\nreport:\n  title: x\n  theme: \"{theme}\"\ndocuments:\n  - path: a.md\n"
+
+    for accepted in [ "branding/variables.css"; "../shared/brand.css"; "house style.css" ] do
+        match parse accepted with
+        | Ok config, diagnostics ->
+            Assert.Equal(Some accepted, config.Theme)
+            Assert.DoesNotContain(diagnostics, fun d -> d.Code = "config-theme")
+        | Error diagnostics, _ -> failwithf "'%s' should be accepted: %A" accepted diagnostics
+
+    for refused in [ "https://example.invalid/x.css"; "//example.invalid/x.css?y"; "branding/variables.scss"; "x.css#frag"; "C:\\\\brand.css"; "javascript:alert(1).css" ] do
+        match parse refused with
+        | Ok config, diagnostics ->
+            Assert.True config.Theme.IsNone
+            Assert.Contains(diagnostics, fun d -> d.Code = "config-theme")
+        | Error diagnostics, _ -> failwithf "'%s' should be ignored with a warning, not fail the file: %A" refused diagnostics
+
+    // A project file's styling reference survives being written out again.
+    match parse "branding/variables.css" with
+    | Ok config, _ -> Assert.Contains("theme: ", ReportConfig.toYaml config)
+    | Error diagnostics, _ -> failwithf "%A" diagnostics
+
+[<Fact>]
 let ``unsupported version is rejected`` () =
     Assert.True(Result.isError (fst (ReportConfig.parse "version: 2\nreport:\n  title: x\ndocuments: []\n")))
 

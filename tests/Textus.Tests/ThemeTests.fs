@@ -37,6 +37,20 @@ let ``a file of custom-property definitions is read as data, by medium`` () =
         Assert.Contains(declaration "--ef-print-page-margin" "1in" Theme.Media.Print, declarations)
 
 [<Fact>]
+let ``the example report that carries its own styling is valid`` () =
+    let root = System.IO.Path.Combine(repoRoot, "examples", "own-styling-synthetic")
+
+    match ReportConfig.parse (System.IO.File.ReadAllText(System.IO.Path.Combine(root, "textus.report.yaml"))) with
+    | Ok config, diagnostics ->
+        Assert.DoesNotContain(diagnostics, fun d -> d.Severity <> Severity.Info)
+        Assert.Equal(Some "branding/variables.css", config.Theme)
+
+        match Theme.parse (System.IO.File.ReadAllText(System.IO.Path.Combine(root, "branding", "variables.css"))) with
+        | Ok declarations -> Assert.Equal(14, declarations.Length)
+        | Error problems -> failwithf "the example styling file was refused: %A" problems
+    | Error diagnostics, _ -> failwithf "the example project file did not parse: %A" diagnostics
+
+[<Fact>]
 let ``the shipped synthetic themes are valid and differ in every token`` () =
     let read key = System.IO.File.ReadAllText(System.IO.Path.Combine(repoRoot, "themes", key, "variables.css"))
 

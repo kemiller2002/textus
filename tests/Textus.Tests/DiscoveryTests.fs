@@ -213,6 +213,94 @@ let ``a project file cannot move the report away from the address that was opene
         Assert.Equal("example-harbor", config.Brand)
     | Error diagnostics, _ -> failwithf "the project file did not parse: %A" diagnostics
 
+// A project file may name a styling file of the report's own (TXT-127).
+
+/// The example directory with `theme:` added to its project file, and the
+/// given files added to the repository.
+let private styled (theme: string) (extra: (string * string) list) =
+    let project = ordinaryRoot + "/textus.report.yaml"
+    let files = filesUnder ordinaryRoot
+    let text = (Encoding.UTF8.GetString files.[project]).Replace("  brand: example-harbor\n", $"  brand: example-harbor\n  theme: {theme}\n")
+    Assert.Contains($"theme: {theme}", text)
+
+    extra
+    |> List.fold (fun (acc: Map<string, byte[]>) (path, body: string) -> acc.Add(path, Encoding.UTF8.GetBytes body)) (files.Add(project, Encoding.UTF8.GetBytes text))
+    |> FakeGitHub.create
+
+let private ownStyling = ":root { --forma-layout-measure: 30rem; --forma-color-text-heading: #004400; }\n@media print { :root { --ef-print-page-size: A4; } }\n"
+
+[<Fact>]
+let ``a project file names the report's own styling file and it is applied`` () =
+    let key = ordinaryRoot + "/branding/variables.css"
+    let gh = styled "branding/variables.css" [ key, ownStyling ]
+    let model, effects = openRoute gh directoryHash
+
+    match model.Theme with
+    | Some { Applied = Some applied; Status = ThemeStatus.Current } -> Assert.Equal(3, applied.Declarations.Length)
+    | other -> failwithf "the report's own styling was not applied: %A" other
+
+    Assert.Equal(Some key, model.Theme |> Option.map _.Key)
+    Assert.Contains($"data-tx-theme-key=\"{key}\"", rendered model)
+    // It was read from the report's repository, not the approved theme source.
+    Assert.Contains(effects, function Effect.Http (_, r, _) -> r.Url.EndsWith "/branding/variables.css" && r.Url.Contains "/kemiller2002/textus/" | _ -> false)
+    Assert.DoesNotContain(effects, function Effect.Http (_, r, _) -> r.Url.Contains "/themes/" | _ -> false)
+    let status, _ = navigate gh (directoryHash + "&view=status") model
+    Assert.Contains($"Styling file: {key}", rendered status)
+
+[<Fact>]
+let ``the styling file may sit above the report directory`` () =
+    let gh = styled "../shared/brand.css" [ "examples/shared/brand.css", ownStyling ]
+    let model, _ = openRoute gh directoryHash
+    Assert.Equal(Some "examples/shared/brand.css", model.Theme |> Option.map _.Key)
+    Assert.True(model.Theme |> Option.bind _.Applied |> Option.isSome)
+
+[<Fact>]
+let ``a styling file that is not only variable definitions is refused whole`` () =
+    let key = ordinaryRoot + "/branding/variables.css"
+    let gh = styled "branding/variables.css" [ key, ":root { --forma-layout-measure: 30rem; }\nbody { display: none }\n@import url(https://example.invalid/x.css);\n" ]
+    let model, _ = openRoute gh directoryHash
+
+    match model.Theme with
+    | Some { Applied = None; Status = ThemeStatus.Invalid problems } -> Assert.Contains(problems, fun d -> d.Code = "theme-structure")
+    | other -> failwithf "the styling file should have been refused: %A" other
+
+    Assert.DoesNotContain("data-tx-theme=", rendered model)
+    // The report itself is unaffected.
+    Assert.Equal(9, (Validation.summarize (publication model)).Loaded)
+    let status, _ = navigate gh (directoryHash + "&view=status") model
+    Assert.Contains("data-tx-styling-status=\"invalid\"", rendered status)
+
+[<Fact>]
+let ``a styling path that leaves the repository is refused without a request`` () =
+    let gh = styled "../../../outside.css" []
+    let model, effects = openRoute gh directoryHash
+
+    match model.Theme with
+    | Some { Applied = None; Status = ThemeStatus.Invalid problems } -> Assert.Contains(problems, fun d -> d.Code = "theme-path")
+    | other -> failwithf "the styling path should have been refused: %A" other
+
+    Assert.DoesNotContain(effects, function Effect.Http (_, r, _) -> r.Url.EndsWith ".css" | _ -> false)
+
+[<Fact>]
+let ``a styling file that is missing leaves the built-in styling and says so`` () =
+    let gh = styled "branding/variables.css" []
+    let model, _ = openRoute gh directoryHash
+
+    match model.Theme with
+    | Some { Applied = None; Status = ThemeStatus.Unavailable _ } -> ()
+    | other -> failwithf "a missing styling file should be reported as unavailable: %A" other
+
+    Assert.Equal(9, (Validation.summarize (publication model)).Loaded)
+
+[<Fact>]
+let ``an approved theme named in the address is used instead of the project's styling file`` () =
+    let key = ordinaryRoot + "/branding/variables.css"
+    let themes = filesUnder "themes" |> Map.toList |> List.map (fun (path, bytes) -> path, Encoding.UTF8.GetString bytes)
+    let gh = styled "branding/variables.css" ((key, ownStyling) :: themes)
+    let model, effects = openRoute gh (directoryHash + "%40clinic-warm")
+    Assert.Equal(Some "clinic-warm", model.Theme |> Option.map _.Key)
+    Assert.DoesNotContain(effects, function Effect.Http (_, r, _) -> r.Url.EndsWith "/branding/variables.css" | _ -> false)
+
 [<Fact>]
 let ``a project file deeper in the directory is not picked up`` () =
     let files =

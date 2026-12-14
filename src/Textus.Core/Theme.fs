@@ -58,8 +58,29 @@ let splitBrand (brand: string) : string * string option =
     | -1 -> brand, None
     | i -> brand.Substring(0, i), Some(brand.Substring(i + 1))
 
+/// The one file a theme is read from.
+type Location =
+    { Owner: string
+      Repository: string
+      Ref: string
+      Path: string }
+
+let location (owner: string) (repository: string) (reference: string) (path: string) : Location =
+    { Owner = owner; Repository = repository; Ref = reference; Path = path }
+
+/// A report's project file may name a styling file of its own instead of an
+/// approved theme (TXT-127). Its key is the file's path in the report's
+/// repository. An approved key never contains '.' or '/', so the two kinds
+/// of key cannot be confused.
+let isProjectFile (key: string) =
+    not (isNull key) && key.EndsWith(".css", System.StringComparison.Ordinal) && not (validKey key)
+
 /// The variable file of a theme, relative to the theme repository.
 let variablesPath (source: ThemeSource) (key: string) = $"{source.Directory}/{key}/variables.css"
+
+/// Where an approved theme is read from.
+let approvedLocation (key: string) : Location =
+    location approvedSource.Owner approvedSource.Repository approvedSource.Ref (variablesPath approvedSource key)
 
 let maxBytes = 65536
 let maxDeclarations = 400

@@ -59,7 +59,20 @@ or add `&brand=helix-note@clinic-warm` to a directory report's address. The name
 
 After editing the file, open the report's **Status** page and press **Get latest styling**. The new values apply to reading, the combined report and print at once; no document is fetched again. If the file has a mistake (an unknown token, a selector, a URL), none of it is applied, the previous styling stays, and the Status page lists what is wrong.
 
-Which tokens exist, what a theme may contain, and what is not built yet (theme-supplied logos and fonts, a separate theme repository per report, pinning a theme in a snapshot) are in [the token contract](architecture/TOKEN-CONTRACT.md) and [the token inventory](architecture/TOKEN-INVENTORY.md). The two themes shipped, `clinic-warm` and `ledger-cool`, are fictional test themes.
+## A report with its own styling file
+
+A report does not have to use an approved theme. Its project file, `textus.report.yaml`, can name a styling file kept with the report:
+
+```yaml
+report:
+  theme: branding/variables.css
+```
+
+Textus reads that file from the report's own repository, at the path given relative to the report's directory (a path such as `../shared/brand.css` is allowed, so reports can share one file). The file has exactly the same format and limits as an approved theme: custom-property definitions inside `:root` and `@media print`, checked against the same token list, applied whole or not at all. It is refreshed with **Get latest styling**, and the Status page shows which file was used and at which revision. [`examples/own-styling-synthetic`](../examples/own-styling-synthetic) is a working example.
+
+What it cannot do: name a web address or a different repository, add selectors or rules, import anything, load a font or an image, or change the Textus name and mark. In a private repository read with the reader's own token, the styling file is read with that token like the documents. A report served by the protected server does not use a project styling file yet. If the address names an approved theme after the brand, the approved theme is used and the project's file is not read.
+
+Which tokens exist, what a theme may contain, and what is not built yet (theme-supplied logos and fonts, pinning a theme in a snapshot) are in [the token contract](architecture/TOKEN-CONTRACT.md) and [the token inventory](architecture/TOKEN-INVENTORY.md). The two themes shipped, `clinic-warm` and `ledger-cool`, are fictional test themes.
 
 ## Professional report theme
 

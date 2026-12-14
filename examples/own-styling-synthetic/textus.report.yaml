@@ -1,0 +1,29 @@
+# A synthetic report that carries its own styling. The project file names a
+# styling file in this repository (report.theme); Textus reads it with the
+# report and applies it if every line of it is a permitted variable
+# definition. All content is fictional.
+version: 1
+report:
+  id: own-styling-synthetic
+  title: Orchard Lane Drainage Review
+  subtitle: A report with its own styling (synthetic)
+  organization: Example Fieldworks (fictional)
+  date: 2026-12-14
+  # The styling file, relative to this directory. It may also sit elsewhere
+  # in the repository, for example ../shared/brand.css, so that several
+  # reports share one file.
+  theme: branding/variables.css
+  visibility: public
+source:
+  provider: github
+  owner: kemiller2002
+  repository: textus
+  ref: main
+  root: examples/own-styling-synthetic
+documents:
+  - path: summary.md
+  - path: findings.md
+refresh:
+  policy: living
+print:
+  incomplete: block

@@ -67,12 +67,13 @@ let publicationOf (session: Session) =
 let private request (model: Model) (purpose: Purpose) (req: Request) (credentials: bool) =
     let correlation = $"c{model.NextCorrelation}"
 
-    // The reader's token accompanies reads of the report they asked for. The
-    // approved theme source is public and is always read without it.
+    // The reader's token accompanies reads of the report they asked for,
+    // which includes a styling file the report keeps in its own repository.
+    // The approved theme source is public and is always read without it.
     let req =
         match purpose with
-        | Purpose.ThemeSha _
-        | Purpose.ThemeFile _ -> req
+        | Purpose.ThemeSha key
+        | Purpose.ThemeFile (key, _) when not (Theme.isProjectFile key) -> req
         | _ -> GitHub.authorize model.Token req
 
     { model with
@@ -83,9 +84,38 @@ let private request (model: Model) (purpose: Purpose) (req: Request) (credential
 // ---------------------------------------------------------------------------
 // Runtime theme (TXT-109 to TXT-113)
 
-/// The approved theme a report names after its brand, if any.
+/// The key of a report's own styling file (TXT-127): the path the project
+/// file gives, taken from the report directory to a path in the repository.
+/// A path that cannot be resolved is kept as written, so that the check of
+/// the theme refuses it and says so, rather than the styling silently not
+/// appearing.
+let private projectThemeKey (config: ReportConfig) =
+    match config.Theme, config.Source with
+    | Some path, SourceConfig.GitHub g -> Paths.combine g.Root path |> Paths.normalize |> Result.defaultValue path |> Some
+    | Some path, SourceConfig.Supplied -> Some path
+    | None, _ -> None
+
+/// The styling a report asks for, if any: the approved theme named after
+/// its brand, otherwise the styling file its project file names.
 let themeKeyOf (model: Model) =
-    model.Session |> Option.bind configOf |> Option.bind (fun config -> snd (Theme.splitBrand config.Brand))
+    model.Session
+    |> Option.bind configOf
+    |> Option.bind (fun config -> snd (Theme.splitBrand config.Brand) |> Option.orElseWith (fun () -> projectThemeKey config))
+
+/// An approved key is read from the approved theme source. A report's own
+/// styling file is read from the repository the report itself is read from,
+/// and from nowhere else: the project file gives a path, never a repository.
+let themeLocation (model: Model) (key: string) : Result<Theme.Location, Diagnostic> =
+    let readByBrowser = model.Session |> Option.exists (fun session -> match session.Source with Source.Protected _ -> false | _ -> true)
+
+    match Theme.isProjectFile key, model.Session |> Option.bind configOf |> Option.map _.Source with
+    | false, _ when Theme.validKey key -> Ok(Theme.approvedLocation key)
+    | false, _ -> Error(Diagnostic.error "theme-key" None $"'{key}' is not a valid theme key. A key is lower-case letters, digits and hyphens.")
+    | true, Some (SourceConfig.GitHub g) when readByBrowser ->
+        match Paths.normalize key with
+        | Ok path when path = key -> Ok(Theme.location g.Owner g.Repository g.Ref path)
+        | _ -> Error(Diagnostic.error "theme-path" None $"The styling file '{key}' is outside the report's repository, so it was not read.")
+    | true, _ -> Error(Diagnostic.error "theme-path" None $"The styling file '{key}' cannot be read: this report is not read from a GitHub repository by the browser.")
 
 let private themePending (model: Model) (key: string) =
     model.Pending
@@ -107,11 +137,9 @@ let private checkTheme (model: Model) (key: string) : Model * Effect list =
           Status = ThemeStatus.Checking
           CheckedAt = previous |> Option.bind _.CheckedAt }
 
-    if not (Theme.validKey key) then
-        let problem = Diagnostic.error "theme-key" None $"'{key}' is not a valid theme key. A key is lower-case letters, digits and hyphens."
-        { model with Theme = Some { state with Applied = None; Status = ThemeStatus.Invalid [ problem ]; CheckedAt = Some model.Now } }, []
-    else
-        let source = Theme.approvedSource
+    match themeLocation model key with
+    | Error problem -> { model with Theme = Some { state with Applied = None; Status = ThemeStatus.Invalid [ problem ]; CheckedAt = Some model.Now } }, []
+    | Ok source ->
         let model, effect = request { model with Theme = Some state } (Purpose.ThemeSha key) (GitHub.commitRequest source.Owner source.Repository source.Ref) false
         model, [ effect ]
 
@@ -594,9 +622,11 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
                 match theme.Applied with
                 | Some applied when applied.Sha = sha -> { model with Theme = Some { theme with Status = ThemeStatus.Unchanged; CheckedAt = Some model.Now } }, []
                 | _ ->
-                    let source = Theme.approvedSource
-                    let model, effect = request model (Purpose.ThemeFile(key, sha)) (GitHub.rawRequest source.Owner source.Repository sha (Theme.variablesPath source key)) false
-                    model, [ effect ]
+                    match themeLocation model key with
+                    | Ok source ->
+                        let model, effect = request model (Purpose.ThemeFile(key, sha)) (GitHub.rawRequest source.Owner source.Repository sha source.Path) false
+                        model, [ effect ]
+                    | Error problem -> { model with Theme = Some { theme with Status = ThemeStatus.Invalid [ problem ]; CheckedAt = Some model.Now } }, []
             | Error failure -> { model with Theme = Some { theme with Status = ThemeStatus.Unavailable failure; CheckedAt = Some model.Now } }, []
         | _ -> model, [] // a theme that is no longer wanted
     | Purpose.ThemeFile (key, sha) ->
