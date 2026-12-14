@@ -276,8 +276,11 @@ let private footer (ctx: ReportCtx) =
                     // A fixed snapshot is never refreshed (TXT-087).
                     text " · fixed snapshot: it does not follow later changes" ]
           yield! ctx.Publication.Brand.FooterText |> Option.map (fun t -> [ el "p" [ cls "tx-footer__brand" ] [ text t ] ]) |> Option.defaultValue []
-          el "p" [ cls "tx-footer__engine" ] [ text "Presented by Textus. Source documents are shown as authored; navigation and numbering are generated. "
-                                             el "a" [ attr "href" (Route.toHash Route.Route.Home) ] [ text "Open another report" ] ] ]
+          el
+              "p"
+              [ cls "tx-footer__engine" ]
+              [ text "Presented by Textus. Source documents are shown as authored; navigation and numbering are generated. "
+                el "a" [ attr "href" (Route.toHash Route.Route.Home) ] [ text "Open another report" ] ] ]
 
 let private noticeBar (model: Model) =
     match model.Notice with
