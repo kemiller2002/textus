@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Textus">
+  <!-- Textus is Latin for "woven". The mark is a letter T made of two weft
+       threads (the bar) and two warp threads (the stem), passing over and
+       under one another where they cross. -->
+  <rect width="64" height="64" rx="12" fill="#18222d"/>
+  <!-- weft -->
+  <path fill="#f4f1ea" d="M10 13h44v7H10zM10 25h44v7H10z"/>
+  <!-- warp over weft: clear a gap in the weft, then lay the warp -->
+  <path fill="#18222d" d="M20.5 13h10v7h-10zM33.5 25h10v7h-10z"/>
+  <path fill="#f4f1ea" d="M22 13h7v39h-7z"/>
+  <path fill="#3fb8a6" d="M35 13h7v39h-7z"/>
+  <!-- weft over warp: clear a gap in the warp, then relay the weft -->
+  <path fill="#18222d" d="M35 11.5h7v10h-7zM22 23.5h7v10h-7z"/>
+  <path fill="#f4f1ea" d="M33.5 13h10v7h-10zM20.5 25h10v7h-10z"/>
+</svg>

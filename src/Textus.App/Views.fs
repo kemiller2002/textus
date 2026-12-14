@@ -30,19 +30,24 @@ let private alert (tone: string) (title: string) (body: Node list) =
 // Identity
 
 /// Forma's site-header identity: brand link (mark and name) and tagline.
-let private identity (brand: Brand.BrandProfile) (href: string) =
+/// The header names the application, Textus, and leads back to the opening
+/// page. The publication's own brand is the line beside it; the report's
+/// cover, footer and printed pages carry that brand in full.
+let private identity (descriptor: string) =
+    let app = Brand.textus
+
     el
         "div"
         [ cls "forma-site-header__identity" ]
         [ el
               "a"
-              [ cls "forma-site-header__brand"; attr "href" href ]
+              [ cls "forma-site-header__brand"; attr "href" (Route.toHash Route.Route.Home); attr "data-tx-home" "opening-page" ]
               [ yield!
-                    brand.Mark
+                    app.Mark
                     |> Option.map (fun mark -> [ el "img" [ cls "forma-site-header__mark"; attr "src" mark; attr "alt" ""; attr "aria-hidden" "true" ] [] ])
                     |> Option.defaultValue []
-                el "span" [ cls "forma-site-header__name" ] [ text brand.Name ] ]
-          el "p" [ cls "forma-site-header__tagline" ] [ text brand.Descriptor ] ]
+                el "span" [ cls "forma-site-header__name" ] [ text app.Name ] ]
+          el "p" [ cls "forma-site-header__tagline" ] [ text descriptor ] ]
 
 let private brandAttrs (brand: Brand.BrandProfile) =
     [ attr "data-tx-brand" brand.Id ] @ (brand.FormaBrand |> Option.map (attr "data-forma-brand") |> Option.toList)
@@ -198,7 +203,7 @@ let private masthead (ctx: ReportCtx) =
         [ el
               "div"
               [ cls "forma-site-header__inner" ]
-              [ identity ctx.Publication.Brand (href ctx View.Cover)
+              [ identity (if ctx.Publication.Brand.Id = Brand.textus.Id then Brand.textus.Descriptor else $"{ctx.Publication.Brand.Name} · {ctx.Publication.Brand.Descriptor}")
                 el
                     "nav"
                     [ cls "forma-site-nav"; attr "aria-label" "Report" ]
@@ -240,7 +245,8 @@ let private documentNav (ctx: ReportCtx) (currentId: string option) =
               if ctx.Publication.Config.Presentation.CombinedView then
                   el "li" [] [ el "a" [ attr "href" (href ctx (View.Combined None)) ] [ text "Complete report" ] ]
               el "li" [] [ el "a" [ attr "href" (href ctx (View.Search "")) ] [ text "Search this report" ] ]
-              el "li" [] [ el "a" [ attr "href" (href ctx View.Status) ] [ text "Report status and sources" ] ] ]
+              el "li" [] [ el "a" [ attr "href" (href ctx View.Status) ] [ text "Report status and sources" ] ]
+              el "li" [] [ el "a" [ attr "href" (Route.toHash Route.Route.Home) ] [ text "Open another report" ] ] ]
 
     el
         "nav"
@@ -270,7 +276,8 @@ let private footer (ctx: ReportCtx) =
                     // A fixed snapshot is never refreshed (TXT-087).
                     text " · fixed snapshot: it does not follow later changes" ]
           yield! ctx.Publication.Brand.FooterText |> Option.map (fun t -> [ el "p" [ cls "tx-footer__brand" ] [ text t ] ]) |> Option.defaultValue []
-          el "p" [ cls "tx-footer__engine" ] [ text "Presented by Textus. Source documents are shown as authored; navigation and numbering are generated." ] ]
+          el "p" [ cls "tx-footer__engine" ] [ text "Presented by Textus. Source documents are shown as authored; navigation and numbering are generated. "
+                                             el "a" [ attr "href" (Route.toHash Route.Route.Home) ] [ text "Open another report" ] ] ]
 
 let private noticeBar (model: Model) =
     match model.Notice with
@@ -723,7 +730,7 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
         [ el
               "div"
               [ cls "tx-print-toolbar tx-chrome" ]
-              [ identity ctx.Publication.Brand (href ctx View.Cover)
+              [ identity (if ctx.Publication.Brand.Id = Brand.textus.Id then Brand.textus.Descriptor else $"{ctx.Publication.Brand.Name} · {ctx.Publication.Brand.Descriptor}")
                 el "h1" [ cls "tx-print-toolbar__title" ] [ text $"Print: {label}" ]
                 scopeLinks
                 yield! picker
@@ -963,7 +970,7 @@ let private plainPage (brand: Brand.BrandProfile) (title: string) (body: Node li
     appRoot
         brand
         "tx-plain"
-        [ el "header" [ cls "forma-site-header tx-chrome" ] [ el "div" [ cls "forma-site-header__inner" ] [ identity brand "#/" ] ]
+        [ el "header" [ cls "forma-site-header tx-chrome" ] [ el "div" [ cls "forma-site-header__inner" ] [ identity Brand.textus.Descriptor ] ]
           el "main" [ cls "tx-plain__main"; attr "id" "tx-main"; attr "tabindex" "-1" ] (el "h1" [] [ text title ] :: body) ]
 
 /// GitHub answers "not found" for a private repository read without access,

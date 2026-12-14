@@ -11,7 +11,7 @@ CONFIG=${CONFIGURATION:-Release}
 rm -rf "$OUT" artifacts/wasm
 dotnet publish src/Textus.Wasm/Textus.Wasm.csproj -c "$CONFIG" -o artifacts/wasm -p:TreatWarningsAsErrors=false --nologo -v quiet
 
-mkdir -p "$OUT"/vendor/{limen,forma/brands,folio,echelon} "$OUT"/brand-assets/echelon-foundry "$OUT"/styles
+mkdir -p "$OUT"/vendor/{limen,forma/brands,folio,echelon} "$OUT"/brand-assets/echelon-foundry "$OUT"/brand-assets/textus "$OUT"/styles
 cp -R artifacts/wasm/wwwroot/_framework "$OUT"/_framework
 # The loader fetches the plain files and the host compresses them in transit;
 # precompressed copies are never requested.
@@ -27,6 +27,8 @@ cp $M/echelon-theme/dist/echelon.css $M/echelon-theme/dist/echelon-fonts.css "$O
 cp -R $M/echelon-theme/dist/fonts "$OUT"/vendor/echelon/fonts
 cp $M/echelon-theme/logos/echelon-foundry/mark.svg "$OUT"/brand-assets/echelon-foundry/mark.svg
 
+cp web/brand/textus-mark.svg "$OUT"/brand-assets/textus/mark.svg
+cp web/brand/textus-logo.svg "$OUT"/brand-assets/textus/logo.svg
 cp web/index.html web/main.js web/tree-adapter.js "$OUT"/
 cp web/styles/*.css "$OUT"/styles/
 cp web/404.html "$OUT"/404.html 2>/dev/null || true

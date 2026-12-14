@@ -285,3 +285,14 @@ test("repository selection works without a terminal (phone)", async ({ browser, 
   await page.screenshot({ path: `${SHOTS}/09-iphone-selection-report.png` });
   await context.close();
 });
+
+test("the report header leads back to the opening page", async ({ page, open }) => {
+  await open(reportHash(CONFIG, "&view=doc&doc=findings"));
+  await expect(page.locator("main h1").first()).toHaveText("Findings");
+  await page.locator(".forma-site-header [data-tx-home]").click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByLabel("GitHub personal access token")).toBeVisible();
+  // And a report opens again from there.
+  await page.goBack();
+  await expect(page.locator("main h1").first()).toHaveText("Findings");
+});

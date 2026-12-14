@@ -15,12 +15,18 @@ Core/Brand.fs (identity: name, descriptor, mark, footer, Forma scope)
 
 There is one definition and one mapping. No colour, font or spacing value appears in generated markup or in `Brand.fs`. `tests/browser/reader.spec.mjs` ("two brands, identical content…") proves it: the same documents under two brands produce different computed styles on screen and in print, with identical text (TXT-058, TXT-062).
 
+## The application is Textus
+
+The application is called Textus in every header, on every screen. The header shows the Textus mark and name, and that link leads back to the opening page where a report is chosen; the side navigation and the footer of a report also carry "Open another report". A report's own brand (for example HelixNote) is the line beside the name in the header, and appears in full on the report's cover, footer and printed pages. A brand never renames the application.
+
+The Textus mark was drawn for this project at the owner's request (2026-12-14): a letter T woven from two weft and two warp threads ("textus" is Latin for woven). Sources are `web/brand/textus-mark.svg` (square mark, also the browser tab icon) and `web/brand/textus-logo.svg` (mark with the name; the name is live text and should be converted to outlines before use where the fonts cannot be relied on). It is not in the Echelon design-system logo catalogue; whether it should be submitted there is the owner's decision.
+
 ## Brands available
 
 | Identifier | Readers see | Forma scope | Mark |
 |---|---|---|---|
-| `textus` (default) | Textus · Publication | Forma neutral | none |
-| `helix-note` | HelixNote · Case report | `echelon` | Echelon Foundry parent mark, as endorsement |
+| `textus` (default) | Textus · Report reader | Forma neutral | Textus mark |
+| `helix-note` | HelixNote · Case report | `echelon` | Echelon Foundry parent mark, as endorsement, on the printed cover |
 | `example-harbor` | Example Harbor · Review report | `example-harbor` | none (fictional demonstration brand) |
 
 **Helix Note has no approved mark** (blocker B-003). The design-system logo catalogue approves only the Echelon Foundry and Signal marks. Textus therefore shows the text wordmark "HelixNote" with the Echelon Foundry parent mark and the line "Created by HelixNote, an Echelon Foundry initiative". No Helix artwork has been drawn or adapted. The review notes that a reader may take the parent mark for a Helix logo (V-04 in the [visual review](evidence/VISUAL-REVIEW.md)); the remedy is an approved mark, not an invented one.
