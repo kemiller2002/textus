@@ -1283,6 +1283,61 @@
    "evidence": "—",
    "note": "Authenticated retrieval of images and attachments in protected reports.",
    "next": "Design decision plus Fides resource session (U-004, B-008)."
+  },
+  {
+   "id": "TXT-120",
+   "priority": "P0",
+   "category": "visual",
+   "status": "partial",
+   "gate": "unmet",
+   "files": "`src/Textus.App/Views.fs`, `web/styles/textus.css`, `package.json`",
+   "evidence": "Source inspection only",
+   "note": "Forma is the declared screen system; custom report composition and view controls remain.",
+   "next": "Audit component usage against pinned Forma and replace redundant rules."
+  },
+  {
+   "id": "TXT-121",
+   "priority": "P0",
+   "category": "visual",
+   "status": "partial",
+   "gate": "unmet",
+   "files": "`web/styles/tokens.css`, `docs/architecture/TOKEN-INVENTORY.md`",
+   "evidence": "Existing inventory; new upstream audit pending",
+   "note": "Local publication tokens remain; their necessity has not been reviewed against current compatible upstream releases.",
+   "next": "Map to upstream and track justified gaps."
+  },
+  {
+   "id": "TXT-122",
+   "priority": "P0",
+   "category": "visual",
+   "status": "partial",
+   "gate": "unmet",
+   "files": "`themes/professional-report/variables.css`",
+   "evidence": "72 distinct token names checked against inventory; commit 4532959",
+   "note": "Runtime theme committed; new theme's browser/PDF behavior not verified.",
+   "next": "Run theme validation and visual/print checks."
+  },
+  {
+   "id": "TXT-123",
+   "priority": "P0",
+   "category": "visual",
+   "status": "planned",
+   "gate": "unmet",
+   "files": "—",
+   "evidence": "—",
+   "note": "Prior screenshots informed theme; actual new theme not visually verified.",
+   "next": "Capture actual desktop, mobile and PDF evidence; address remaining visual defects."
+  },
+  {
+   "id": "TXT-124",
+   "priority": "P0",
+   "category": "visual",
+   "status": "planned",
+   "gate": "unmet",
+   "files": "`tools/token-hygiene.mjs`",
+   "evidence": "Existing token scan is not a component conformance audit.",
+   "note": "New conformance checks and end-to-end professional theme evidence outstanding.",
+   "next": "Implement audit, negative tests and real-provider acceptance."
   }
  ]
 }
