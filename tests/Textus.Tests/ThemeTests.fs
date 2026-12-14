@@ -9,6 +9,11 @@ open Textus.App
 open Textus.App.State
 open Textus.Tests.Support
 
+let private declaration (name: string) (value: string) (media: Theme.Media) : Theme.Declaration =
+    { Name = name
+      Value = value
+      Media = media }
+
 let private codes (result: Result<Theme.Declaration list, Diagnostic list>) =
     match result with
     | Ok _ -> []
@@ -28,8 +33,8 @@ let ``a file of custom-property definitions is read as data, by medium`` () =
     | Error problems -> failwithf "refused: %A" problems
     | Ok declarations ->
         Assert.Equal(3, declarations.Length)
-        Assert.Contains({ Theme.Declaration.Name = "--forma-color-accent-primary"; Value = "#8a3b12"; Media = Theme.Media.All }, declarations)
-        Assert.Contains({ Theme.Declaration.Name = "--ef-print-page-margin"; Value = "1in"; Media = Theme.Media.Print }, declarations)
+        Assert.Contains(declaration "--forma-color-accent-primary" "#8a3b12" Theme.Media.All, declarations)
+        Assert.Contains(declaration "--ef-print-page-margin" "1in" Theme.Media.Print, declarations)
 
 [<Fact>]
 let ``the shipped synthetic themes are valid and differ in every token`` () =
@@ -156,7 +161,7 @@ let ``Get latest styling applies a changed theme without fetching or parsing any
     let after = theme model
     Assert.Equal(ThemeStatus.Changed, after.Status)
     Assert.NotEqual<string>(before.Sha, after.Applied.Value.Sha)
-    Assert.Equal<Theme.Declaration list>([ { Theme.Declaration.Name = "--forma-layout-measure"; Value = "30rem"; Media = Theme.Media.All } ], after.Applied.Value.Declarations)
+    Assert.Equal<Theme.Declaration list>([ declaration "--forma-layout-measure" "30rem" Theme.Media.All ], after.Applied.Value.Declarations)
     // Content was not touched: no listing, no document, same parsed documents.
     Assert.DoesNotContain(httpUrls effects, isContent)
     Assert.Same(cache, model.Cache)
