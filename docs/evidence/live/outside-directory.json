@@ -1,0 +1,18 @@
+{
+  "requirement": "TXT-126",
+  "checkedAt": "2026-12-14T16:38:30Z",
+  "site": "https://textus.echelonfoundry.com/",
+  "address": "#/report?gh=kemiller2002/textus&ref=main&dir=examples/ordinary-markdown-synthetic/construction/site-a&view=combined",
+  "revision": "81d1690c4d9d210bd43edaa45bfa61257b846c56",
+  "browser": "Chromium (Playwright), desktop",
+  "result": "pass",
+  "observed": {
+    "documentsLoaded": "All 1 documents loaded",
+    "imagesOutsideTheOpenedDirectory": [
+      { "path": "examples/ordinary-markdown-synthetic/figures/crack gauge.png", "naturalWidth": 1200, "complete": true },
+      { "path": "examples/ordinary-markdown-synthetic/figures/site-plan.png", "naturalWidth": 1200, "complete": true }
+    ],
+    "rateLimitedResponses": 0
+  },
+  "notChecked": ["Firefox and WebKit on the live site", "reader-token mode", "protected server"]
+}

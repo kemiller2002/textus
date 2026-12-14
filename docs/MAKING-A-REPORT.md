@@ -92,6 +92,22 @@ documents:
 - The file never contains a password, token or key, and Textus refuses one that tries to.
 - A directory without the file works as before: every Markdown document, in file-name order.
 
+### Giving a report its own styling
+
+A project file can name a styling file, so each report can carry its own colours, typefaces, reading width and print page:
+
+```yaml
+report:
+  title: Damp Investigation, Lot 14
+  theme: branding/variables.css
+```
+
+- The path is relative to the report's directory. It may point elsewhere in the same repository, for example `../shared/brand.css`, so several reports share one file. It cannot name a web address or another repository.
+- The file contains variable definitions and nothing else. The format, with an example, is in [Branding a report](BRANDING.md#a-report-with-its-own-styling-file). If anything in it is not allowed, none of it is applied, the report shows in the built-in styling, and **Report status → Styling** lists what is wrong.
+- After editing the styling file, press **Get latest styling** on the Status page; documents are not read again.
+- If the address names an approved theme (`&brand=helix-note@clinic-warm`), that theme is used instead of the project's file.
+- A complete example to copy is in [`examples/own-styling-synthetic`](../examples/own-styling-synthetic).
+
 ## Reading a private repository of your own
 
 This is a stopgap for the person who owns the repository, until sign-in exists. It does not let you share a private report with anyone else.

@@ -93,6 +93,10 @@ type ReportConfig =
       Organization: string option
       Date: string option
       Brand: string
+      /// A styling file of the report's own (TXT-127): a path to a file of
+      /// CSS custom-property definitions, relative to the source root. It is
+      /// read from the report's repository and validated like any theme.
+      Theme: string option
       Visibility: Visibility
       Source: SourceConfig
       Documents: DocumentEntry list
@@ -365,6 +369,11 @@ let private readAssetRoots value =
 let private section name (root: (string * YamlValue) list) =
     Yaml.field name root |> Option.map (mappingOf name) |> Option.defaultValue ([], [])
 
+// A report's own styling file: a relative path to a .css file. No scheme,
+// query, fragment or backslash, so it can only ever name a file in the
+// report's repository.
+let private themePattern = Regex(@"^[^:\\?#\s][^:\\?#]{0,254}\.css$")
+
 // A trusted brand identifier, optionally followed by '@' and the key of an
 // approved runtime theme (see Theme.fs).
 let private brandPattern = Regex("^[a-z0-9][a-z0-9-]{0,63}(@[a-z0-9][a-z0-9-]{0,62})?$")
@@ -383,7 +392,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             else [ err "config-version" $"Configuration version {version} is not supported (supported: 1)." ]
 
         let report, rDiags = section "report" root
-        let reportUnknown = unknownKeys "report." [ "id"; "title"; "subtitle"; "description"; "author"; "organization"; "date"; "brand"; "visibility" ] report
+        let reportUnknown = unknownKeys "report." [ "id"; "title"; "subtitle"; "description"; "author"; "organization"; "date"; "brand"; "theme"; "visibility" ] report
         let source, sDiags = section "source" root
         let sourceConfig, sourceDiags = readSource source
         let documents, dDiags = readDocuments (Yaml.field "documents" root)
@@ -443,6 +452,12 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             | Some b when brandPattern.IsMatch b -> b, []
             | Some b -> "textus", [ err "config-brand" $"report.brand '{b}' is not a valid brand identifier." ]
 
+        let theme, themeDiags =
+            match text "theme" report with
+            | None -> None, []
+            | Some t when themePattern.IsMatch t -> Some t, []
+            | Some t -> None, [ warn "config-theme" $"report.theme '{t}' is not used: it must be the path of a .css file in the report's repository, relative to the report directory." ]
+
         let visibility, visDiags = choice "visibility" [ "public", Visibility.Public; "private", Visibility.Private ] Visibility.Private report
 
         let titleDiags =
@@ -453,7 +468,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
         let diagnostics =
             topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ dDiags @ aDiags @ arDiags
             @ pDiags @ presentationUnknown @ dv @ cv @ tv @ sv @ nv @ fDiags @ refreshUnknown @ cs @ pv @ modeDiags
-            @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ idDiags @ brandDiags @ visDiags @ titleDiags
+            @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ idDiags @ brandDiags @ themeDiags @ visDiags @ titleDiags
 
         let errors = diagnostics |> List.filter (fun d -> d.Severity = Severity.Error)
 
@@ -467,6 +482,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
               Organization = text "organization" report
               Date = text "date" report
               Brand = brand
+              Theme = theme
               Visibility = visibility
               Source = sourceConfig
               Documents = documents
@@ -520,6 +536,7 @@ let adhoc (source: GitHubSource) (title: string) (paths: string list) (brand: st
       Organization = None
       Date = None
       Brand = brand
+      Theme = None
       Visibility = Visibility.Public
       Source = SourceConfig.GitHub source
       Documents = entries
@@ -585,8 +602,9 @@ let toYaml (config: ReportConfig) : string =
       optional "author" config.Author
       optional "organization" config.Organization
       optional "date" config.Date
-      [ $"  brand: {quoted config.Brand}"
-        (match config.Visibility with
+      [ $"  brand: {quoted config.Brand}" ]
+      optional "theme" config.Theme
+      [ (match config.Visibility with
          | Visibility.Public -> "  visibility: public"
          | Visibility.Private -> "  visibility: private") ]
       source

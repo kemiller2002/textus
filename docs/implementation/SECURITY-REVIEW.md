@@ -18,6 +18,7 @@ Severity: **high** exposes protected content or makes a protected function unusa
 | SR-010 | Info | A theme cannot be pinned to a commit taken from a link without proving the commit belongs to the approved source | Open; pinning not built |
 | SR-011 | Medium | A reader's own GitHub token can be held in the browser (owner-directed stopgap, D-024) | Accepted by the owner; limits below |
 | SR-012 | Low | The report directory no longer limits what a document may reference in its repository (owner direction, TXT-126) | Accepted by the owner for public and reader-token reading; protected server unchanged |
+| SR-013 | Low | A report's own repository can supply its styling (owner direction, TXT-127) | Accepted by design; variables only, limits below |
 
 ## SR-001 Unrelated files under the report root were served (fixed)
 
@@ -109,3 +110,14 @@ The owner directed that a document may reference files anywhere in its repositor
 - **What still holds.** A path cannot climb above the repository: `normalize` refuses it, and the address is always built for the report's own owner and repository. Link schemes, SVG and HTML handling are unchanged. Nothing new is fetched by Textus itself for an image; the reader's browser requests it, with no credential.
 - **Why the exposure is unchanged in public reading.** Everything in a public repository is already readable by anyone; the directory limit hid nothing.
 - **Not changed: the protected server.** It still admits only assets a publication lists or that lie under its declared asset directories (SR-001, D-011), and the client gives a file outside the report directory no address in that mode. Widening the server would let a document author expose any file of a private repository to every reader of the report; that needs the owner's explicit decision and its own design (serve only paths the publication's documents actually reference, never a path the reader supplies).
+
+## SR-013 A report's repository can supply its styling
+
+The owner directed that a project file can name a styling file so each report can have its own branding (TXT-127). Until now styling came only from the one approved theme source.
+
+- **What changed.** `report.theme` in `textus.report.yaml` gives a path to a `.css` file. Textus resolves it against the report directory, reads it from the report's own owner, repository and ref, and applies it through the same route as an approved theme.
+- **What a report author gains.** The ability to set the values of published Forma, Folio and Textus tokens for their own report. Nothing else: `Theme.parse` is unchanged and refuses selectors, rules, at-rules other than `@media print`, imports, URLs, unknown tokens and oversized files, and refuses the whole file if any line fails. The adapter still writes only validated custom properties into one constructed stylesheet; no report text reaches a `style` attribute or element.
+- **What still holds.** The project file gives a path, never a repository: the configuration refuses a value with a scheme, query, fragment or backslash, a path that climbs above the repository is refused before any request, and the request is always built for the repository the report itself is read from. The Textus name and mark are not themeable. The address still cannot supply CSS; an approved theme named in the address overrides the project's file.
+- **Token.** In reader-token mode the styling file is read with the reader's token, because it is in the same private repository as the documents the reader asked for. The approved theme source is still read without it. Covered by TokenTests.
+- **Residual risk.** A report author can make their own report hard to read (for example low-contrast colours within the permitted value forms), as they can with an approved theme that an approver accepted. It affects only that report, and the reader can see the cause on the Status page. No contrast check is made on project styling.
+- **Not changed: the protected server.** A report served through it does not read a project styling file; the Status page says so.

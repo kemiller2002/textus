@@ -764,9 +764,14 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
 /// Styling is reported apart from content: its own source, revision, last
 /// check and outcome, and its own refresh (TXT-112, TXT-113).
 let private stylingSection (ctx: ReportCtx) =
-    let source = Theme.approvedSource
     let shortSha (sha: string) = if sha.Length > 7 then sha.Substring(0, 7) else sha
     let paragraph (name: string) (words: string) = el "p" [ attr "data-tx-styling" name ] [ text words ]
+
+    let sourceWords (key: string) =
+        match themeLocation ctx.Model key with
+        | Ok source when Theme.isProjectFile key -> $"Styling file: {source.Path} in {source.Owner}/{source.Repository}, named by the report's project file."
+        | Ok source -> $"Theme source: {source.Owner}/{source.Repository}, file {source.Path}."
+        | Error _ -> "The styling has no source that can be read."
 
     let body =
         match themeKeyOf ctx.Model, ctx.Model.Theme with
@@ -800,12 +805,12 @@ let private stylingSection (ctx: ReportCtx) =
               el "p" [ attr "data-tx-styling" "status"; attr "data-tx-styling-status" statusName; attr "role" "status" ] [ text outcome ] ]
             @ (if problems.IsEmpty then [] else [ el "ul" [ attr "data-tx-styling" "problems" ] (problems |> List.map (fun p -> el "li" [] [ text p ])) ])
             @ [ paragraph "checked" (theme.CheckedAt |> Option.map (fun t -> $"Styling last checked {t}.") |> Option.defaultValue "Styling has not been checked yet.")
-                paragraph "source" $"Theme source: {source.Owner}/{source.Repository}, directory {source.Directory}/{key}. Content and styling are checked separately; getting the latest styling does not re-read any document."
+                paragraph "source" $"{sourceWords key} Content and styling are checked separately; getting the latest styling does not re-read any document."
                 button "refresh-theme" "" "" [ attr "data-forma-variant" "secondary" ] "Get latest styling"
                 button "refresh-all" "" "" [ attr "data-forma-variant" "secondary" ] "Get latest all" ]
         | Some key, _ -> [ paragraph "status" $"Reading theme '{key}'..." ]
         | None, _ ->
-            [ paragraph "status" "This report uses the built-in styling of its brand. An approved theme is named after the brand, for example brand: helix-note@theme-key." ]
+            [ paragraph "status" "This report uses the built-in styling of its brand. An approved theme is named after the brand, for example brand: helix-note@theme-key. A report can also name a styling file of its own in its project file: theme: branding/variables.css." ]
 
     el "section" [ cls "tx-status-group"; attr "id" "tx-styling" ] (el "h2" [] [ text "Styling" ] :: body)
 

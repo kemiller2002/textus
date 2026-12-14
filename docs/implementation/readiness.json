@@ -1357,9 +1357,20 @@
    "status": "implemented",
    "gate": "unmet",
    "files": "`src/Textus.Core/Paths.fs` (`resolve`), `src/Textus.Core/Composition.fs` (`listed`), `src/Textus.App/Views.fs` (`assetUrl`)",
-   "evidence": "PathTests (file above the report directory resolves; above the repository is refused); DiscoveryTests (image two directories above the opened directory is shown)",
-   "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Not yet exercised in a browser or on the deployed site.",
-   "next": "Browser and live check; owner decision on the protected server (SR-012)."
+   "evidence": "PathTests (file above the report directory resolves; above the repository is refused); DiscoveryTests (image two directories above the opened directory is shown); `docs/evidence/live/outside-directory.json` (deployed site, Chromium: two images two directories above the opened directory load)",
+   "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite.",
+   "next": "Add a browser test; owner decision on the protected server (SR-012)."
+  },
+  {
+   "id": "TXT-127",
+   "priority": "P0",
+   "category": "functional",
+   "status": "implemented",
+   "gate": "unmet",
+   "files": "`src/Textus.Core/ReportConfig.fs` (`report.theme`), `src/Textus.Core/Theme.fs` (`isProjectFile`, `Location`), `src/Textus.App/Update.fs` (`themeKeyOf`, `themeLocation`), `src/Textus.App/Views.fs` (`stylingSection`), `examples/own-styling-synthetic`",
+   "evidence": "DiscoveryTests (styling file applied; file above the report directory; hostile file refused whole; path leaving the repository refused without a request; missing file; approved theme in the address takes precedence); ConfigTests (`report.theme` accepts only a relative .css path); TokenTests (private report's styling read with the reader's token, from the one repository); ThemeTests (the example is valid); `tests/browser/theme.spec.mjs` (TXT-127)",
+   "note": "A project file can name a styling file for its report, read from the report's own repository and held to the approved-theme rules (SR-013). Not built: project styling for reports served by the protected server; a contrast check on project styling; styling-supplied logos or fonts. Not yet checked on the deployed site.",
+   "next": "Live check with `examples/own-styling-synthetic` after deployment."
   }
  ]
 }

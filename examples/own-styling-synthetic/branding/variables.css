@@ -1,0 +1,24 @@
+/* The styling of one report (synthetic). Only variable definitions are
+   allowed here: no selectors other than :root, no rules, no imports, no
+   URLs. Anything else and Textus refuses the whole file and says why on the
+   report's Status page. */
+:root {
+  --forma-color-surface-primary: #fffdf8;
+  --forma-color-surface-secondary: #f4efe4;
+  --forma-color-text-primary: #2b2a26;
+  --forma-color-text-heading: #5a2a12;
+  --forma-color-accent-primary: #8a3b12;
+  --forma-color-accent-hover: #6b2d0d;
+  --forma-color-border-subtle: #e0d6c4;
+  --forma-type-family-display: Georgia, "Times New Roman", serif;
+  --forma-type-family-body: Georgia, "Times New Roman", serif;
+  --forma-type-size-body: 1.0625rem;
+  --forma-type-leading-body: 1.7;
+  --forma-layout-measure: 36rem;
+}
+@media print {
+  :root {
+    --ef-print-page-size: A4;
+    --ef-print-page-margin: 0.75in;
+  }
+}

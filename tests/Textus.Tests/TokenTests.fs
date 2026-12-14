@@ -158,6 +158,25 @@ let ``the approved theme source is read without the token`` () =
     Assert.All(theme, fun r -> Assert.True r.Bearer.IsNone)
 
 [<Fact>]
+let ``a private report's own styling file is read from its repository with the reader's token`` () =
+    let project = ordinaryRoot + "/textus.report.yaml"
+    let key = ordinaryRoot + "/branding/variables.css"
+    let files = filesUnder ordinaryRoot
+    let text = (Text.Encoding.UTF8.GetString files.[project]).Replace("  brand: example-harbor\n", "  brand: example-harbor\n  theme: branding/variables.css\n")
+    let files = files.Add(project, Text.Encoding.UTF8.GetBytes text).Add(key, Text.Encoding.UTF8.GetBytes ":root { --forma-layout-measure: 30rem; }\n")
+    let gh = { FakeGitHub.create files with Owner = "acme"; Repository = "casework"; Token = Some token }
+
+    let model, effects = navigate gh privateHash (withToken (home ()))
+    Assert.Equal(Some key, model.Theme |> Option.map _.Key)
+    Assert.True(model.Theme |> Option.bind _.Applied |> Option.isSome)
+    // Every request, the styling file's included, went to the one repository.
+    Assert.All(httpRequests effects, fun r -> Assert.Contains("/acme/casework/", r.Url))
+
+    // Without the token the styling file is not readable, like the report.
+    let model, _ = openRoute gh privateHash
+    Assert.True(model.Theme |> Option.bind _.Applied |> Option.isNone)
+
+[<Fact>]
 let ``the bearer header is sent only on a request marked for it, and never with cookies`` () =
     let marked = GitHub.authorize (Some token) (GitHub.commitRequest "o" "r" "main")
     let unmarked = GitHub.commitRequest "o" "r" "main"
