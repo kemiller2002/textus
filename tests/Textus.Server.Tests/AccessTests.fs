@@ -56,6 +56,23 @@ let ``assets are admitted only by served type or configuration`` () =
     |> List.iter (fun path -> Assert.Equal(NotInPublication, admit config fixtureRoot ResourceKind.Asset path))
 
 [<Fact>]
+let ``a served file type outside the configured asset roots is not part of the publication`` () =
+    // SR-001: being under the report root is not enough.
+    [ "payroll-ledger.csv"; "scans/other-case-scan.png"; "assets-archive/old.pdf"; "assets/../scans/other-case-scan.png"; "notes.txt" ]
+    |> List.iter (fun path -> Assert.Equal(NotInPublication, admit config fixtureRoot ResourceKind.Asset path))
+
+[<Fact>]
+let ``without asset roots only explicitly listed assets are admitted`` () =
+    let strict = { config with AssetRoots = [] }
+    Assert.Equal(NotInPublication, admit strict fixtureRoot ResourceKind.Asset "assets/floor-plan.png")
+    Assert.Equal(Admitted(fixtureRoot + "/assets/photo-ceiling-stain.png"), admit strict fixtureRoot ResourceKind.Asset "assets/photo-ceiling-stain.png")
+
+[<Fact>]
+let ``an empty asset root never admits the whole report root`` () =
+    let wide = { config with AssetRoots = [ "" ] }
+    Assert.Equal(NotInPublication, admit wide fixtureRoot ResourceKind.Asset "payroll-ledger.csv")
+
+[<Fact>]
 let ``a configuration naming another repository cannot be decided`` () =
     let other =
         { config with

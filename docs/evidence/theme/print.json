@@ -1,0 +1,16 @@
+{
+  "clinic-warm": {
+    "pageCount": 23,
+    "width": 595,
+    "height": 842,
+    "leftEdge": 72,
+    "bodyWordHeight": 11.2
+  },
+  "ledger-cool": {
+    "pageCount": 17,
+    "width": 612,
+    "height": 792,
+    "leftEdge": 36,
+    "bodyWordHeight": 9.3
+  }
+}

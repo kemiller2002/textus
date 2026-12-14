@@ -1,0 +1,24 @@
+{
+  "tokenLayer": "web/styles/tokens.css",
+  "structuralProperties": [
+    "display", "position", "float", "clear", "visibility", "box-sizing", "isolation", "contain", "container", "container-type", "container-name",
+    "flex-direction", "flex-wrap", "flex-flow", "align-items", "align-content", "align-self", "justify-content", "justify-items", "justify-self", "place-items", "place-content", "place-self",
+    "grid-auto-flow", "grid-area", "grid-template-areas",
+    "overflow", "overflow-x", "overflow-y", "overflow-wrap", "overflow-anchor", "word-break", "white-space", "hyphens", "text-wrap", "text-overflow",
+    "text-align", "vertical-align", "text-transform", "text-decoration", "text-decoration-line", "text-decoration-style", "font-style", "font-variant-numeric", "list-style", "list-style-type", "list-style-position",
+    "break-before", "break-after", "break-inside", "page-break-before", "page-break-after", "page-break-inside", "orphans", "widows",
+    "content", "counter-reset", "counter-increment", "counter-set", "quotes",
+    "cursor", "pointer-events", "user-select", "appearance", "resize", "scroll-behavior", "object-fit", "object-position", "table-layout", "border-collapse", "caption-side", "empty-cells",
+    "border-style", "border-block-style", "border-inline-style", "outline-style",
+    "clip", "clip-path", "print-color-adjust", "-webkit-print-color-adjust", "forced-color-adjust", "color-scheme", "will-change", "transition-property", "animation-name", "animation-iteration-count", "animation-direction", "animation-fill-mode", "direction", "unicode-bidi", "writing-mode", "size"
+  ],
+  "unitlessStructuralProperties": ["order", "z-index", "flex", "flex-grow", "flex-shrink", "grid-column", "grid-row", "grid-column-start", "grid-column-end", "grid-row-start", "grid-row-end", "column-count", "columns", "tab-size", "aspect-ratio"],
+  "colourKeywordFreeProperties": [],
+  "neutralKeywords": ["inherit", "initial", "unset", "revert", "none", "auto", "normal", "currentcolor", "transparent"],
+  "breakpoints": [
+    { "value": "30rem", "meaning": "narrow phone: controls stack", "source": "Forma responsive recipes (width < 30rem)" },
+    { "value": "48rem", "meaning": "tablet: navigation rail appears", "source": "Forma responsive recipes (width >= 48rem)" },
+    { "value": "62rem", "meaning": "desktop: outline rail appears", "source": "Forma responsive recipes (width >= 62rem)" }
+  ],
+  "exceptions": []
+}

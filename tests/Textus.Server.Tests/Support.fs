@@ -34,6 +34,11 @@ let files: Map<string, byte[]> =
     // A file in the same directory that no configuration mentions.
     |> Map.add (fixtureRoot + "/internal-notes.md") (Encoding.UTF8.GetBytes "# Not for readers\n\nSECRET-UNLISTED-CONTENT")
     |> Map.add (fixtureRoot + "/deploy.yaml") (Encoding.UTF8.GetBytes "token: not-a-real-token")
+    // Files of a served type that sit under the report root but outside every
+    // configured asset root: unrelated material that must stay private (SR-001).
+    |> Map.add (fixtureRoot + "/payroll-ledger.csv") (Encoding.UTF8.GetBytes "name,amount\nSECRET-UNRELATED-LEDGER,1")
+    |> Map.add (fixtureRoot + "/scans/other-case-scan.png") (Encoding.UTF8.GetBytes "SECRET-UNRELATED-SCAN")
+    |> Map.add (fixtureRoot + "/assets-archive/old.pdf") (Encoding.UTF8.GetBytes "SECRET-UNRELATED-ARCHIVE")
 
 let blobSha (bytes: byte[]) = Convert.ToHexString(SHA1.HashData bytes).ToLowerInvariant()
 

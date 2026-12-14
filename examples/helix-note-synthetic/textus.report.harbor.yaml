@@ -42,6 +42,11 @@ assets:
     required: true
   - path: assets/photo-ceiling-void.png
     title: Photograph P-02
+# Directories whose images and attachments belong to the report. A protected
+# deployment serves nothing outside these and the assets listed above.
+assetRoots:
+  - assets
+  - exhibits
 presentation:
   defaultView: individual
   combinedView: true

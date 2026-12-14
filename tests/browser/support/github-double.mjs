@@ -92,9 +92,10 @@ export class GitHubDouble {
     const path = decodeURIComponent(url.pathname);
     if (path.startsWith(`${base}/commits/`)) {
       const ref = path.slice(`${base}/commits/`.length);
-      const sha = ref === this.ref ? this.head : this.commits.has(ref) ? ref : null;
+      // HEAD names the default branch, as it does on GitHub.
+      const sha = ref === this.ref || ref === "HEAD" ? this.head : this.commits.has(ref) ? ref : null;
       return sha === null
-        ? this.#reply(route, 404, JSON.stringify({ message: "No commit found" }), { "content-type": "application/json" })
+        ? this.#reply(route, 422, JSON.stringify({ message: `No commit found for SHA: ${ref}` }), { "content-type": "application/json" })
         : this.#reply(route, 200, sha, { "content-type": "application/vnd.github.sha" });
     }
     if (path.startsWith(`${base}/git/trees/`)) {

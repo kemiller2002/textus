@@ -91,13 +91,30 @@ let private individualHref (ctx: ReportCtx) id anchor = href ctx (View.Document(
 let private combinedHref (ctx: ReportCtx) id anchor =
     href ctx (View.Combined(Some(match anchor with Some a -> Ids.heading id a | None -> Ids.document id)))
 
+/// The address itself names a commit: the report is a fixed snapshot
+/// whatever its configuration says about following a branch.
+let private pinnedByAddress (ctx: ReportCtx) =
+    gitHubOf ctx.Source |> Option.exists (fun (_, _, gitRef) -> isCommitSha gitRef)
+
+let private follows (ctx: ReportCtx) =
+    ctx.Publication.Config.Refresh.Policy = RevisionPolicy.Living && not (pinnedByAddress ctx)
+
+/// The same report at the commit now shown, as an address that never changes
+/// (TXT-097). None when it is already pinned or cannot be addressed publicly.
+let private snapshotHref (ctx: ReportCtx) =
+    match follows ctx, ctx.Source, ctx.Publication.Origin with
+    | true, Source.GitHubConfig (o, r, _, config), Some (Origin.GitHub (_, sha)) -> Some(Route.report (Source.GitHubConfig(o, r, sha, config)) View.Cover)
+    | true, Source.GitHubSelection (o, r, _, root, files, title, brand), Some (Origin.GitHub (_, sha)) -> Some(Route.report (Source.GitHubSelection(o, r, sha, root, files, title, brand)) View.Cover)
+    | true, Source.GitHubDirectory (o, r, _, root, brand, title, recursive), Some (Origin.GitHub (_, sha)) -> Some(Route.report (Source.GitHubDirectory(o, r, sha, root, brand, title, recursive)) View.Cover)
+    | _ -> None
+
 let private revisionText (ctx: ReportCtx) =
     match ctx.Publication.Origin with
     | Some (Origin.GitHub (g, sha)) ->
         let policy =
-            match ctx.Publication.Config.Refresh.Policy with
-            | RevisionPolicy.Immutable -> "pinned commit"
-            | RevisionPolicy.Living -> $"latest on {g.Ref}"
+            if not (follows ctx) then "pinned commit"
+            elif g.Ref = Route.defaultRef then "latest on the default branch"
+            else $"latest on {g.Ref}"
 
         $"Revision {shortSha sha} ({policy})"
     | Some Origin.Supplied -> "Supplied content"
@@ -178,6 +195,13 @@ let private masthead (ctx: ReportCtx) =
                     "div"
                     [ cls "tx-masthead__actions" ]
                     [ viewSwitch ctx
+                      el
+                          "a"
+                          ([ cls "forma-button tx-action"; attr "href" (href ctx (View.Search "")); attr "data-forma-variant" "tertiary" ]
+                           @ (match ctx.Model.Route with
+                              | Route.Route.Report (_, View.Search _) -> [ attr "aria-current" "page" ]
+                              | _ -> []))
+                          [ text "Search" ]
                       if config.Print.Enabled then
                           el "a" [ cls "forma-button tx-action"; attr "href" (href ctx (printTargetFor ctx)); attr "data-forma-variant" "secondary" ] [ text "Print" ] ] ] ]
 
@@ -205,6 +229,7 @@ let private documentNav (ctx: ReportCtx) (currentId: string option) =
             [ el "li" [] [ el "a" [ attr "href" (href ctx View.Cover) ] [ text "Report overview" ] ]
               if ctx.Publication.Config.Presentation.CombinedView then
                   el "li" [] [ el "a" [ attr "href" (href ctx (View.Combined None)) ] [ text "Complete report" ] ]
+              el "li" [] [ el "a" [ attr "href" (href ctx (View.Search "")) ] [ text "Search this report" ] ]
               el "li" [] [ el "a" [ attr "href" (href ctx View.Status) ] [ text "Report status and sources" ] ] ]
 
     el
@@ -228,9 +253,12 @@ let private footer (ctx: ReportCtx) =
               [ yield! revisionLink ctx
                 text " · "
                 text (ctx.Session.ResolvedAt |> Option.map (fun t -> $"checked {t}") |> Option.defaultValue "")
-                if ctx.Publication.Config.Refresh.Policy = RevisionPolicy.Living then
+                if follows ctx then
                     text " · "
-                    button "refresh" "" "tx-link-button" [ attr "data-forma-variant" "tertiary" ] (if ctx.Model.Incoming.IsSome then "Checking..." else "Check for updates") ]
+                    button "refresh" "" "tx-link-button" [ attr "data-forma-variant" "tertiary" ] (if ctx.Model.Incoming.IsSome then "Checking..." else "Get latest")
+                else
+                    // A fixed snapshot is never refreshed (TXT-087).
+                    text " · fixed snapshot: it does not follow later changes" ]
           yield! ctx.Publication.Brand.FooterText |> Option.map (fun t -> [ el "p" [ cls "tx-footer__brand" ] [ text t ] ]) |> Option.defaultValue []
           el "p" [ cls "tx-footer__engine" ] [ text "Presented by Textus. Source documents are shown as authored; navigation and numbering are generated." ] ]
 
@@ -363,7 +391,7 @@ let private coverView (ctx: ReportCtx) =
                 yield! config.Subtitle |> Option.map (fun s -> [ el "p" [ cls "tx-cover__subtitle" ] [ text s ] ]) |> Option.defaultValue []
                 yield! config.Description |> Option.map (fun s -> [ el "p" [ cls "tx-cover__description" ] [ text s ] ]) |> Option.defaultValue []
                 if not meta.IsEmpty then
-                    el "dl" [ cls "forma-key-value-list tx-cover__meta" ] (meta |> List.collect (fun (k, v) -> [ el "dt" [] [ text k ]; el "dd" [] [ text v ] ]))
+                    el "dl" [ cls "forma-key-value-list tx-cover__meta" ] (meta |> List.map (fun (k, v) -> el "div" [] [ el "dt" [] [ text k ]; el "dd" [] [ text v ] ]))
                 el "p" [ cls "tx-cover__revision" ] (revisionLink ctx)
                 coverage ctx
                 el
@@ -576,13 +604,46 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
     let loaded = Validation.printReadyFor ctx.Publication ids
     let waiting = chosen |> List.exists (fun o -> match o.State with DocState.Pending | DocState.Loading -> true | _ -> false)
 
-    let blockedByAssets =
-        scope = PrintScope.All && not ctx.Summary.PrintReady && loaded
+    // A partial print is held to the same standard as the complete report:
+    // a missing required asset that a chosen document references blocks it.
+    let missingForChosen =
+        if scope = PrintScope.All then [] else Validation.missingRequiredAssetsFor ctx.Publication ids
 
-    let ready = loaded && not blockedByAssets && not chosen.IsEmpty
+    let blockedByAssets =
+        loaded && ((scope = PrintScope.All && not ctx.Summary.PrintReady) || not missingForChosen.IsEmpty)
+
+    // Print waits for the report's styling as it waits for its content: a
+    // themed report is not printed in its brand's built-in styling merely
+    // because the theme had not arrived yet (TXT-113).
+    let themeState =
+        themeKeyOf ctx.Model |> Option.map (fun key -> key, ctx.Model.Theme |> Option.filter (fun (t: ThemeState) -> t.Key = key))
+
+    let stylingPending =
+        match themeState with
+        | Some (_, None) -> true
+        | Some (_, Some t) ->
+            match t.Status, t.Applied with
+            | ThemeStatus.Checking, None -> true
+            | _ -> false
+        | None -> false
+
+    // When the theme could not be used, print says which styling it has.
+    let stylingNotice =
+        let shortSha (sha: string) = if sha.Length > 7 then sha.Substring(0, 7) else sha
+        let notice (words: string) = [ el "p" [ cls "tx-print-styling"; attr "data-tx-print-styling" "fallback"; attr "role" "status" ] [ text words ] ]
+
+        match themeState with
+        | Some (key, Some t) ->
+            match t.Status, t.Applied with
+            | (ThemeStatus.Invalid _ | ThemeStatus.Unavailable _), None -> notice $"Theme '{key}' could not be applied. This print uses the built-in styling of the brand."
+            | (ThemeStatus.Invalid _ | ThemeStatus.Unavailable _), Some applied -> notice $"The latest version of theme '{key}' could not be applied. This print uses the last valid styling, revision {shortSha applied.Sha}."
+            | _ -> []
+        | _ -> []
+
+    let ready = loaded && not blockedByAssets && not chosen.IsEmpty && not stylingPending
     let policyAllows = ctx.Publication.Config.Print.Incomplete = IncompletePolicy.AllowLabelled
     let accepted = ctx.Model.AcceptIncomplete
-    let canPrint = ready || (accepted && not waiting && not chosen.IsEmpty)
+    let canPrint = ready || (accepted && not waiting && not stylingPending && not chosen.IsEmpty)
     let incomplete = not ready
 
     let readiness =
@@ -592,12 +653,15 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
             alert "attention" "No documents selected" [ el "p" [] [ text "Choose at least one document below." ] ]
         elif waiting then
             status $"Preparing print: {chosen |> List.filter (fun o -> match o.State with DocState.Loaded _ -> true | _ -> false) |> List.length} of {chosen.Length} documents loaded..."
+        elif stylingPending then
+            status "Preparing print: reading the report's styling..."
         elif ready then
             el "p" [ cls "tx-print-ready"; attr "role" "status" ] [ text $"Ready to print: {chosen.Length} document(s), all content loaded." ]
         else
             let reasons =
                 [ yield! chosen |> List.choose (fun o -> match o.State with DocState.Loaded _ -> None | _ -> Some $"""{fst (displayTitle o)}: {stateLabel o.State |> Option.defaultValue "unavailable"}""")
-                  if blockedByAssets then yield! (ctx.Summary.MissingAssets |> List.map _.Message) ]
+                  if blockedByAssets && scope = PrintScope.All then yield! (ctx.Summary.MissingAssets |> List.map _.Message)
+                  yield! missingForChosen |> List.map (fun path -> $"Asset '{path}' is missing at this revision.") ]
 
             alert
                 "danger"
@@ -654,6 +718,7 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
                 scopeLinks
                 yield! picker
                 readiness
+                yield! stylingNotice
                 el
                     "div"
                     [ cls "tx-print-toolbar__actions" ]
@@ -671,6 +736,54 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
 
 // ---------------------------------------------------------------------------
 // Status / validation
+
+/// Styling is reported apart from content: its own source, revision, last
+/// check and outcome, and its own refresh (TXT-112, TXT-113).
+let private stylingSection (ctx: ReportCtx) =
+    let source = Theme.approvedSource
+    let shortSha (sha: string) = if sha.Length > 7 then sha.Substring(0, 7) else sha
+    let paragraph (name: string) (words: string) = el "p" [ attr "data-tx-styling" name ] [ text words ]
+
+    let body =
+        match themeKeyOf ctx.Model, ctx.Model.Theme with
+        | Some key, Some theme when theme.Key = key ->
+            let applied =
+                match theme.Applied with
+                | Some a -> $"Theme '{key}' at styling revision {shortSha a.Sha}: {a.Declarations.Length} token(s), applied {a.AppliedAt}."
+                | None -> $"Theme '{key}' is not applied. The built-in styling of the brand is shown."
+
+            let outcome, problems =
+                match theme.Status, theme.Applied with
+                | ThemeStatus.Checking, _ -> "Checking the theme source...", []
+                | ThemeStatus.Current, _ -> "The styling is current.", []
+                | ThemeStatus.Changed, _ -> "Newer styling was found and applied.", []
+                | ThemeStatus.Unchanged, _ -> "The styling has not changed.", []
+                | ThemeStatus.Invalid diagnostics, Some _ -> "The newer theme is not valid and was not applied. The last valid styling is still shown.", diagnostics |> List.map _.Message
+                | ThemeStatus.Invalid diagnostics, None -> "The theme is not valid and was not applied.", diagnostics |> List.map _.Message
+                | ThemeStatus.Unavailable failure, Some _ -> $"The theme source could not be read ({Provider.describe failure}). The last valid styling is still shown.", []
+                | ThemeStatus.Unavailable failure, None -> $"The theme source could not be read ({Provider.describe failure}).", []
+
+            let statusName =
+                match theme.Status with
+                | ThemeStatus.Checking -> "checking"
+                | ThemeStatus.Current -> "current"
+                | ThemeStatus.Changed -> "changed"
+                | ThemeStatus.Unchanged -> "unchanged"
+                | ThemeStatus.Invalid _ -> "invalid"
+                | ThemeStatus.Unavailable _ -> "unavailable"
+
+            [ paragraph "revision" applied
+              el "p" [ attr "data-tx-styling" "status"; attr "data-tx-styling-status" statusName; attr "role" "status" ] [ text outcome ] ]
+            @ (if problems.IsEmpty then [] else [ el "ul" [ attr "data-tx-styling" "problems" ] (problems |> List.map (fun p -> el "li" [] [ text p ])) ])
+            @ [ paragraph "checked" (theme.CheckedAt |> Option.map (fun t -> $"Styling last checked {t}.") |> Option.defaultValue "Styling has not been checked yet.")
+                paragraph "source" $"Theme source: {source.Owner}/{source.Repository}, directory {source.Directory}/{key}. Content and styling are checked separately; getting the latest styling does not re-read any document."
+                button "refresh-theme" "" "" [ attr "data-forma-variant" "secondary" ] "Get latest styling"
+                button "refresh-all" "" "" [ attr "data-forma-variant" "secondary" ] "Get latest all" ]
+        | Some key, _ -> [ paragraph "status" $"Reading theme '{key}'..." ]
+        | None, _ ->
+            [ paragraph "status" "This report uses the built-in styling of its brand. An approved theme is named after the brand, for example brand: helix-note@theme-key." ]
+
+    el "section" [ cls "tx-status-group"; attr "id" "tx-styling" ] (el "h2" [] [ text "Styling" ] :: body)
 
 let private statusView (ctx: ReportCtx) =
     let s = ctx.Summary
@@ -725,14 +838,114 @@ let private statusView (ctx: ReportCtx) =
               [ cls "tx-status-group" ]
               [ el "h2" [] [ text "Snapshot manifest" ]
                 el "p" [] [ text "Records the exact sources, revision, configuration and versions behind this view. It does not claim more than the recorded identities support." ]
+                yield!
+                    snapshotHref ctx
+                    |> Option.map (fun href ->
+                        [ el
+                              "p"
+                              [ cls "tx-snapshot-link" ]
+                              [ el "a" [ attr "href" href ] [ text "Open this revision as a fixed snapshot" ]
+                                text " - a separate address that keeps showing exactly this revision, in this order, when the source moves on. It stays available only as long as GitHub keeps that commit." ] ])
+                    |> Option.defaultValue []
                 button "copy-snapshot" "" "" [ attr "data-forma-variant" "secondary" ] "Copy manifest"
-                el "pre" [ cls "tx-manifest"; attr "tabindex" "0"; attr "aria-label" "Snapshot manifest" ] [ el "code" [] [ text (snapshotText ctx.Model |> Option.defaultValue "") ] ] ] ]
+                el "pre" [ cls "tx-manifest"; attr "tabindex" "0"; attr "aria-label" "Snapshot manifest" ] [ el "code" [] [ text (snapshotText ctx.Model |> Option.defaultValue "") ] ] ]
+          stylingSection ctx
+          el
+              "section"
+              [ cls "tx-status-group"; attr "id" "tx-configuration" ]
+              [ el "h2" [] [ text "Keep this report" ]
+                el
+                    "p"
+                    []
+                    [ text "This is the complete definition of the report: its documents, their order, titles, brand and print settings. To keep it, save this text as a file named " 
+                      el "code" [] [ text "textus.report.yaml" ]
+                      text " beside the documents in the repository; anyone can then open the report from that file, and it follows the documents as they change. It holds no passwords or tokens." ]
+                button "copy-configuration" "" "" [ attr "data-forma-variant" "secondary" ] "Copy configuration"
+                el "pre" [ cls "tx-manifest tx-configuration"; attr "tabindex" "0"; attr "aria-label" "Report configuration" ] [ el "code" [] [ text (configurationText ctx.Model |> Option.defaultValue "") ] ] ] ]
         []
 
 // ---------------------------------------------------------------------------
 // Session-level states (before a publication exists)
 
 /// A repository path shown relative to the folder being browsed.
+// ---------------------------------------------------------------------------
+// Search (TXT-019)
+
+let private searchCoverage (coverage: Search.Coverage) =
+    if Search.isComplete coverage then
+        el "p" [ cls "tx-search__coverage"; attr "data-tx-search-coverage" "complete"; attr "role" "status" ] [ text $"All {coverage.Selected} documents were searched." ]
+    else
+        let waiting = if coverage.Loading > 0 then [ $"{coverage.Loading} still loading" ] else []
+        let unavailable = if coverage.Unavailable > 0 then [ $"{coverage.Unavailable} could not be loaded" ] else []
+        let detail = waiting @ unavailable |> String.concat ", "
+
+        el
+            "div"
+            [ cls "tx-search__coverage"; attr "data-tx-search-coverage" "partial"; attr "role" "status" ]
+            [ el "p" [] [ el "strong" [] [ text "Partial results. " ]; text $"{coverage.Searched} of {coverage.Selected} documents searched"; text (if detail = "" then "." else $" ({detail}).") ]
+              if coverage.Loading > 0 then
+                  el "progress" [ attr "max" $"{coverage.Selected}"; attr "value" $"{coverage.Searched}"; attr "aria-label" "Documents indexed for search" ] [] ]
+
+let private searchView (ctx: ReportCtx) (query: string) =
+    let results = Search.run ctx.Publication ctx.Session.Index query
+    let titles = ctx.Publication.Occurrences |> List.map (fun o -> o.Entry.Id, (fst (displayTitle o), o.Ordinal)) |> Map.ofList
+
+    let form =
+        el
+            "form"
+            ([ cls "forma-search tx-search__form"; attr "role" "search"; attr "aria-label" "Search this report" ] @ onActivate "search-submit" "")
+            [ el "label" [ cls "forma-search__label"; attr "for" "tx-search-query" ] [ text "Search the documents of this report" ]
+              el
+                  "div"
+                  [ cls "forma-search__control" ]
+                  [ el "input" [ attr "id" "tx-search-query"; attr "name" "q"; attr "type" "search"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "value" results.Query; attr "placeholder" "Words or a \"quoted phrase\"" ] []
+                    el "button" [ attr "type" "submit"; cls "forma-button"; attr "data-forma-variant" "primary" ] [ text "Search" ] ] ]
+
+    let hit (h: Search.Hit) =
+        let title, ordinal = titles |> Map.tryFind h.Occurrence |> Option.defaultValue (h.Occurrence, 0)
+        let anchor = match h.Field with Search.Field.Title -> None | _ -> h.Anchor
+
+        let place =
+            match h.Field, h.Heading with
+            | Search.Field.Title, _ -> "Document title"
+            | _, "" -> "Opening text"
+            | _, heading -> heading
+
+        el
+            "li"
+            [ cls "tx-search__hit"; attr "data-tx-occurrence" h.Occurrence ]
+            [ el
+                  "a"
+                  [ cls "tx-search__link"; attr "href" (individualHref ctx h.Occurrence anchor) ]
+                  [ el "span" [ cls "tx-search__place" ] [ text place ]
+                    el "span" [ cls "tx-search__document" ] [ text $"{ordinal}. {title}" ] ]
+              el "p" [ cls "tx-search__snippet" ] (h.Snippet |> List.map (fun s -> if s.Match then el "mark" [] [ text s.Text ] else text s.Text)) ]
+
+    let outcome =
+        match results.Terms, results.Hits with
+        | [], _ -> [ el "p" [ cls "tx-search__hint" ] [ text "Enter one or more words. Every word must appear in the same section; put a phrase in double quotes to match it exactly. Titles, headings, text, tables, code and footnotes are searched." ] ]
+        | _, [] ->
+            [ el "p" [ cls "tx-search__count"; attr "role" "status" ] [ text $"No matches for \"{results.Query}\" in the {results.Coverage.Searched} documents searched." ] ]
+        | _, hits ->
+            [ el
+                  "p"
+                  [ cls "tx-search__count"; attr "role" "status" ]
+                  [ text (
+                        if results.Total > hits.Length then $"Showing the first {hits.Length} of {results.Total} matches for \"{results.Query}\"."
+                        elif results.Total = 1 then $"1 match for \"{results.Query}\"."
+                        else $"{results.Total} matches for \"{results.Query}\"."
+                    ) ]
+              el "ol" [ cls "tx-search__results" ] (hits |> List.map hit) ]
+
+    reportLayout
+        ctx
+        None
+        [ el "h1" [] [ text "Search" ]
+          form
+          yield! (if results.Terms.IsEmpty && Search.isComplete results.Coverage then [] else [ searchCoverage results.Coverage ])
+          yield! outcome ]
+        []
+
 let private relativeTo (folder: string) (path: string) =
     if folder <> "" && path.StartsWith(folder + "/") then path.Substring(folder.Length + 1) else path
 
@@ -746,7 +959,23 @@ let private plainPage (brand: Brand.BrandProfile) (title: string) (body: Node li
 let private sessionState (model: Model) (session: Session) =
     let retry = button "retry" "" "" [] "Try again"
 
+    let directory =
+        match session.Source with
+        | Source.GitHubDirectory _ -> true
+        | _ -> false
+
+    let another = el "p" [] [ el "a" [ attr "href" "#/" ] [ text "Open another address" ] ]
+
     match session.Sha, session.Config with
+    | Remote.Ready _, Remote.Failed failure when directory ->
+        plainPage Brand.textus "The directory could not be read" [ alert "danger" "Directory unavailable" [ el "p" [] [ text $"GitHub reports that the directory is {Provider.describe failure}. Check the address, the branch and the spelling of the path." ]; retry ]; another ]
+    | _, Remote.Ready (Error errors, _) when directory ->
+        plainPage
+            Brand.textus
+            "There is nothing to publish here"
+            [ alert "warning" "No documents" [ el "ul" [] (errors |> List.map (fun d -> el "li" [] [ text d.Message ])) ]
+              el "p" [] [ text "A report is made from the Markdown files (.md or .markdown) in the directory and its subdirectories. Add one to the repository, or open a different directory. No Textus deployment is needed." ]
+              another ]
     | Remote.Failed failure, _ ->
         plainPage Brand.textus "The report source could not be reached" [ alert "danger" "Source revision could not be resolved" [ el "p" [] [ text $"The provider reports that the source is {Provider.describe failure}." ]; retry ]; el "p" [] [ el "a" [ attr "href" "#/" ] [ text "Open a different report" ] ] ]
     | _, Remote.Failed failure ->
@@ -761,6 +990,7 @@ let private sessionState (model: Model) (session: Session) =
         let phase =
             match session.Sha with
             | Remote.Pending -> "Resolving the source revision..."
+            | _ when directory -> "Reading the directory..."
             | _ -> "Loading the report configuration..."
 
         el "div" [ cls "tx-app tx-plain"; attr "id" "tx-top"; attr "tabindex" "-1" ] [ el "main" [ cls "tx-plain__main"; attr "id" "tx-main" ] [ status phase ] ]
@@ -780,10 +1010,23 @@ let private homeView (model: Model) (baseHref: string) =
           el
               "form"
               ([ cls "forma-form tx-home-form"; attr "aria-label" "Open a repository" ] @ onActivate "home-submit" "")
-              [ el "div" [ cls "forma-form-row" ] [ el "label" [ attr "for" "tx-repo" ] [ text "Repository address" ]; el "input" [ attr "id" "tx-repo"; attr "name" "repo"; attr "type" "url"; attr "inputmode" "url"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "placeholder" "https://github.com/owner/repository"; attr "value" model.HomeInput; attr "required" "" ] [] ]
-                el "div" [ cls "forma-form-row" ] [ el "label" [ attr "for" "tx-ref" ] [ text "Branch, tag or commit (optional)" ]; el "input" [ attr "id" "tx-ref"; attr "name" "ref"; attr "type" "text"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "placeholder" "main"; attr "value" model.HomeRef ] [] ]
+              [ el "div" [ cls "forma-form-row" ] [ el "label" [ attr "for" "tx-repo" ] [ text "Repository or directory address" ]; el "input" ([ attr "id" "tx-repo"; attr "name" "repo"; attr "type" "url"; attr "inputmode" "url"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "placeholder" "https://github.com/owner/repository/tree/main/reports"; attr "value" model.HomeInput; attr "required" "" ] @ onActivate "home-repo" "") [] ]
+                el "div" [ cls "forma-form-row" ] [ el "label" [ attr "for" "tx-ref" ] [ text "Branch, tag or commit (optional)" ]; el "input" ([ attr "id" "tx-ref"; attr "name" "ref"; attr "type" "text"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "placeholder" "the default branch"; attr "value" model.HomeRef ] @ onActivate "home-ref" "") [] ]
+                el
+                    "div"
+                    [ cls "forma-form-row" ]
+                    [ el "label" [ attr "for" "tx-home-brand" ] [ text "Brand" ]
+                      el
+                          "select"
+                          [ attr "id" "tx-home-brand"; attr "name" "brand" ]
+                          (Brand.registry |> List.map (fun b -> el "option" ([ attr "value" b.Id ] @ (if b.Id = Brand.textus.Id then [ attr "selected" "" ] else [])) [ text b.Name ])) ]
                 yield! model.HomeError |> Option.map (fun e -> [ el "p" [ cls "forma-validation-message"; attr "role" "alert" ] [ text e ] ]) |> Option.defaultValue []
-                el "button" [ attr "type" "submit"; cls "forma-button"; attr "data-forma-variant" "primary" ] [ text "Find documents" ] ]
+                el
+                    "div"
+                    [ cls "tx-home-actions" ]
+                    [ el "button" [ attr "type" "submit"; cls "forma-button"; attr "data-forma-variant" "primary" ] [ text "Open as a report" ]
+                      button "home-choose" "" "" [ attr "data-forma-variant" "secondary" ] "Choose documents" ]
+                el "p" [ cls "tx-fine-print" ] [ text "Paste the address of a repository or of a directory in it. Every Markdown document there becomes a chapter, in file-name order; nothing needs to be added to the repository. Use Choose documents to pick and order them yourself." ] ]
           el "h2" [] [ text "Demonstration reports" ]
           el "p" [] [ text "A synthetic HelixNote-shaped case report (all content fictional), read live from this project's repository:" ]
           el
@@ -879,11 +1122,23 @@ let title (model: Model) =
     | Route.Route.Report (_, View.Document (id, _)), Some p ->
         tryOccurrence p id |> Option.map (fun o -> $"{fst (displayTitle o)} - {p.Config.Title}") |> Option.defaultValue p.Config.Title
     | Route.Route.Report (_, View.Print _), Some p -> $"{p.Config.Title} (print)"
+    | Route.Route.Report (_, View.Search _), Some p -> $"Search - {p.Config.Title}"
     | Route.Route.Report _, Some p -> p.Config.Title
     | Route.Route.Select (o, r, _, _), _ -> $"{o}/{r} - Textus"
     | _ -> "Textus"
 
-let view (model: Model) : Node =
+/// Hands the validated theme of the displayed report to the adapter as data
+/// on the report root. A report without an applied theme carries none, so
+/// the adapter clears whatever the previous report had.
+let private withTheme (model: Model) (node: Node) : Node =
+    match node, themeKeyOf model, model.Theme with
+    | Element (tag, attributes, children), Some key, Some theme when theme.Key = key ->
+        match theme.Applied with
+        | Some applied -> Element(tag, attributes @ [ "data-tx-theme-key", key; "data-tx-theme-revision", applied.Sha; "data-tx-theme", Theme.encode applied.Declarations ], children)
+        | None -> node
+    | _ -> node
+
+let private viewOf (model: Model) : Node =
     match model.Route, model.Session with
     | Route.Route.Report (source, view), Some session ->
         match publicationOf session with
@@ -901,6 +1156,7 @@ let view (model: Model) : Node =
             | View.Combined _ -> combinedView ctx
             | View.Print scope -> printView ctx scope
             | View.Status -> statusView ctx
+            | View.Search query -> searchView ctx query
         | Some _ -> el "div" [ cls "tx-app tx-plain"; attr "id" "tx-top" ] [ el "main" [ cls "tx-plain__main"; attr "id" "tx-main" ] [ status "Reading the source listing..." ] ]
         | None -> sessionState model session
     | Route.Route.Select _, _ ->
@@ -909,3 +1165,8 @@ let view (model: Model) : Node =
         | None -> plainPage Brand.textus "Choose documents" [ status "Reading repository..." ]
     | Route.Route.Unknown hash, _ -> plainPage Brand.textus "Page not found" [ el "p" [] [ text $"Textus does not recognize the address '{hash}'." ]; el "a" [ attr "href" "#/" ] [ text "Open a report" ] ]
     | _ -> homeView model model.Location.Path
+
+let view (model: Model) : Node =
+    match model.Route with
+    | Route.Route.Report _ -> withTheme model (viewOf model)
+    | _ -> viewOf model

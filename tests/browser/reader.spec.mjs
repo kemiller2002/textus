@@ -1,9 +1,8 @@
 // End-to-end reader scenarios in Chromium: the real .NET WebAssembly engine,
 // Limen kernel, Forma and Folio, against a deterministic GitHub double.
-import { devices } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
-import { test, expect, reportHash, loaded, HARBOR, FIXTURE_ROOT, CONFIG } from "./support/fixtures.mjs";
+import { test, expect, reportHash, loaded, HARBOR, FIXTURE_ROOT, CONFIG, iPhone } from "./support/fixtures.mjs";
 import { GitHubDouble, filesFrom } from "./support/github-double.mjs";
 
 const SHOTS = "docs/evidence/screenshots";
@@ -18,17 +17,19 @@ const DOCUMENTS = [
   ["10-conclusions", "Conclusions"],
 ];
 
-test("startup is never blank before WebAssembly is ready", async ({ page, site, github }) => {
+test("startup is never blank before WebAssembly is ready", async ({ page, site, github, browserName }) => {
   void github;
   // Hold the engine back so the pre-WASM state can be observed.
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
   await page.route("**/_framework/dotnet.js", async (route) => { await gate; await route.continue(); });
-  await page.goto(site + reportHash());
+  // "commit", not "load": WebKit holds the load event for the withheld module.
+  await page.goto(site + reportHash(), { waitUntil: "commit" });
   const startup = page.locator("#tx-startup");
   await expect(startup).toBeVisible();
   await expect(startup).toContainText("Opening the report reader");
-  await page.screenshot({ path: `${SHOTS}/00-startup.png` });
+  // WebKit cannot take a screenshot while the withheld module is pending.
+  if (browserName === "chromium") await page.screenshot({ path: `${SHOTS}/00-startup.png` });
   release();
   await expect(page.locator(".tx-app")).toBeVisible();
   await expect(startup).toHaveCount(0);
@@ -69,7 +70,7 @@ test("S05 a source change appears on refresh with no redeploy", async ({ page, o
   await expect(page.locator("main h1").first()).toBeVisible();
   const before = await page.locator(".tx-footer a").first().textContent();
   github.change({ [`${FIXTURE_ROOT}/summary.md`]: `# Summary\n\nRevised at runtime: the stain has been re-examined.\n` });
-  await page.getByRole("button", { name: "Check for updates" }).click();
+  await page.getByRole("button", { name: "Get latest" }).click();
   await expect(page.locator("main")).toContainText("Revised at runtime");
   await expect(page.locator(".tx-notice")).toContainText("Updated to revision");
   expect(await page.locator(".tx-footer a").first().textContent()).not.toEqual(before);
@@ -84,7 +85,7 @@ test("S03/S04 reorder and exclude through configuration only", async ({ page, op
     .replace("  - path: 10-conclusions.md", "  - path: summary.md\n    title: Executive Summary\n  - path: 10-conclusions.md")
     .replace("  - path: findings.md\n    title: Findings\n", "  - path: findings.md\n    title: Findings\n    include: false\n");
   github.change({ [CONFIG]: changed });
-  await page.getByRole("button", { name: "Check for updates" }).click();
+  await page.getByRole("button", { name: "Get latest" }).click();
   await expect(page.locator(".tx-nav__list li")).toHaveCount(5);
   await expect(page.locator(".tx-nav__list a").first()).toContainText("Background");
   await expect(page.locator(".tx-nav__list")).not.toContainText("Findings");
@@ -101,6 +102,28 @@ test("S06 direct URLs, reload and browser history", async ({ page, open }) => {
   await expect(page.locator("main h1").first()).toHaveText("Chronology");
   await page.goForward();
   await expect(page.locator("main h1").first()).toHaveText("Findings");
+});
+
+test("the contents rail is a really open disclosure on wide screens and a collapsed one on a phone", async ({ page, open }) => {
+  await open(reportHash());
+  await loaded(page);
+  const contents = page.locator("details[data-tx-disclosure=contents]");
+  // Wide: open in fact, not merely painted, so every engine and assistive technology sees the links.
+  await expect(contents).toHaveJSProperty("open", true);
+  await expect(page.locator(".tx-nav__summary")).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Report contents" }).getByRole("link", { name: /Executive Summary/ })).toBeVisible();
+  // Narrow: the rail becomes a collapsed disclosure again, which the reader opens.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".tx-nav__summary")).toBeVisible();
+  await expect(contents).toHaveJSProperty("open", false);
+  await page.locator(".tx-nav__summary").click();
+  await expect(contents).toHaveJSProperty("open", true);
+  await expect(page.locator(".tx-nav__list a", { hasText: "Findings" })).toBeVisible();
+  // What the reader opened stays open when the layout changes back and forth.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(contents).toHaveJSProperty("open", true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(contents).toHaveJSProperty("open", true);
 });
 
 test("S07 rapid navigation settles on the last choice", async ({ page, open, github }) => {
@@ -121,7 +144,8 @@ test("S08 print one document through Folio, chrome excluded", async ({ page, ope
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".tx-print-toolbar")).toBeHidden();
   await expect(page.locator("ef-print-section")).toHaveCount(2); // document + source register
-  await page.pdf({ path: "test-results/print-chronology.pdf", format: "Letter" });
+  // Writing a PDF is a Chromium capability; the print view itself is checked in every engine.
+  if (page.context().browser().browserType().name() === "chromium") await page.pdf({ path: "test-results/print-chronology.pdf", format: "Letter" });
 });
 
 test("S09 printing the complete report is gated on missing content", async ({ page, open }) => {
@@ -141,7 +165,8 @@ test("S09 printing the complete report is gated on missing content", async ({ pa
   await expect.poll(() => page.evaluate(() => window.__printed)).toBe(1);
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".tx-print-cover .tx-print-incomplete")).toContainText("INCOMPLETE OUTPUT");
-  await page.pdf({ path: "test-results/print-all-incomplete.pdf", format: "Letter" });
+  // Writing a PDF is a Chromium capability; the print view itself is checked in every engine.
+  if (page.context().browser().browserType().name() === "chromium") await page.pdf({ path: "test-results/print-all-incomplete.pdf", format: "Letter" });
 });
 
 test("S10/S11 a second brand changes Forma and Folio together", async ({ page, open }) => {
@@ -221,7 +246,7 @@ test("accessibility: no serious axe violations on cover and document", async ({ 
 
 const deviceTest = (name, device, shot) =>
   test(`S12 ${name}: readable with no horizontal scrolling`, async ({ browser, site }) => {
-    const context = await browser.newContext(device);
+    const context = await browser.newContext(typeof device === "function" ? device(browser) : device);
     const github = new GitHubDouble({ owner: "kemiller2002", repository: "textus", files: filesFrom(FIXTURE_ROOT, FIXTURE_ROOT) });
     await github.install(context);
     const page = await context.newPage();
@@ -238,18 +263,18 @@ const deviceTest = (name, device, shot) =>
     await context.close();
   });
 
-deviceTest("iPhone", devices["iPhone 13"], "06-iphone-findings.png");
+deviceTest("iPhone", iPhone, "06-iphone-findings.png");
 deviceTest("320px", { viewport: { width: 320, height: 640 } }, "07-320-findings.png");
 deviceTest("tablet", { viewport: { width: 820, height: 1180 } }, "08-tablet-findings.png");
 
 test("repository selection works without a terminal (phone)", async ({ browser, site }) => {
-  const context = await browser.newContext(devices["iPhone 13"]);
+  const context = await browser.newContext(iPhone(browser));
   const github = new GitHubDouble({ owner: "kemiller2002", repository: "textus", files: filesFrom(FIXTURE_ROOT, FIXTURE_ROOT) });
   await github.install(context);
   const page = await context.newPage();
   await page.goto(site + "#/");
-  await page.getByLabel("Repository address").fill(`https://github.com/kemiller2002/textus/tree/main/${FIXTURE_ROOT}`);
-  await page.getByRole("button", { name: "Find documents" }).first().click();
+  await page.getByLabel("Repository or directory address").fill(`https://github.com/kemiller2002/textus/tree/main/${FIXTURE_ROOT}`);
+  await page.getByRole("button", { name: "Choose documents" }).first().click();
   await page.getByLabel("chronology.md").check();
   await page.getByLabel("summary.md", { exact: true }).check();
   await page.getByLabel("Report title").fill("Two documents");

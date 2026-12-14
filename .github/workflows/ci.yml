@@ -32,20 +32,36 @@ jobs:
         run: |
           npm ci
           ./tools/fetch-dotnet-deps.sh
+      - name: The register a person reads matches the one the evaluation uses
+        run: node tools/register.mjs --check
+      - name: Token hygiene (every appearance value resolves through a CSS custom property)
+        run: |
+          node tools/token-hygiene.mjs --self-test
+          node tools/token-hygiene.mjs
+      - name: The theme token inventory matches the installed Forma and Folio releases
+        run: node tools/token-inventory.mjs --check
       - name: Unit, integration and scenario tests (F#)
         run: dotnet test tests/Textus.Tests --nologo
       - name: Protected server tests
         run: dotnet test tests/Textus.Server.Tests --nologo
       - name: Build the public shell
         run: ./tools/build-site.sh
-      - name: Browser tests (Chromium)
+      - name: Browser tests (Chromium; print tests read the PDFs with poppler)
         run: |
+          sudo apt-get install -y --no-install-recommends poppler-utils
           npx playwright install --with-deps chromium
           npx playwright test --trace off
       - name: Evaluate the built site (fails on any failing finding)
-        run: |
-          sudo apt-get install -y --no-install-recommends poppler-utils
-          node tools/evaluate.mjs --strict
+        run: node tools/evaluate.mjs --strict
+      - name: Keep the built site (lets reviewers run browser checks without the .NET SDK)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: site-dist
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Keep visual evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,5 +70,46 @@ jobs:
           path: |
             docs/evidence/screenshots
             docs/evidence/evaluation
+            docs/evidence/print
+            docs/evidence/performance
+            docs/evidence/theme
             test-results
           if-no-files-found: ignore
+
+  # Firefox and WebKit (the engine every iPhone browser uses) against the same
+  # build. This job reports; it does not gate. A failure here is a finding to
+  # triage, recorded in the cross-browser artifact, and TXT-037 stays unmet
+  # until this job is green and made required.
+  cross-browser:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: site-dist
+      - name: Browser tests in Firefox and WebKit
+        env:
+          CROSS_BROWSER: "1"
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/cross-browser.json
+        run: |
+          npx playwright install --with-deps firefox webkit
+          npx playwright test --trace off --project firefox --project webkit --reporter=list,json
+      - name: Keep cross-browser results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-browser
+          path: |
+            test-results
+            docs/evidence/theme
+          if-no-files-found: ignore
+          retention-days: 7

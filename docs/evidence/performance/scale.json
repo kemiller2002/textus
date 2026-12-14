@@ -1,0 +1,55 @@
+{
+  "at": "2026-12-14T02:38:12.996Z",
+  "browser": "158.0.8127.88",
+  "results": [
+    {
+      "documents": 10,
+      "markdownKiB": 131,
+      "firstDocumentMs": 1424,
+      "switchWhileLoadingMs": 248,
+      "allLoadedMs": 1715,
+      "searchLastDocumentFound": true,
+      "searchMs": 168,
+      "switchLoadedMs": 60,
+      "combinedViewMs": 342,
+      "combinedDomNodes": 10808,
+      "githubRequests": 13,
+      "peakConcurrentDocumentRequests": 4,
+      "jsHeapMiB": 10
+    },
+    {
+      "documents": 60,
+      "markdownKiB": 785,
+      "firstDocumentMs": 1624,
+      "switchWhileLoadingMs": 891,
+      "allLoadedMs": 5556,
+      "searchLastDocumentFound": true,
+      "searchMs": 427,
+      "switchLoadedMs": 78,
+      "combinedViewMs": 2030,
+      "combinedDomNodes": 64408,
+      "githubRequests": 63,
+      "peakConcurrentDocumentRequests": 4,
+      "jsHeapMiB": 10
+    },
+    {
+      "documents": 250,
+      "markdownKiB": 3312,
+      "firstDocumentMs": 2072,
+      "switchWhileLoadingMs": 1123,
+      "allLoadedMs": 46267,
+      "searchLastDocumentFound": true,
+      "searchMs": 1275,
+      "switchLoadedMs": 143,
+      "combinedViewMs": 7733,
+      "combinedDomNodes": 268088,
+      "githubRequests": 253,
+      "peakConcurrentDocumentRequests": 4,
+      "jsHeapMiB": 10
+    },
+    {
+      "documents": 1000,
+      "error": "TimeoutError: locator.waitFor: Timeout 600000ms exceeded."
+    }
+  ]
+}

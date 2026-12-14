@@ -1,0 +1,24 @@
+/* Synthetic theme "clinic-warm". Fictional; used to prove that styling is a
+   runtime input (TXT-108, TXT-116). Custom-property definitions only. */
+:root {
+  --forma-color-accent-primary: #8a3b12;
+  --forma-color-text-heading: #3b1d0a;
+  --forma-color-surface-primary: #fbf6ee;
+  --forma-type-family-display: Georgia, "Times New Roman", serif;
+  --forma-type-size-body: 1.125rem;
+  --forma-layout-measure: 28rem;
+  --forma-space-4: 1.25rem;
+  --forma-shape-border-width: 2px;
+  --tx-identity-mark-size: 2.25rem;
+}
+
+@media print {
+  :root {
+    --ef-print-page-size: A4;
+    --ef-print-page-margin: 1in;
+    --ef-print-font-size: 12pt;
+    --tx-print-cover-title-size: 36pt;
+    --tx-print-table-size: 10pt;
+    --tx-print-rule-accent: 3pt;
+  }
+}

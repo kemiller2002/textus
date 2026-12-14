@@ -97,6 +97,10 @@ type ReportConfig =
       Source: SourceConfig
       Documents: DocumentEntry list
       Assets: AssetEntry list
+      /// Directories (relative to the source root) whose images and
+      /// attachments belong to the report. A protected deployment serves an
+      /// asset only when it is listed in `Assets` or lies under one of these.
+      AssetRoots: string list
       Presentation: Presentation
       Refresh: Refresh
       Print: Print }
@@ -115,6 +119,20 @@ let deriveId (path: string) =
     let stem = match name.LastIndexOf '.' with -1 -> name | i -> name.Substring(0, i)
     let s = Regex.Replace(stem.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-')
     if s = "" then "document" else (if s.Length > 64 then s.Substring(0, 64) else s)
+
+/// A path-qualified occurrence id: every directory and the file name without
+/// its extension ("evidence/notes.md" -> "evidence-notes"). Used when two
+/// documents share a file name, so that neither id depends on list order.
+let derivePathId (path: string) =
+    let stem =
+        match path.LastIndexOf '.' with
+        | i when i > path.LastIndexOf '/' + 1 -> path.Substring(0, i)
+        | _ -> path
+
+    let s = Regex.Replace(stem.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-')
+    // Keep the end of a long path: it holds the file name.
+    let s = if s.Length > 64 then s.Substring(s.Length - 64).TrimStart('-') else s
+    if s = "" then "document" else s
 
 let defaultPresentation =
     { DefaultView = ViewKind.Individual
@@ -228,7 +246,7 @@ let private readDocument index (value: YamlValue) =
     match value with
     | YamlValue.Scalar path ->
         let normalized, diags = validRelativePath $"documents[{index}]" path
-        normalized |> Option.map (fun p -> { Id = deriveId p; Path = p; Title = None; Include = true; Required = true }), diags
+        normalized |> Option.map (fun p -> { Id = deriveId p; Path = p; Title = None; Include = true; Required = true }, false), diags
     | YamlValue.Mapping fields ->
         let unknown = unknownKeys $"documents[{index}]." [ "path"; "title"; "id"; "include"; "exclude"; "required" ] fields
 
@@ -252,7 +270,8 @@ let private readDocument index (value: YamlValue) =
                   Path = p
                   Title = text "title" fields
                   Include = includeFlag && not excludeFlag
-                  Required = required }),
+                  Required = required },
+                (text "id" fields).IsSome),
             unknown @ pathDiags @ d1 @ d2 @ d3 @ idDiags
     | _ -> None, [ err "config-document" $"documents[{index}] must be a path or a mapping." ]
 
@@ -277,11 +296,29 @@ let private uniqueOccurrences (entries: DocumentEntry list) =
     let _, acc, diags = entries |> List.fold folder (Map.empty, [], [])
     List.rev acc, List.rev diags
 
+/// Documents in different directories that share a file name would derive
+/// the same id, and a positional suffix would change when the list is
+/// reordered. Such documents get path-qualified ids instead. Entries with an
+/// explicit id (the flag) are never changed.
+let private qualifyDerived (entries: (DocumentEntry * bool) list) =
+    let colliding =
+        entries
+        |> List.filter (snd >> not)
+        |> List.map fst
+        |> List.distinctBy _.Path
+        |> List.countBy _.Id
+        |> List.filter (fun (_, count) -> count > 1)
+        |> List.map fst
+        |> Set.ofList
+
+    entries
+    |> List.map (fun (entry, explicitId) -> if not explicitId && colliding.Contains entry.Id then { entry with Id = derivePathId entry.Path } else entry)
+
 let private readDocuments value =
     match value with
     | Some (YamlValue.Sequence items) ->
         let results = items |> List.mapi readDocument
-        let entries = results |> List.choose fst
+        let entries = results |> List.choose fst |> qualifyDerived
         let unique, dupDiags = uniqueOccurrences entries
         unique, (results |> List.collect snd) @ dupDiags
     | None
@@ -312,17 +349,32 @@ let private readAssets value =
     | Some YamlValue.Null -> [], []
     | Some _ -> [], [ err "config-assets" "assets must be a list." ]
 
+let private readAssetRoots value =
+    match value with
+    | Some (YamlValue.Sequence items) ->
+        items
+        |> List.mapi (fun i item ->
+            match item with
+            | YamlValue.Scalar path -> validRelativePath $"assetRoots[{i}]" path
+            | _ -> None, [ err "config-asset-root" $"assetRoots[{i}] must be a directory path." ])
+        |> fun results -> results |> List.choose fst |> List.distinct, results |> List.collect snd
+    | None
+    | Some YamlValue.Null -> [], []
+    | Some _ -> [], [ err "config-asset-root" "assetRoots must be a list of directory paths." ]
+
 let private section name (root: (string * YamlValue) list) =
     Yaml.field name root |> Option.map (mappingOf name) |> Option.defaultValue ([], [])
 
-let private brandPattern = Regex("^[a-z0-9][a-z0-9-]{0,63}$")
+// A trusted brand identifier, optionally followed by '@' and the key of an
+// approved runtime theme (see Theme.fs).
+let private brandPattern = Regex("^[a-z0-9][a-z0-9-]{0,63}(@[a-z0-9][a-z0-9-]{0,62})?$")
 
 /// Reads a parsed configuration tree. Returns the configuration when it is
 /// usable, with every diagnostic. Errors make the configuration unusable.
 let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnostic list =
     match value with
     | YamlValue.Mapping root ->
-        let topUnknown = unknownKeys "" [ "version"; "report"; "source"; "documents"; "assets"; "presentation"; "refresh"; "print" ] root
+        let topUnknown = unknownKeys "" [ "version"; "report"; "source"; "documents"; "assets"; "assetRoots"; "presentation"; "refresh"; "print" ] root
         let version, vDiags = integer "version" 0 root
 
         let versionDiags =
@@ -336,6 +388,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
         let sourceConfig, sourceDiags = readSource source
         let documents, dDiags = readDocuments (Yaml.field "documents" root)
         let assets, aDiags = readAssets (Yaml.field "assets" root)
+        let assetRoots, arDiags = readAssetRoots (Yaml.field "assetRoots" root)
         let presentation, pDiags = section "presentation" root
         let presentationUnknown = unknownKeys "presentation." [ "defaultView"; "combinedView"; "tableOfContents"; "sourceReferences"; "numbering" ] presentation
         let defaultView, dv = choice "defaultView" [ "individual", ViewKind.Individual; "combined", ViewKind.Combined ] ViewKind.Individual presentation
@@ -398,7 +451,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             | None -> [ err "config-title" "report.title is required." ]
 
         let diagnostics =
-            topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ dDiags @ aDiags
+            topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ dDiags @ aDiags @ arDiags
             @ pDiags @ presentationUnknown @ dv @ cv @ tv @ sv @ nv @ fDiags @ refreshUnknown @ cs @ pv @ modeDiags
             @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ idDiags @ brandDiags @ visDiags @ titleDiags
 
@@ -418,6 +471,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
               Source = sourceConfig
               Documents = documents
               Assets = assets
+              AssetRoots = assetRoots
               Presentation =
                 { DefaultView = defaultView
                   CombinedView = combined
@@ -452,7 +506,8 @@ let adhoc (source: GitHubSource) (title: string) (paths: string list) (brand: st
         paths
         |> List.choose (fun p -> Paths.normalize p |> Result.toOption)
         |> List.filter ((<>) "")
-        |> List.map (fun p -> { Id = deriveId p; Path = p; Title = None; Include = true; Required = true })
+        |> List.map (fun p -> { Id = deriveId p; Path = p; Title = None; Include = true; Required = true }, false)
+        |> qualifyDerived
         |> uniqueOccurrences
         |> fst
 
@@ -469,11 +524,117 @@ let adhoc (source: GitHubSource) (title: string) (paths: string list) (brand: st
       Source = SourceConfig.GitHub source
       Documents = entries
       Assets = []
+      AssetRoots = []
       Presentation = defaultPresentation
       Refresh =
         { Policy = (if isCommitSha source.Ref then RevisionPolicy.Immutable else RevisionPolicy.Living)
           CacheDurationSeconds = defaultRefreshSeconds }
       Print = defaultPrint }
+
+/// A YAML double-quoted scalar: every value is quoted, so no title, path or
+/// date is ever reinterpreted as a number, boolean or mapping.
+let private quoted (value: string) =
+    let escape (c: char) =
+        match c with
+        | '\\' -> "\\\\"
+        | '"' -> "\\\""
+        | '\n' -> "\\n"
+        | '\r' -> "\\r"
+        | '\t' -> "\\t"
+        | c when c < ' ' -> $"\\x{int c:X2}"
+        | c -> string c
+
+    "\"" + String.collect escape value + "\""
+
+/// Writes a configuration as the YAML document `parse` reads back to the
+/// same value. This is how a report assembled interactively is kept: the
+/// text is committed beside the documents (or stored anywhere else) and
+/// opened again by path. It never contains credentials; there is no field
+/// that could hold one.
+let toYaml (config: ReportConfig) : string =
+    let optional key (value: string option) = value |> Option.map (fun v -> $"  {key}: {quoted v}") |> Option.toList
+    let flag (value: bool) = if value then "true" else "false"
+
+    let source =
+        match config.Source with
+        | SourceConfig.GitHub g ->
+            [ "source:"
+              "  provider: github"
+              $"  owner: {quoted g.Owner}"
+              $"  repository: {quoted g.Repository}"
+              $"  ref: {quoted g.Ref}" ]
+            @ (if g.Root = "" then [] else [ $"  root: {quoted g.Root}" ])
+        | SourceConfig.Supplied -> [ "source:"; "  provider: supplied" ]
+
+    let document (d: DocumentEntry) =
+        [ $"  - path: {quoted d.Path}"; $"    id: {quoted d.Id}" ]
+        @ (d.Title |> Option.map (fun t -> $"    title: {quoted t}") |> Option.toList)
+        @ (if d.Include then [] else [ "    include: false" ])
+        @ (if d.Required then [] else [ "    required: false" ])
+
+    let asset (a: AssetEntry) =
+        [ $"  - path: {quoted a.Path}" ]
+        @ (a.Title |> Option.map (fun t -> $"    title: {quoted t}") |> Option.toList)
+        @ (if a.Required then [] else [ "    required: false" ])
+
+    let block key (lines: string list) = if lines.IsEmpty then [] else key :: lines
+
+    [ [ $"version: {config.Version}"; "report:"; $"  id: {quoted config.Id}"; $"  title: {quoted config.Title}" ]
+      optional "subtitle" config.Subtitle
+      optional "description" config.Description
+      optional "author" config.Author
+      optional "organization" config.Organization
+      optional "date" config.Date
+      [ $"  brand: {quoted config.Brand}"
+        (match config.Visibility with
+         | Visibility.Public -> "  visibility: public"
+         | Visibility.Private -> "  visibility: private") ]
+      source
+      block "documents:" (config.Documents |> List.collect document)
+      block "assets:" (config.Assets |> List.collect asset)
+      block "assetRoots:" (config.AssetRoots |> List.map (fun r -> $"  - {quoted r}"))
+      [ "presentation:"
+        (match config.Presentation.DefaultView with
+         | ViewKind.Individual -> "  defaultView: individual"
+         | ViewKind.Combined -> "  defaultView: combined")
+        $"  combinedView: {flag config.Presentation.CombinedView}"
+        $"  tableOfContents: {flag config.Presentation.TableOfContents}"
+        $"  sourceReferences: {flag config.Presentation.SourceReferences}"
+        (match config.Presentation.Numbering with
+         | Numbering.Source -> "  numbering: source"
+         | Numbering.Generated -> "  numbering: generated")
+        "refresh:"
+        (match config.Refresh.Policy with
+         | RevisionPolicy.Living -> "  policy: living"
+         | RevisionPolicy.Immutable -> "  policy: immutable")
+        $"  cacheDurationSeconds: {config.Refresh.CacheDurationSeconds}"
+        "print:"
+        $"  enabled: {flag config.Print.Enabled}"
+        $"  coverPage: {flag config.Print.CoverPage}"
+        $"  tableOfContents: {flag config.Print.TableOfContents}"
+        $"  preserveSourceReferences: {flag config.Print.PreserveSourceReferences}"
+        (match config.Print.Incomplete with
+         | IncompletePolicy.Block -> "  incomplete: block"
+         | IncompletePolicy.AllowLabelled -> "  incomplete: allow-labelled")
+        $"  pageSize: {config.Print.PageSize.ToLowerInvariant()}" ] ]
+    |> List.concat
+    |> String.concat "\n"
+    |> fun text -> text + "\n"
+
+/// Builds the configuration of a report discovered from a directory (no
+/// configuration file). `paths` are already in report order. Every identity
+/// comes from the full relative path, so adding or removing one file never
+/// changes the address of another (TXT-071).
+let directory (source: GitHubSource) (title: string) (description: string) (paths: string list) (brand: string) =
+    let entries =
+        paths
+        |> List.map (fun p -> { Id = derivePathId p; Path = p; Title = None; Include = true; Required = true })
+        |> uniqueOccurrences
+        |> fst
+
+    { adhoc source title [] brand with
+        Description = Some description
+        Documents = entries }
 
 /// The documents that appear in the report, in authoritative order.
 let included (config: ReportConfig) =

@@ -1,6 +1,6 @@
 # Textus requirements
 
-Status: initial implementation baseline, 2026-12-13. Requirements are normative unless marked proposed or deferred. Preserve identifiers when revising. P0 = required for initial production release; P1 = subsequent expansion. Milestones may deliver subsets of P0 but must not claim full release compliance.
+Status: initial implementation baseline, 2026-12-13; TXT-117 to TXT-119 added by the independent review of 2026-12-14. Requirements are normative unless marked proposed or deferred. Preserve identifiers when revising. P0 = required for initial production release; P1 = subsequent expansion. Milestones may deliver subsets of P0 but must not claim full release compliance.
 
 ## First use case
 
@@ -67,6 +67,14 @@ Textus is the Echelon runtime knowledge publishing engine. Markdown remains cano
 - TXT-044 P0: Keep public and protected modes explicit. No database needed initially; Git is persistent source, cache is disposable. A small F# backend monolith handles private retrieval, auth and protected caching when needed.
 - TXT-045 P0: Confirm no private documents/assets/search snippets leak via direct links, browser history, local storage, cache, logs, public deployment or cross-user requests; respect authorization changes. Downloads already saved by a user cannot be revoked.
 - TXT-046 P0: Public repository examples must be synthetic or explicitly public; construction, personal, legal, medical and client evidence must not be included in this public repository or demo without explicit authorization.
+
+## Added by the independent review (2026-12-14)
+
+Each was added because the review found a failure that no existing requirement named. Four other findings of the review needed no new identifier because the owner's directory-publishing requirements, added the same day, cover them: stable identities from full paths (TXT-071), assets not admitted by path prefix (TXT-075), configuration export and import (TXT-074) and the producer contract (TXT-098). Rationale and evidence are in the [independent review](../implementation/INDEPENDENT-REVIEW.md).
+
+- TXT-117 P0: Prove successful print, not only blocked print. For a complete report, the PDF the browser produces is read back and must contain every selected document once and in the configured order, the cover, the contents, every row of a multi-page table, figure captions, footnotes and source references; no page is blank and no text lies within 0.25 in of the page edge. One document, several selected documents and the whole report are each verified, as are generated reports of at least 25, 50 and 100 pages. *Acceptance:* `tests/browser/print.spec.mjs` passes in CI with poppler installed; a missing PDF tool is a failure, not a skip.
+- TXT-118 P0: The evaluation never reports unqualified readiness while a P0 requirement is unmet or blocked. It reports functional completeness, document fidelity, visual presentation, print quality, runtime performance, accessibility, security, deployment readiness and operational usability separately, and a category cannot score above the share of its P0 requirements that are met. The register a person reads is generated from the same data. *Acceptance:* `docs/evidence/evaluation/report.md` shows the nine categories and a verdict derived from `docs/implementation/readiness.json`; CI fails if `IMPLEMENTATION-REGISTER.md` differs from it.
+- TXT-119 P0 (protected mode): Images and attachments of a protected report are retrieved with the reader's authorization, without placing a token in any URL, without a public or long-lived link, and without persistent browser storage. *Acceptance:* in a protected deployment an authorized reader sees inline images and can open attachments; the same URLs return 401 without authorization and 403 for a reader of a different publication.
 
 ## Release gate
 Public preview can ship before protected mode with private functionality disabled and clearly marked. Full initial release requires all P0 acceptance evidence or explicit owner-approved exceptions. Demonstrate live source edit without redeployment, direct link reload, complete/partial search, revision pinning, source/asset fidelity, mobile accessibility, print fidelity and private access denial. Do not present a batch-generated mockup as a runtime implementation.

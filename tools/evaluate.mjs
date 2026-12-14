@@ -9,7 +9,18 @@
 //                           [--strict] [--only startup,layout,...]
 //
 // --strict exits non-zero when any finding has severity "fail".
+//
+// The report has two parts that must not be confused:
+//   1. Measured quality: what the checks below observed in what is built.
+//   2. Readiness: nine category results that combine those measurements with
+//      the requirement register (docs/implementation/readiness.json). A
+//      category cannot score above the share of its P0 requirements that are
+//      met, and the verdict is "not ready" while any P0 requirement is unmet
+//      or blocked, whatever the measurements say. A finding of severity
+//      "blocked" records something only the owner or an upstream release can
+//      change; it does not fail --strict, and it does prevent "ready".
 
+import { checkAll } from "./token-hygiene.mjs";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { gzipSync } from "node:zlib";
@@ -37,6 +48,11 @@ const options = Object.freeze({
 const FIXTURE_ROOT = "examples/helix-note-synthetic";
 const CONFIG = `${FIXTURE_ROOT}/textus.report.yaml`;
 const HARBOR = `${FIXTURE_ROOT}/textus.report.harbor.yaml`;
+const ORDINARY_ROOT = "examples/ordinary-markdown-synthetic";
+const ORDINARY = `${ORDINARY_ROOT}/textus.report.yaml`;
+// The Pages site is served on its custom domain; kemiller2002.github.io/textus/ redirects to it.
+const LIVE_SITE = argValue("live", "https://textus.echelonfoundry.com/");
+const REGISTER = JSON.parse(readFileSync("docs/implementation/readiness.json", "utf8"));
 const DOCUMENTS = ["summary", "a-background", "chronology", "findings", "supporting-evidence", "10-conclusions"];
 
 const reportHash = (config = CONFIG, view = "") =>
@@ -62,6 +78,7 @@ const finding = (severity, message, detail = undefined) => ({ severity, message,
 const fail = (message, detail) => finding("fail", message, detail);
 const warn = (message, detail) => finding("warn", message, detail);
 const info = (message, detail) => finding("info", message, detail);
+const blocked = (message, detail) => finding("blocked", message, detail);
 
 /** A threshold finding: fail beyond `failAt`, warn beyond `warnAt`. */
 const budget = (label, value, unit, warnAt, failAt) =>
@@ -69,30 +86,93 @@ const budget = (label, value, unit, warnAt, failAt) =>
     : value > warnAt ? [warn(`${label} is ${value}${unit} (target ${warnAt}${unit})`)]
       : [];
 
-const PENALTY = { fail: 25, warn: 8, info: 0 };
+const PENALTY = { fail: 25, warn: 8, info: 0, blocked: 0 };
 
 const scoreOf = (findings) => Math.max(0, 100 - findings.reduce((sum, f) => sum + PENALTY[f.severity], 0));
 
-const summarize = (results) => {
+const mean = (values) => Math.round(values.reduce((s, v) => s + v, 0) / Math.max(1, values.length));
+
+/** One readiness category: measurements capped by the share of P0 requirements met. */
+const categoryResult = (register, scored) => (category) => {
+  const checks = scored.filter((r) => r.category === category.id);
+  const p0 = register.requirements.filter((r) => r.category === category.id && r.priority === "P0");
+  const open = p0.filter((r) => r.gate !== "met");
+  // A met requirement counts fully. One that is partly built and tested but
+  // not accepted counts half. One that is only planned or wholly blocked
+  // counts nothing.
+  const credit = (r) => (r.gate === "met" ? 1 : r.status === "partial" || r.status === "tested" ? 0.5 : 0);
+  const coverage = p0.length === 0 ? 100 : Math.round((100 * p0.reduce((sum, r) => sum + credit(r), 0)) / p0.length);
+  const measured = checks.length === 0 ? undefined : mean(checks.map((r) => r.score));
+  const findings = checks.flatMap((r) => r.findings);
+  const status =
+    findings.some((f) => f.severity === "fail") ? "failing"
+    : open.some((r) => r.gate === "unmet") ? "incomplete"
+    : open.length > 0 || findings.some((f) => f.severity === "blocked") ? "blocked"
+    : measured === undefined ? "met (requirements only; nothing measured here)"
+    : "verified";
+  return {
+    id: category.id, title: category.title, status,
+    score: Math.min(measured ?? 100, coverage),
+    measured: measured ?? null,
+    p0Met: p0.length - open.length, p0Total: p0.length,
+    open: open.map((r) => ({ id: r.id, gate: r.gate, note: r.note, next: r.next ?? "" })),
+    checks: checks.map((r) => r.id),
+  };
+};
+
+const summarize = (results, register = REGISTER, complete = true) => {
   const scored = results.map((r) => ({ ...r, score: scoreOf(r.findings) }));
-  const overall = Math.round(scored.reduce((s, r) => s + r.score, 0) / Math.max(1, scored.length));
-  const counts = ["fail", "warn", "info"].map((s) => [s, scored.flatMap((r) => r.findings).filter((f) => f.severity === s).length]);
-  return { overall, counts: Object.fromEntries(counts), results: scored };
+  const measured = mean(scored.map((r) => r.score));
+  const counts = ["fail", "warn", "blocked", "info"].map((s) => [s, scored.flatMap((r) => r.findings).filter((f) => f.severity === s).length]);
+  const categories = register.categories.map(categoryResult(register, scored));
+  const p0 = register.requirements.filter((r) => r.priority === "P0");
+  const openP0 = p0.filter((r) => r.gate !== "met");
+  const countsOf = Object.fromEntries(counts);
+  const ready = complete && openP0.length === 0 && countsOf.fail === 0 && countsOf.blocked === 0;
+  return {
+    measured, counts: countsOf, categories, results: scored,
+    readiness: {
+      ready,
+      verdict: ready ? "READY" : "NOT READY FOR PRODUCTION",
+      p0Met: p0.length - openP0.length, p0Total: p0.length,
+      unmet: openP0.filter((r) => r.gate === "unmet").map((r) => r.id),
+      blocked: openP0.filter((r) => r.gate === "blocked").map((r) => r.id),
+      allChecksRun: complete,
+    },
+  };
 };
 
 const ms = (n) => Math.round(n);
 const kib = (bytes) => Math.round(bytes / 1024);
 
-const renderMarkdown = ({ overall, counts, results }, meta) => [
+const renderMarkdown = ({ measured, counts, results, categories, readiness }, meta) => [
   "# Textus evaluation",
   "",
   `Generated ${meta.at} by \`tools/evaluate.mjs\` against \`${meta.site}\` (Chromium ${meta.browser}).`,
   "",
-  `**Overall score: ${overall}/100** — ${counts.fail} fail, ${counts.warn} warn, ${counts.info} info.`,
+  `## Readiness: ${readiness.verdict}`,
   "",
-  "| Check | Score | Findings |",
-  "|---|---:|---|",
-  ...results.map((r) => `| ${r.title} | ${r.score} | ${r.findings.filter((f) => f.severity !== "info").length || "—"} |`),
+  `${readiness.p0Met} of ${readiness.p0Total} P0 requirements are met. ${readiness.unmet.length} have work outstanding in this repository (${readiness.unmet.join(", ") || "none"}); ${readiness.blocked.length} wait on an owner action or an upstream release (${readiness.blocked.join(", ") || "none"}).${readiness.allChecksRun ? "" : " Not every check was run, so this run cannot conclude readiness."}`,
+  "",
+  "A category's score is the lower of what was measured and the share of its P0 requirements that are met (a requirement that is partly built and tested but not accepted counts half; a planned or wholly blocked one counts nothing). Requirement status comes from [`readiness.json`](../../implementation/readiness.json).",
+  "",
+  "| Category | Status | Score | Measured | P0 met | Open |",
+  "|---|---|---:|---:|---:|---|",
+  ...categories.map((c) => `| ${c.title} | ${c.status} | ${c.score} | ${c.measured ?? "—"} | ${c.p0Met}/${c.p0Total} | ${c.open.map((o) => o.id).join(", ") || "—"} |`),
+  "",
+  "### Open P0 requirements",
+  "",
+  "| ID | Gate | What is missing | Next action |",
+  "|---|---|---|---|",
+  ...categories.flatMap((c) => c.open.map((o) => `| ${o.id} | ${o.gate} | ${o.note} | ${o.next} |`)),
+  "",
+  "## Measured quality of what is built",
+  "",
+  `Mean of the check scores: ${measured}/100 — ${counts.fail} fail, ${counts.warn} warn, ${counts.blocked} blocked, ${counts.info} info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.`,
+  "",
+  "| Check | Category | Score | Findings |",
+  "|---|---|---:|---|",
+  ...results.map((r) => `| ${r.title} | ${r.category} | ${r.score} | ${r.findings.filter((f) => f.severity !== "info").length || "—"} |`),
   "",
   ...results.flatMap((r) => [
     `## ${r.title} (${r.score})`,
@@ -116,7 +196,7 @@ const startEnvironment = async () => {
   const { server, url } = await serve({ root: options.site, base: "/textus/" });
   const compressed = await serve({ root: options.site, base: "/textus/", compress: true });
   const browser = await chromium.launch();
-  const files = filesFrom(FIXTURE_ROOT, FIXTURE_ROOT);
+  const files = { ...filesFrom(FIXTURE_ROOT, FIXTURE_ROOT), ...filesFrom(ORDINARY_ROOT, ORDINARY_ROOT) };
 
   /** A fresh context with its own GitHub double and diagnostics. */
   const session = async (contextOptions = {}, { gzip = false, repository = files } = {}) => {
@@ -187,6 +267,7 @@ const coldStart = async (env, { gzip, latency, mbit }) => {
 
 const startup = {
   id: "startup",
+  category: "performance",
   title: "Startup and loading",
   description: "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
   run: async (env) => {
@@ -221,6 +302,7 @@ const startup = {
 
 const payload = {
   id: "payload",
+  category: "performance",
   title: "Payload",
   description: "Bytes the site itself serves for a cold report open, raw and gzip-estimated (GitHub Pages compresses text), and the largest files.",
   run: async (env) => {
@@ -255,6 +337,7 @@ const payload = {
 
 const network = {
   id: "network",
+  category: "performance",
   title: "GitHub request budget",
   description: "Requests to GitHub for opening a report, moving between views and refreshing. Unauthenticated readers get 60 API calls an hour, so API calls are the scarce resource.",
   run: async (env) => {
@@ -302,6 +385,7 @@ const network = {
 
 const accessibility = {
   id: "accessibility",
+  category: "accessibility",
   title: "Accessibility (axe, WCAG 2.2 AA)",
   description: "axe-core with WCAG 2.0–2.2 A/AA rules on every view, plus best practices reported as warnings.",
   run: async (env) => {
@@ -353,6 +437,7 @@ const accessibility = {
 
 const layout = {
   id: "layout",
+  category: "visual",
   title: "Responsive layout",
   description: "Horizontal overflow and elements wider than the viewport at five widths, and WCAG 2.2 target size (24×24 CSS px) on touch widths.",
   run: async (env) => {
@@ -411,6 +496,7 @@ const layout = {
 
 const navigation = {
   id: "navigation",
+  category: "performance",
   title: "Navigation responsiveness",
   description: "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
   run: async (env) => {
@@ -448,6 +534,7 @@ const navigation = {
 
 const integrity = {
   id: "integrity",
+  category: "fidelity",
   title: "Content integrity",
   description: "In the combined view: unique ids, every in-page link has a target, images have text alternatives, new-window links are isolated, and the projection stays semantic (no inline styles).",
   run: async (env) => {
@@ -487,6 +574,7 @@ const integrity = {
 
 const hygiene = {
   id: "hygiene",
+  category: "security",
   title: "Runtime hygiene",
   description: "Console errors and warnings, uncaught exceptions, Content-Security-Policy violations and failed requests across every view.",
   run: async (env) => {
@@ -514,6 +602,7 @@ const hygiene = {
 
 const print = {
   id: "print",
+  category: "print",
   title: "Print (Folio)",
   description: "Formal print of the incomplete fixture report must be blocked. The Findings document printed to PDF by Chromium: interface chrome hidden, no text past the page margins (measured in the PDF with pdftotext), page count and time to produce.",
   run: async (env) => {
@@ -572,6 +661,7 @@ const print = {
 
 const keyboard = {
   id: "keyboard",
+  category: "accessibility",
   title: "Keyboard",
   description: "The first Tab reaches a skip link that moves focus to the main content, and focus is visible.",
   run: async (env) => {
@@ -600,30 +690,19 @@ const keyboard = {
   },
 };
 
-/** Static scan: generated markup and Textus CSS must not hardcode brand values. */
+/** Static scan by tools/token-hygiene.mjs: every appearance value resolves through a token. */
 const brand = {
   id: "brand",
-  title: "Brand hygiene (static)",
-  description: "Textus CSS uses Forma/Folio tokens, not literal colours or font names, so a brand change needs no CSS change. F# view code emits no inline styles.",
+  category: "visual",
+  title: "Token hygiene (static)",
+  description: "Every appearance-affecting value in Textus-owned CSS resolves through a Forma, Folio or Textus custom property; literals exist only in the token layer. No inline styles, style elements, script-written appearance or styled F# output. A static scan is necessary, not sufficient: computed styles and printed output are checked by the browser tests.",
   run: async () => {
-    const stylesDir = "web/styles";
-    const sheets = readdirSync(stylesDir).filter((f) => f.endsWith(".css"));
-    const literal = sheets.flatMap((file) =>
-      readFileSync(join(stylesDir, file), "utf8").split("\n").flatMap((line, i) => {
-        const code = line.replace(/\/\*.*?\*\//g, "");
-        const stripVars = (text) => { const next = text.replace(/var\([^()]*\)/g, ""); return next === text ? text : stripVars(next); };
-        const values = stripVars(code);
-        const colour = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/.test(values) && !/^\s*--/.test(code);
-        const font = [...code.matchAll(/font-family\s*:\s*([^;}]+)/g)].some(([, value]) => !/^(var\(|inherit|initial|unset)/.test(value.trim()));
-        return colour || font ? [`${file}:${i + 1} ${code.trim().slice(0, 90)}`] : [];
-      }));
-    const fsSources = ["src/Textus.App/Views.fs", "src/Textus.Core/Render.fs", "src/Textus.Core/Html.fs"];
-    const inline = fsSources.flatMap((file) => readFileSync(file, "utf8").split("\n").flatMap((line, i) => (/"style"/.test(line) ? [`${file}:${i + 1}`] : [])));
+    const result = checkAll();
     return {
-      metrics: { stylesheets: sheets.length, literalValues: literal.length, inlineStyleSites: inline.length },
+      metrics: { stylesheets: result.files.css, scripts: result.files.scripts, fsharpFiles: result.files.fsharp, findings: result.findings.length, reviewedExceptions: result.excepted, staleExceptions: result.stale.length },
       findings: [
-        ...literal.map((l) => warn(`Literal colour or font outside a token: ${l}`)),
-        ...(inline.length ? [fail("View code can emit inline styles", inline)] : []),
+        ...result.findings.map((f) => fail(`${f.problem}: ${f.file}:${f.line} ${f.property}: ${f.value}`)),
+        ...result.stale.map((e) => fail(`Stale hygiene exception: ${JSON.stringify(e)}`)),
       ],
     };
   },
@@ -644,6 +723,7 @@ const largeRepository = (count = 60) => {
 
 const scale = {
   id: "scale",
+  category: "performance",
   title: "Scale (60 documents)",
   description: "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
   run: async (env) => {
@@ -692,7 +772,151 @@ const scale = {
   },
 };
 
-const CHECKS = [startup, payload, network, accessibility, layout, navigation, scale, integrity, hygiene, print, keyboard, brand];
+// The corpus documents as plain words, for comparing with what is rendered.
+const sourceWords = (markdown) =>
+  markdown
+    .replace(/^---\n[\s\S]*?\n---\n/, "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/^\[[^\]]+\]:.*$/gm, " ") // reference definitions are link targets, not text
+    .replace(/<[^>]+>/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[\^?[^\]]*\]:?/g, " ")
+    .replace(/https?:\S+/g, " ")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length >= 5);
+
+const fidelity = {
+  id: "fidelity",
+  category: "fidelity",
+  title: "Document fidelity (ordinary Markdown)",
+  description: "Nine documents that were not written for Textus (research notes, a clinical-style summary, API reference, legal summary, long table, Unicode names, legacy formatting), shown as one combined report. Every word of five letters or more in the Markdown sources must appear in the rendered report; every document must appear once; ids must be unique.",
+  run: async (env) => {
+    const s = await env.session();
+    await s.open(reportHash(ORDINARY, "&view=combined"));
+    await s.loaded();
+    const rendered = await s.page.evaluate(() => ({
+      // innerText keeps block boundaries apart; textContent would join the
+      // last word of one block to the first of the next.
+      text: document.querySelector("main").innerText,
+      sections: [...document.querySelectorAll(".tx-combined-section")].map((e) => e.getAttribute("data-tx-occurrence") ?? e.id),
+      duplicateIds: [...document.querySelectorAll("[id]")].map((e) => e.id).filter((id, i, all) => all.indexOf(id) !== i),
+      brokenImages: [...document.querySelectorAll("main img")].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute("src")),
+      tableRows: document.querySelectorAll("main table tbody tr").length,
+    }));
+    await s.close();
+    const sources = readdirSync(ORDINARY_ROOT, { recursive: true }).filter((f) => /\.(md|markdown)$/.test(f));
+    const present = new Set(rendered.text.split(/[^\p{L}\p{N}]+/u));
+    const lost = sources.flatMap((f) => [...new Set(sourceWords(readFileSync(join(ORDINARY_ROOT, f), "utf8")))].filter((w) => !present.has(w)).map((w) => `${f}: ${w}`));
+    const words = sources.reduce((n, f) => n + sourceWords(readFileSync(join(ORDINARY_ROOT, f), "utf8")).length, 0);
+    return {
+      metrics: { documents: sources.length, sectionsRendered: rendered.sections.length, sourceWordsChecked: words, wordsMissing: lost.length, duplicateIds: rendered.duplicateIds.length, brokenImages: rendered.brokenImages.length, tableRows: rendered.tableRows },
+      findings: [
+        ...(rendered.sections.length === sources.length ? [] : [fail(`${sources.length} documents were selected but ${rendered.sections.length} sections were rendered`)]),
+        ...(lost.length ? [fail("Words in the Markdown sources do not appear in the rendered report", lost)] : []),
+        ...(rendered.duplicateIds.length ? [fail("Duplicate element ids in the combined report", rendered.duplicateIds)] : []),
+        ...(rendered.brokenImages.length ? [fail("Images did not load", rendered.brokenImages)] : []),
+        ...(rendered.tableRows >= 80 ? [] : [fail(`The 80-row table rendered only ${rendered.tableRows} rows in total`)]),
+      ],
+    };
+  },
+};
+
+const search = {
+  id: "search",
+  category: "functional",
+  title: "Full-text search",
+  description: "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
+  run: async (env) => {
+    const s = await env.session();
+    const t0 = Date.now();
+    await s.open(reportHash(ORDINARY, "&view=search&q=RH-07"));
+    await s.page.locator("[data-tx-search-coverage=complete]").waitFor({ timeout: 30000 });
+    const coldMs = Date.now() - t0;
+    const hits = await s.page.locator(".tx-search__hit").count();
+    const marks = await s.page.locator(".tx-search__hit mark").count();
+    const t1 = Date.now();
+    await s.page.getByRole("searchbox").fill("capillary");
+    await s.page.getByRole("searchbox").press("Enter");
+    await s.page.locator(".tx-search__hit mark", { hasText: /capillary/i }).first().waitFor({ timeout: 10000 });
+    const queryMs = Date.now() - t1;
+    await s.page.locator(".tx-search__link").first().click();
+    await s.page.waitForFunction(() => /view=doc/.test(location.hash), null, { timeout: 10000 });
+    const landed = await s.page.evaluate(() => /capillary/i.test(document.querySelector("main").textContent));
+    const stored = await s.page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }));
+    await s.close();
+    return {
+      metrics: { allDocumentsSearchedMs: coldMs, queryMs, hits, highlighted: marks, landedOnMatchingDocument: landed, localStorageKeys: stored.local, sessionStorageKeys: stored.session },
+      findings: [
+        ...(hits > 0 && marks > 0 ? [] : [fail("A term that occurs in the corpus returned no highlighted result")]),
+        ...(landed ? [] : [fail("A search result did not lead to a document containing the term")]),
+        ...(stored.local + stored.session === 0 ? [] : [fail("Search left data in browser storage")]),
+        ...budget("Search of a nine-document report from a cold start", coldMs, " ms", 5000, 12000),
+        ...budget("Answering a new query once loaded", queryMs, " ms", 400, 1500),
+      ],
+    };
+  },
+};
+
+const completePrint = {
+  id: "complete-print",
+  category: "print",
+  title: "Print of a complete report",
+  description: "The complete nine-document report printed to PDF by Chromium and read back with pdftotext: every document present once and in order, cover, contents, source register and page numbering present, nothing within 0.25 in of the page edge.",
+  run: async (env) => {
+    const s = await env.session({ viewport: { width: 816, height: 1056 } });
+    await s.open(reportHash(ORDINARY, "&view=print&print=all"));
+    await s.page.locator(".tx-print-ready").waitFor({ timeout: 30000 });
+    await s.page.waitForFunction(() => [...document.querySelectorAll("ef-print-document img")].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 30000 });
+    await s.page.emulateMedia({ media: "print" });
+    const t0 = Date.now();
+    const pdf = await s.page.pdf({ preferCSSPageSize: true, printBackground: true });
+    const pdfMs = Date.now() - t0;
+    await s.close();
+    mkdirSync(options.out, { recursive: true });
+    const file = join(options.out, "complete-report.pdf");
+    writeFileSync(file, pdf);
+    const pages = execFileSync("pdftotext", ["-layout", file, "-"], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\f").slice(0, -1);
+    const text = pages.join("\n").replace(/\s+/g, " ");
+    const markers = ["Eighty readings were taken across six bays", "stepped crack follows the bed joints", "Corrosion staining at both bearings", "Capillary rise is limited by evaporation", "Intermittent wheeze after exposure", "The gateway exposes readings over HTTP", "Fictional Holdings v. Imaginary Builders", "Translator's note", "tab-indented child"];
+    const at = markers.map((m) => text.indexOf(m));
+    const missing = markers.filter((_, i) => at[i] < 0);
+    const ordered = at.every((v, i) => i === 0 || v > at[i - 1]);
+    const required = ["Damp Investigation, Lot 14", "Contents", "Source register", `Page ${pages.length} of ${pages.length}`].filter((t) => !text.includes(t));
+    const blank = pages.filter((p) => p.replace(/Page \d+ of \d+/g, "").trim() === "").length;
+    return {
+      metrics: { documents: markers.length, pdfPages: pages.length, pdfKiB: kib(pdf.length), pdfMs, documentsMissing: missing.length, inOrder: ordered, blankPages: blank },
+      findings: [
+        ...(missing.length ? [fail("Documents missing from the printed report", missing)] : []),
+        ...(ordered ? [] : [fail("Documents are not in the configured order in the printed report")]),
+        ...(required.length ? [fail("Expected print furniture is missing", required)] : []),
+        ...(blank ? [fail(`${blank} blank page(s) in the printed report`)] : []),
+        ...budget("PDF generation for the complete report", pdfMs, " ms", 6000, 15000),
+      ],
+    };
+  },
+};
+
+const deployment = {
+  id: "deployment",
+  category: "deployment",
+  title: "Live public deployment",
+  description: `Whether the public shell is actually being served at ${LIVE_SITE}. This check reads the live address; it does not deploy anything. If the address cannot be reached from where the evaluation runs, the result is recorded as not verified rather than as a pass.`,
+  run: async () => {
+    const probe = await fetch(LIVE_SITE, { redirect: "follow", signal: AbortSignal.timeout(15000) })
+      .then(async (r) => ({ status: r.status, shell: r.ok && /tx-startup|textus/i.test(await r.text()) }))
+      .catch((error) => ({ status: 0, error: String(error.cause?.code ?? error.message ?? error) }));
+    return {
+      metrics: { url: LIVE_SITE, httpStatus: probe.status || "unreachable", servesTextusShell: probe.shell === true, ...(probe.error ? { error: probe.error } : {}) },
+      findings:
+        probe.shell === true ? []
+        : probe.status === 404 ? [blocked("The public shell is not deployed: the Pages address returns 404. The owner must enable GitHub Pages (Settings > Pages > Source: GitHub Actions) and re-run the deploy workflow (B-004).")]
+        : probe.status === 0 ? [blocked(`The live address could not be reached from here (${probe.error}); deployment is not verified.`)]
+        : [blocked(`The live address answered ${probe.status} without the Textus shell; deployment is not verified.`)],
+    };
+  },
+};
+
+const CHECKS = [startup, payload, network, accessibility, layout, navigation, scale, search, integrity, fidelity, hygiene, print, completePrint, keyboard, brand, deployment];
 
 // ---------------------------------------------------------------------------
 // Run
@@ -701,9 +925,9 @@ const runCheck = async (env, check) => {
   const t0 = Date.now();
   try {
     const { metrics, findings } = await check.run(env);
-    return { id: check.id, title: check.title, description: check.description, metrics, findings, ms: Date.now() - t0 };
+    return { id: check.id, category: check.category, title: check.title, description: check.description, metrics, findings, ms: Date.now() - t0 };
   } catch (error) {
-    return { id: check.id, title: check.title, description: check.description, metrics: {}, findings: [fail(`The check could not run: ${String(error).split("\n")[0]}`)], ms: Date.now() - t0 };
+    return { id: check.id, category: check.category, title: check.title, description: check.description, metrics: {}, findings: [fail(`The check could not run: ${String(error).split("\n")[0]}`)], ms: Date.now() - t0 };
   }
 };
 
@@ -718,11 +942,13 @@ for (const check of selected) {
 }
 await env.stop();
 
-const summary = summarize(results);
+const summary = summarize(results, REGISTER, selected.length === CHECKS.length);
 const meta = { at: new Date().toISOString(), site: options.site, browser: env.browserVersion };
 mkdirSync(options.out, { recursive: true });
 writeFileSync(join(options.out, "report.json"), JSON.stringify({ meta, ...summary }, null, 2));
 writeFileSync(join(options.out, "report.md"), renderMarkdown(summary, meta));
-console.log(`\nOverall ${summary.overall}/100 — ${summary.counts.fail} fail, ${summary.counts.warn} warn. Report: ${join(options.out, "report.md")}`);
+console.log(`\nReadiness: ${summary.readiness.verdict} — ${summary.readiness.p0Met}/${summary.readiness.p0Total} P0 requirements met (unmet: ${summary.readiness.unmet.join(", ") || "none"}; blocked: ${summary.readiness.blocked.join(", ") || "none"}).`);
+summary.categories.forEach((c) => console.log(`  ${c.title.padEnd(24)} ${String(c.score).padStart(3)}  ${c.status}`));
+console.log(`Measured quality of what is built: ${summary.measured}/100 — ${summary.counts.fail} fail, ${summary.counts.warn} warn, ${summary.counts.blocked} blocked. Report: ${join(options.out, "report.md")}`);
 summary.results.flatMap((r) => r.findings.filter((f) => f.severity !== "info").map((f) => `  [${f.severity}] ${r.id}: ${f.message}`)).forEach((line) => console.log(line));
 process.exit(options.strict && summary.counts.fail > 0 ? 1 : 0);

@@ -80,6 +80,29 @@ let ``S05b refresh with no change keeps the session and says so`` () =
     Assert.Contains("No source changes", model.Notice |> Option.defaultValue "")
 
 [<Fact>]
+let ``S05c navigating after the cache duration revalidates a living report, and not before`` () =
+    let gh = fixture ()
+    let model, _ = openRoute gh configHash
+    let at (gh: FakeGitHub) time hash model = settle gh (Update.update time (Msg.Located hash) model) []
+    // Four minutes later (the default duration is five): no check.
+    let model, _ = at gh "2026-12-13T00:04:00Z" (configHash + "&view=doc&doc=summary") model
+    Assert.DoesNotContain("source", model.Notice |> Option.defaultValue "")
+    Assert.False(Update.isStale "2026-12-13T00:04:59Z" model.Session.Value)
+    // Six minutes later: the source is checked; nothing changed.
+    let generation = model.Session.Value.Generation
+    let model, _ = at gh "2026-12-13T00:06:00Z" (configHash + "&view=doc&doc=findings") model
+    Assert.Contains("No source changes", model.Notice |> Option.defaultValue "")
+    Assert.Equal(generation, model.Session.Value.Generation)
+    Assert.Contains("Findings", rendered model)
+    // The check restarts the clock.
+    Assert.False(Update.isStale "2026-12-13T00:07:00Z" model.Session.Value)
+    // Later the source moves; the next navigation after the duration adopts it.
+    let gh = FakeGitHub.change [ fixtureRoot + "/findings.md", Some "# Findings\n\nRevised after the cache duration.\n" ] gh
+    let model, _ = at gh "2026-12-13T00:12:00Z" (configHash + "&view=doc&doc=findings") model
+    Assert.Contains("Updated to revision", model.Notice |> Option.defaultValue "")
+    Assert.Contains("Revised after the cache duration.", rendered model)
+
+[<Fact>]
 let ``S06 a direct document URL loads the document on first open (reload)`` () =
     let model, _ = openRoute (fixture ()) (configHash + "&view=doc&doc=chronology&at=april-2026")
     Assert.Contains("Chronology", rendered model)
@@ -104,6 +127,20 @@ let ``S08 printing one document is ready when it is loaded`` () =
     Assert.Contains("Ready to print: 1 document(s)", html)
     Assert.Contains("<ef-print-document", html)
     Assert.DoesNotContain("tx-print-view tx-print-blocked", html)
+
+[<Fact>]
+let ``S08b printing one or several documents is blocked by a missing asset they reference`` () =
+    let gh = fixture ()
+    let single, _ = openRoute gh (configHash + "&view=print&print=doc&doc=supporting-evidence")
+    Assert.Contains("Formal print is blocked", rendered single)
+    Assert.Contains("photo-ceiling-void.png", rendered single)
+    Assert.Contains("tx-print-view tx-print-blocked", rendered single)
+    let selected, _ = navigate gh (configHash + "&view=print&print=selected&pick=chronology&pick=supporting-evidence") single
+    Assert.Contains("Formal print is blocked", rendered selected)
+    // Documents that reference nothing missing still print.
+    let clean, _ = navigate gh (configHash + "&view=print&print=selected&pick=chronology&pick=10-conclusions") single
+    Assert.Contains("Ready to print: 2 document(s)", rendered clean)
+    Assert.DoesNotContain("tx-print-view tx-print-blocked", rendered clean)
 
 [<Fact>]
 let ``S09 printing the complete report is blocked while a required asset is missing`` () =

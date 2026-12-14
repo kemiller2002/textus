@@ -1,0 +1,24 @@
+/* Synthetic theme "ledger-cool". Fictional; the counterpart of clinic-warm:
+   every token here differs from it, with the same documents. */
+:root {
+  --forma-color-accent-primary: #0f5c6e;
+  --forma-color-text-heading: #0b2a33;
+  --forma-color-surface-primary: #f3f8f9;
+  --forma-type-family-display: "Helvetica Neue", Arial, sans-serif;
+  --forma-type-size-body: 0.9375rem;
+  --forma-layout-measure: 52rem;
+  --forma-space-4: 0.875rem;
+  --forma-shape-border-width: 1px;
+  --tx-identity-mark-size: 1.5rem;
+}
+
+@media print {
+  :root {
+    --ef-print-page-size: Letter;
+    --ef-print-page-margin: 0.5in;
+    --ef-print-font-size: 9.5pt;
+    --tx-print-cover-title-size: 24pt;
+    --tx-print-table-size: 8pt;
+    --tx-print-rule-accent: 1pt;
+  }
+}

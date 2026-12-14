@@ -1,0 +1,44 @@
+# A complete synthetic report assembled from ordinary Markdown that was not
+# written for Textus: no renamed files, no moved files, no added front matter.
+# Every document, image and attachment it needs is present. All content is
+# fictional.
+version: 1
+report:
+  id: damp-investigation-synthetic
+  title: Damp Investigation, Lot 14
+  subtitle: Collected working papers (synthetic)
+  organization: Example Surveying Co-operative (fictional)
+  date: 2026-03-09
+  brand: example-harbor
+  visibility: public
+source:
+  provider: github
+  owner: kemiller2002
+  repository: textus
+  ref: main
+  root: examples/ordinary-markdown-synthetic
+documents:
+  - path: long-form/monitoring-report.md
+  - path: construction/site-a/notes.md
+    title: Site A notes
+  - path: construction/site-b/notes.md
+    title: Site B notes
+  - path: research/Reading notes 2024.md
+  - path: medical/visit-summary.md
+  - path: technical/API Reference.md
+  - path: legal/evidence-summary.md
+  - path: history/Überlieferung – 1887.md
+  - path: legacy/OLD-NOTES.markdown
+    title: Legacy notes
+assets:
+  - path: attachments/lab-results.pdf
+    title: Laboratory sheet
+  - path: construction/site-b/detail.png
+    title: Figure B-1
+assetRoots:
+  - figures
+  - attachments
+refresh:
+  policy: living
+print:
+  incomplete: block

@@ -21,12 +21,19 @@ let repoRoot =
 
 let fixtureRoot = "examples/helix-note-synthetic"
 
-let fixtureFiles () : Map<string, byte[]> =
-    let dir = Path.Combine(repoRoot, fixtureRoot)
+/// Every file under a repository directory, keyed by repository path.
+let filesUnder (root: string) : Map<string, byte[]> =
+    let dir = Path.Combine(repoRoot, root)
 
     Directory.GetFiles(dir, "*", SearchOption.AllDirectories)
-    |> Array.map (fun f -> fixtureRoot + "/" + Path.GetRelativePath(dir, f).Replace('\\', '/'), File.ReadAllBytes f)
+    |> Array.map (fun f -> root + "/" + Path.GetRelativePath(dir, f).Replace('\\', '/'), File.ReadAllBytes f)
     |> Map.ofArray
+
+let fixtureFiles () : Map<string, byte[]> = filesUnder fixtureRoot
+
+/// A complete report assembled from ordinary Markdown not written for Textus.
+let ordinaryRoot = "examples/ordinary-markdown-synthetic"
+let ordinaryHash = "#/report?gh=kemiller2002/textus&ref=main&config=examples/ordinary-markdown-synthetic/textus.report.yaml"
 
 let fixtureText (relative: string) = File.ReadAllText(Path.Combine(repoRoot, fixtureRoot, relative))
 
@@ -111,9 +118,11 @@ module FakeGitHub =
         elif url.StartsWith(api + "commits/") then
             let reference = Uri.UnescapeDataString(url.Substring((api + "commits/").Length))
 
-            if reference = gh.Ref then HttpAnswer.Response(200L, gh.Head, Map.empty)
+            // HEAD names the default branch, as it does on GitHub.
+            if reference = gh.Ref || reference = "HEAD" then HttpAnswer.Response(200L, gh.Head, Map.empty)
             elif gh.Commits.ContainsKey reference then HttpAnswer.Response(200L, reference, Map.empty)
-            else notFound
+            // GitHub answers 422, not 404, for a ref that does not exist.
+            else HttpAnswer.Response(422L, "No commit found for SHA", Map.empty)
         elif url.StartsWith(api + "git/trees/") then
             let treeish = Uri.UnescapeDataString(url.Substring((api + "git/trees/").Length).Split('?')[0])
             let sha, root = match treeish.IndexOf ':' with -1 -> treeish, "" | i -> treeish.Substring(0, i), treeish.Substring(i + 1)

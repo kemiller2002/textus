@@ -39,6 +39,9 @@ type Session =
       Listing: Remote<TreeListing>
       Config: Remote<ConfigOutcome>
       Documents: Map<string, DocState>
+      /// Search indexes of the loaded documents (TXT-019). In memory only,
+      /// derived from this session's documents and discarded with it.
+      Index: Map<string, Search.DocumentIndex>
       /// When the revision was resolved (ISO 8601, browser clock).
       ResolvedAt: string option }
 
@@ -50,6 +53,37 @@ type Purpose =
     | Document of generation: int * occurrenceId: string * path: string
     | BrowseSha of key: string
     | BrowseListing of key: string
+    /// Resolving the approved theme source to a commit (TXT-110).
+    | ThemeSha of key: string
+    /// Reading a theme's variable file at that commit.
+    | ThemeFile of key: string * sha: string
+
+/// The outcome of the last check of a theme source (TXT-113).
+[<RequireQualifiedAccess>]
+type ThemeStatus =
+    | Checking
+    | Current
+    | Changed
+    | Unchanged
+    | Invalid of Diagnostic list
+    | Unavailable of FetchFailure
+
+/// A complete, validated theme at one commit of the theme source.
+type AppliedTheme =
+    { Sha: string
+      Declarations: Theme.Declaration list
+      AppliedAt: string }
+
+/// Styling state, kept apart from content state: a theme has its own
+/// source, its own revision and its own refresh, and checking it never
+/// fetches or parses a document (TXT-112).
+type ThemeState =
+    { Key: string
+      /// The last valid theme. It stays applied while a newer one is being
+      /// checked, and when a newer one turns out to be invalid or unreachable.
+      Applied: AppliedTheme option
+      Status: ThemeStatus
+      CheckedAt: string option }
 
 type Browse =
     { Key: string
@@ -88,6 +122,7 @@ type Model =
       /// Public content only; protected sessions do not use this cache.
       Cache: Map<string, Document>
       Browse: Browse option
+      Theme: ThemeState option
       HomeInput: string
       HomeRef: string
       HomeError: string option
@@ -110,6 +145,7 @@ let initial location route now =
       Pending = Map.empty
       Cache = Map.empty
       Browse = None
+      Theme = None
       HomeInput = ""
       HomeRef = ""
       HomeError = None

@@ -19,7 +19,8 @@ let maxInFlight = 4
 let gitHubOf (source: Source) =
     match source with
     | Source.GitHubConfig (o, r, gitRef, _)
-    | Source.GitHubSelection (o, r, gitRef, _, _, _, _) -> Some(o, r, gitRef)
+    | Source.GitHubSelection (o, r, gitRef, _, _, _, _)
+    | Source.GitHubDirectory (o, r, gitRef, _, _, _, _) -> Some(o, r, gitRef)
     | Source.Protected _ -> None
 
 let isProtected =
@@ -71,6 +72,52 @@ let private request (model: Model) (purpose: Purpose) (req: Request) (credential
         Pending = model.Pending.Add(correlation, purpose) },
     Effect.Http(correlation, req, credentials)
 
+// ---------------------------------------------------------------------------
+// Runtime theme (TXT-109 to TXT-113)
+
+/// The approved theme a report names after its brand, if any.
+let themeKeyOf (model: Model) =
+    model.Session |> Option.bind configOf |> Option.bind (fun config -> snd (Theme.splitBrand config.Brand))
+
+let private themePending (model: Model) (key: string) =
+    model.Pending
+    |> Map.exists (fun _ purpose ->
+        match purpose with
+        | Purpose.ThemeSha k -> k = key
+        | Purpose.ThemeFile (k, _) -> k = key
+        | _ -> false)
+
+/// Checks the approved theme source for the named theme. The theme that is
+/// applied stays applied until a complete valid replacement has been read.
+/// No document is fetched or parsed.
+let private checkTheme (model: Model) (key: string) : Model * Effect list =
+    let previous = model.Theme |> Option.filter (fun (t: ThemeState) -> t.Key = key)
+
+    let state: ThemeState =
+        { Key = key
+          Applied = previous |> Option.bind _.Applied
+          Status = ThemeStatus.Checking
+          CheckedAt = previous |> Option.bind _.CheckedAt }
+
+    if not (Theme.validKey key) then
+        let problem = Diagnostic.error "theme-key" None $"'{key}' is not a valid theme key. A key is lower-case letters, digits and hyphens."
+        { model with Theme = Some { state with Applied = None; Status = ThemeStatus.Invalid [ problem ]; CheckedAt = Some model.Now } }, []
+    else
+        let source = Theme.approvedSource
+        let model, effect = request { model with Theme = Some state } (Purpose.ThemeSha key) (GitHub.commitRequest source.Owner source.Repository source.Ref) false
+        model, [ effect ]
+
+/// Keeps styling state in step with the displayed report: a report with a
+/// theme has it checked once; a report without one has none, so a theme
+/// never leaks from one publication into the next (TXT-104).
+let private syncTheme (model: Model) : Model * Effect list =
+    match themeKeyOf model, model.Theme with
+    | None, None -> model, []
+    | None, Some _ when model.Session |> Option.bind configOf |> Option.isSome -> { model with Theme = None }, []
+    | None, Some _ -> model, []
+    | Some key, Some theme when theme.Key = key && (theme.Status <> ThemeStatus.Checking || themePending model key) -> model, []
+    | Some key, _ -> checkTheme model key
+
 let private protectedRequest url =
     { Url = url; Accept = Some "application/json"; Text = true }
 
@@ -91,13 +138,15 @@ let newSession (model: Model) (source: Source) now =
           Listing = Remote.Idle
           Config = Remote.Idle
           Documents = Map.empty
+          Index = Map.empty
           ResolvedAt = Some now }
 
     let model = { model with NextGeneration = generation + 1 }
 
     match source with
     | Source.GitHubConfig (_, _, gitRef, _)
-    | Source.GitHubSelection (_, _, gitRef, _, _, _, _) when isCommitSha gitRef ->
+    | Source.GitHubSelection (_, _, gitRef, _, _, _, _)
+    | Source.GitHubDirectory (_, _, gitRef, _, _, _, _) when isCommitSha gitRef ->
         // An immutable reference needs no resolution.
         { session with Sha = Remote.Ready gitRef }, model, []
     | _ ->
@@ -113,6 +162,23 @@ let private afterSha (model: Model) (session: Session) =
     | Source.GitHubSelection (o, r, gitRef, root, files, title, brand), Remote.Ready _ when session.Config = Remote.Idle ->
         let config = adhoc { Owner = o; Repository = r; Ref = gitRef; Root = root } title files brand
         { session with Config = Remote.Ready(Ok config, []) }, model, []
+    | Source.GitHubDirectory (o, r, _, root, _, _, _), Remote.Ready sha when session.Listing = Remote.Idle ->
+        // A directory has no configuration to fetch: its listing comes first
+        // and the report is derived from it (see `afterListing`).
+        let model, effect = request model (Purpose.Listing session.Generation) (GitHub.treeRequest o r sha root) false
+        { session with Listing = Remote.Pending }, model, [ effect ]
+    | _ -> session, model, []
+
+/// After a directory's listing: derive its report (TXT-069). The same
+/// derivation runs on every refresh, so files added to or removed from the
+/// directory join or leave the report with the new revision (TXT-073).
+let private afterListing (model: Model) (session: Session) =
+    match session.Source, session.Listing with
+    | Source.GitHubDirectory (o, r, gitRef, root, brand, title, recursive), Remote.Ready listing when session.Config = Remote.Idle ->
+        let depth = if recursive then Discovery.Depth.Recursive else Discovery.Depth.TopLevel
+        let outcome = Discovery.configure { Owner = o; Repository = r; Ref = gitRef; Root = root } title brand depth listing
+        { session with Config = Remote.Ready outcome }, model, []
+    | Source.GitHubDirectory _, Remote.Failed failure when session.Config = Remote.Idle -> { session with Config = Remote.Failed failure }, model, []
     | _ -> session, model, []
 
 /// After the configuration: fetch the source listing at the effective revision.
@@ -131,8 +197,9 @@ let private afterConfig (model: Model) (session: Session) =
 
 let private advance model session =
     let session, model, e1 = afterSha model session
-    let session, model, e2 = afterConfig model session
-    session, model, e1 @ e2
+    let session, model, e2 = afterListing model session
+    let session, model, e3 = afterConfig model session
+    session, model, e1 @ e2 @ e3
 
 let cacheKey (session: Session) (config: ReportConfig) (entry: DocumentEntry) =
     match isProtected session.Source, config.Source with
@@ -229,7 +296,8 @@ let schedule (model: Model) : Model * Effect list =
 let private revealFor (route: Route) =
     match route with
     | Route.Route.Report (_, View.Document (id, Some anchor)) -> Some(Ids.heading id anchor)
-    | Route.Route.Report (_, View.Document _) -> Some "tx-main"
+    | Route.Route.Report (_, View.Document _)
+    | Route.Route.Report (_, View.Search _) -> Some "tx-main"
     | Route.Route.Report (_, View.Combined (Some id)) -> Some id
     | Route.Route.Report (_, View.Combined None)
     | Route.Route.Report (_, View.Cover)
@@ -287,6 +355,15 @@ let private decodeFailure (answer: HttpAnswer) =
         match GitHub.classify status headers with
         | Some failure -> Error failure
         | None -> Ok body
+
+/// GitHub answers 422 ("No commit found for SHA"), not 404, when a ref does
+/// not exist. For revision resolution that is "not found": it is what lets
+/// an address such as tree/feature/x/docs try the next path segment as
+/// part of the branch name. Found by running against real GitHub.
+let private decodeRevision (answer: HttpAnswer) =
+    match answer with
+    | HttpAnswer.Response (422L, _, _) -> Error FetchFailure.NotFound
+    | other -> decodeFailure other
 
 let private parseProtectedManifest (body: string) =
     try
@@ -350,7 +427,7 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
         match sessionByGeneration model generation with
         | None -> model, []
         | Some session ->
-            match session.Source, decodeFailure result with
+            match session.Source, decodeRevision result with
             | Source.Protected _, Ok body ->
                 match parseProtectedManifest body with
                 | Ok (sha, configYaml, listing) ->
@@ -368,6 +445,24 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
                     let session, model, effects = advance model { session with Sha = Remote.Ready sha }
                     updateSession model generation (fun _ -> session), effects
                 | Error failure -> updateSession model generation (fun s -> { s with Sha = Remote.Failed failure }), []
+            | Source.GitHubDirectory (o, r, gitRef, root, brand, title, recursive), Error FetchFailure.NotFound when root <> "" && model.Session |> Option.exists (fun s -> s.Generation = generation) ->
+                // A pasted address ".../tree/feature/x/docs" does not say where
+                // the branch name ends. When the reference is unknown, its
+                // next path segment may belong to it: try that, one segment at
+                // a time, until the reference resolves or the path runs out.
+                let head, rest =
+                    match root.IndexOf '/' with
+                    | -1 -> root, ""
+                    | i -> root.Substring(0, i), root.Substring(i + 1)
+
+                let source = Source.GitHubDirectory(o, r, $"{gitRef}/{head}", rest, brand, title, recursive)
+
+                let view =
+                    match model.Route with
+                    | Route.Route.Report (_, view) -> view
+                    | _ -> View.Cover
+
+                model, [ Effect.Navigate(true, currentUrl model (Route.Route.Report(source, view))) ]
             | _, Error failure -> updateSession model generation (fun s -> { s with Sha = Remote.Failed failure }), []
     | Purpose.Config generation ->
         match sessionByGeneration model generation with
@@ -392,9 +487,9 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
                     | Error f -> Remote.Failed f
                 | Error failure -> Remote.Failed failure
 
-            let session = { session with Listing = listing }
+            let session, model, effects = advance model { session with Listing = listing }
             let session = if model.Session |> Option.exists (fun s -> s.Generation = generation) then seedDocuments model session else session
-            updateSession model generation (fun _ -> session), []
+            updateSession model generation (fun _ -> session), effects
     | Purpose.Document (generation, id, repoPath) ->
         match model.Session with
         | Some session when session.Generation = generation ->
@@ -427,6 +522,37 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
                 Session = Some { session with Documents = session.Documents.Add(id, state) } },
             []
         | _ -> model, [] // stale: an older session's answer is ignored
+    | Purpose.ThemeSha key ->
+        match model.Theme with
+        | Some theme when theme.Key = key ->
+            match decodeRevision result |> Result.bind (GitHub.parseCommitSha >> Result.mapError id) with
+            | Ok sha ->
+                match theme.Applied with
+                | Some applied when applied.Sha = sha -> { model with Theme = Some { theme with Status = ThemeStatus.Unchanged; CheckedAt = Some model.Now } }, []
+                | _ ->
+                    let source = Theme.approvedSource
+                    let model, effect = request model (Purpose.ThemeFile(key, sha)) (GitHub.rawRequest source.Owner source.Repository sha (Theme.variablesPath source key)) false
+                    model, [ effect ]
+            | Error failure -> { model with Theme = Some { theme with Status = ThemeStatus.Unavailable failure; CheckedAt = Some model.Now } }, []
+        | _ -> model, [] // a theme that is no longer wanted
+    | Purpose.ThemeFile (key, sha) ->
+        match model.Theme with
+        | Some theme when theme.Key = key ->
+            let settled (status: ThemeStatus) (applied: AppliedTheme option) : Model * Effect list =
+                { model with Theme = Some { theme with Status = status; Applied = applied; CheckedAt = Some model.Now } }, []
+
+            let fresh (declarations: Theme.Declaration list) : AppliedTheme = { Sha = sha; Declarations = declarations; AppliedAt = model.Now }
+
+            match decodeFailure result with
+            | Error failure -> settled (ThemeStatus.Unavailable failure) theme.Applied
+            | Ok text ->
+                match Theme.parse text, theme.Applied with
+                | Error problems, previous -> settled (ThemeStatus.Invalid problems) previous
+                // The source moved but this theme's definitions did not.
+                | Ok declarations, Some previous when previous.Declarations = declarations -> settled ThemeStatus.Unchanged (Some { previous with Sha = sha })
+                | Ok declarations, Some _ -> settled ThemeStatus.Changed (Some(fresh declarations))
+                | Ok declarations, None -> settled ThemeStatus.Current (Some(fresh declarations))
+        | _ -> model, []
     | Purpose.BrowseSha key ->
         match model.Browse with
         | Some b when b.Key = key ->
@@ -500,18 +626,73 @@ let snapshotText (model: Model) =
     |> Option.bind publicationOf
     |> Option.map (fun p -> Snapshot.manifest versions model.Now p (Validation.summarize p))
 
+/// Begins checking the source for a newer revision. The displayed session
+/// stays in place until the check settles (see `settleIncoming`).
+let private startRefresh (model: Model) (session: Session) now =
+    let incoming, model, effects = newSession model session.Source now
+    let incoming, model, more = advance model incoming
+    { model with Incoming = Some incoming; Notice = Some "Checking the source for changes..." }, effects @ more
+
+/// True when a living report's revision was resolved longer ago than its
+/// configured cache duration (TXT-009). A duration of zero disables the
+/// automatic check; pinned reports never go stale. Unreadable clock values
+/// are treated as fresh: a reader can always check manually.
+let isStale (now: string) (session: Session) =
+    let instant (text: string) =
+        match DateTimeOffset.TryParse(text, Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.RoundtripKind) with
+        | true, value -> Some value
+        | _ -> None
+
+    match configOf session, session.ResolvedAt |> Option.bind instant, instant now with
+    | Some config, Some resolved, Some current when config.Refresh.Policy = RevisionPolicy.Living && config.Refresh.CacheDurationSeconds > 0 ->
+        (current - resolved).TotalSeconds >= float config.Refresh.CacheDurationSeconds
+    | _ -> false
+
+/// The report definition as YAML, for keeping a report assembled in the
+/// browser. Only the reader who already has the report sees it; it is never
+/// placed in an address.
+let configurationText (model: Model) =
+    model.Session |> Option.bind publicationOf |> Option.map (fun p -> ReportConfig.toYaml p.Config)
+
 let private activate (model: Model) name (key: string) (value: string option) (fields: Map<string, string>) now : Model * Effect list =
     match name with
     | "home-submit" ->
         let input = fields.TryFind "repo" |> Option.defaultValue ""
         let gitRef = fields.TryFind "ref" |> Option.map _.Trim() |> Option.filter ((<>) "")
 
+        let brand = fields.TryFind "brand" |> Option.filter (fun v -> Brand.registry |> List.exists (fun r -> r.Id = v)) |> Option.defaultValue Brand.textus.Id
+
         match GitHub.parseLocation input with
         | Ok location ->
+            // Opening an address opens everything in it: a directory becomes
+            // a report of all its Markdown documents, a single file a report
+            // of that file. Nobody is asked to tick files one by one.
             let gitRef = gitRef |> Option.orElse location.Ref
-            let route = Route.Route.Select(location.Owner, location.Repository, gitRef, location.Path)
-            { model with HomeError = None; HomeInput = input; HomeRef = gitRef |> Option.defaultValue "" }, navigate model route
+            let reference = gitRef |> Option.defaultValue Route.defaultRef
+            let path = location.Path |> Option.defaultValue ""
+
+            let source =
+                if Discovery.isMarkdown path then
+                    let root, file =
+                        match path.LastIndexOf '/' with
+                        | -1 -> "", path
+                        | i -> path.Substring(0, i), path.Substring(i + 1)
+
+                    Source.GitHubSelection(location.Owner, location.Repository, reference, root, [ file ], file, brand)
+                else
+                    Source.GitHubDirectory(location.Owner, location.Repository, reference, path, brand, None, true)
+
+            { model with HomeError = None; HomeInput = input; HomeRef = gitRef |> Option.defaultValue "" }, navigate model (Route.Route.Report(source, View.Cover))
         | Error message -> { model with HomeError = Some message; HomeInput = input }, []
+    | "home-repo" -> { model with HomeInput = value |> Option.defaultValue model.HomeInput }, []
+    | "home-ref" -> { model with HomeRef = value |> Option.defaultValue model.HomeRef }, []
+    | "home-choose" ->
+        // The curated route: pick and order individual documents.
+        match GitHub.parseLocation model.HomeInput with
+        | Ok location ->
+            let gitRef = Some(model.HomeRef.Trim()) |> Option.filter ((<>) "") |> Option.orElse location.Ref
+            { model with HomeError = None }, navigate model (Route.Route.Select(location.Owner, location.Repository, gitRef, location.Path))
+        | Error message -> { model with HomeError = Some message }, []
     | "select-toggle" ->
         { model with Browse = model.Browse |> Option.map (fun b -> { b with Selected = toggle key b.Selected }) }, []
     | "select-up" -> { model with Browse = model.Browse |> Option.map (fun b -> { b with Selected = move -1 key b.Selected }) }, []
@@ -532,11 +713,28 @@ let private activate (model: Model) name (key: string) (value: string option) (f
         | _ -> { model with Notice = Some "Choose at least one Markdown document." }, []
     | "refresh" ->
         match model.Session with
-        | Some session when model.Incoming.IsNone ->
-            let incoming, model, effects = newSession model session.Source now
-            let incoming, model, more = advance model incoming
-            { model with Incoming = Some incoming; Notice = Some "Checking the source for changes..." }, effects @ more
+        | Some session when model.Incoming.IsNone -> startRefresh model session now
         | _ -> model, []
+    | "refresh-theme" ->
+        // Styling only: the theme source is re-resolved now, whatever its
+        // age, and no document is fetched or parsed (TXT-112).
+        match themeKeyOf model with
+        | Some key when not (themePending model key) -> checkTheme model key
+        | _ -> model, []
+    | "refresh-all" ->
+        // Content and styling are checked independently; each reports its
+        // own outcome.
+        let model, content =
+            match model.Session with
+            | Some session when model.Incoming.IsNone -> startRefresh model session now
+            | _ -> model, []
+
+        let model, styling =
+            match themeKeyOf model with
+            | Some key when not (themePending model key) -> checkTheme model key
+            | _ -> model, []
+
+        model, content @ styling
     | "retry" ->
         match model.Session with
         | Some session when key <> "" ->
@@ -565,6 +763,17 @@ let private activate (model: Model) name (key: string) (value: string option) (f
         match snapshotText model with
         | Some text -> { model with Notice = Some "Snapshot manifest copied to the clipboard." }, [ Effect.Copy text ]
         | None -> model, []
+    | "copy-configuration" ->
+        match configurationText model with
+        | Some text -> { model with Notice = Some "Report configuration copied to the clipboard." }, [ Effect.Copy text ]
+        | None -> model, []
+    | "search-submit" ->
+        match model.Route with
+        | Route.Route.Report (source, _) ->
+            let query = fields.TryFind "q" |> Option.map _.Trim() |> Option.defaultValue ""
+            let query = if query.Length > Search.maxQueryLength then query.Substring(0, Search.maxQueryLength) else query
+            model, navigate model (Route.Route.Report(source, View.Search query))
+        | _ -> model, []
     | "dismiss-notice" -> { model with Notice = None }, []
     | _ -> model, []
 
@@ -585,7 +794,15 @@ let update (now: string) (msg: Msg) (model: Model) : Model * Effect list =
                 let previous = model.Route
                 let model, effects = enterRoute model route now
                 let reveal = if previous <> route then revealFor route else None
-                withReveal model reveal, effects
+                let model = withReveal model reveal
+
+                // Navigating within a living report whose revision is older
+                // than its cache duration revalidates the source (TXT-009).
+                match model.Session with
+                | Some session when model.Incoming.IsNone && isStale now session ->
+                    let model, more = startRefresh model session now
+                    model, effects @ more
+                | _ -> model, effects
         | Msg.Answered (correlation, result) ->
             match model.Pending.TryFind correlation with
             | None -> model, [] // cancelled or stale
@@ -595,4 +812,14 @@ let update (now: string) (msg: Msg) (model: Model) : Model * Effect list =
 
     let model, settled = settleIncoming model
     let model, scheduled = schedule model
-    model, effects @ settled @ scheduled
+    let model, styling = syncTheme model
+
+    // The search index follows the loaded documents of the displayed session.
+    let model =
+        match model.Session with
+        | Some session ->
+            let index = Search.synchronize session.Documents session.Index
+            if obj.ReferenceEquals(index, session.Index) then model else { model with Session = Some { session with Index = index } }
+        | None -> model
+
+    model, effects @ settled @ scheduled @ styling

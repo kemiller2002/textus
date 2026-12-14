@@ -1,0 +1,113 @@
+/* Textus token layer.
+ *
+ * The one place in Textus-owned CSS where a literal visual value may be
+ * written (TXT-100). Every other Textus rule consumes these tokens, or
+ * Forma's (--forma-*) and Folio's (--ef-print-*) public tokens, through
+ * var() with no literal fallback; tools/token-hygiene.mjs enforces it in CI.
+ *
+ * A token is here only because the pinned Forma 1.6.0 or Folio 0.4.3 release
+ * has no public token for that publication-specific decision. The inventory,
+ * with type, default, scope and upstream gap for each, is
+ * docs/architecture/TOKEN-CONTRACT.md.
+ *
+ * Scope: declared on the document root and again on the report root, so a
+ * brand or theme scoped to the report root can override any of them and
+ * tokens that refer to brand tokens resolve inside the brand scope. Page
+ * margin boxes resolve tokens from the document root only (TXT-104).
+ *
+ * Cascade order: Forma and Folio defaults, trusted brand definitions,
+ * this layer and the Folio adapter, a validated runtime theme, then
+ * media-specific overrides.
+ */
+:root,
+.tx-app {
+  /* Screen: publication chrome and reading */
+  --tx-inline-gap: 0.25em;
+  --tx-identity-mark-size: 1.75rem;
+  --tx-masthead-title-basis: 12rem;
+  --tx-view-switch-inset: 2px;
+  --tx-view-switch-target: 2.25rem;
+  --tx-rail-offset: 4.5rem;
+  --tx-rail-clearance: 5.5rem;
+  --tx-rail-nav-min: 11rem;
+  --tx-rail-nav-max: 14rem;
+  --tx-rail-outline-min: 10rem;
+  --tx-rail-outline-max: 13rem;
+  --tx-nav-number-column: 1.75rem;
+  --tx-anchor-offset: 5rem;
+  --tx-marker-padding: 0.3em;
+  --tx-marker-label-gap: 0.35em;
+  --tx-marker-label-size: 0.78em;
+  --tx-inline-code-size: 0.85em;
+  --tx-evidence-kind-size: 0.8em;
+  --tx-compact-target: 2rem;
+  --tx-pager-item-min: 14rem;
+  --tx-contents-number-column: 2.25rem;
+  --tx-manifest-max-block: 24rem;
+  --tx-input-font-floor: 1rem;
+  --tx-selected-path-basis: 10rem;
+  --tx-search-measure: 40rem;
+  --tx-progress-max: 20rem;
+  --tx-status-rule-width: 0.25rem;
+  --tx-underline-offset: 0.15em;
+  --tx-mark-padding: 0.1em;
+
+  /* Screen preview of the print document */
+  --tx-preview-page-width: 8.5in;
+  --tx-preview-page-padding: clamp(1rem, 6vw, 0.7in);
+  --tx-preview-leading: 1.5;
+  --tx-preview-h1-size: clamp(1.5rem, 4vw, 2rem);
+  --tx-preview-h2-size: clamp(1.25rem, 3vw, 1.5rem);
+  --tx-preview-h3-size: 1.15rem;
+  --tx-preview-heading-leading: 1.2;
+  --tx-preview-cover-min: min(10in, 120vw);
+  --tx-preview-cover-title-size: clamp(1.75rem, 5vw, 2.6rem);
+  --tx-preview-cover-title-leading: 1.1;
+  --tx-preview-mark-size: 2rem;
+  --tx-preview-rule-accent: 3px;
+  --tx-weight-emphasis: 700;
+  --tx-preview-callout-rule: 4px;
+  --tx-preview-warning-rule: 2px;
+
+  /* Print (physical units) */
+  /* Page margin boxes see the document root only, so these two follow the
+     root's Forma tokens rather than a brand scoped to the report root. */
+  --tx-print-page-number-font: var(--forma-type-family-body);
+  --tx-print-page-number-color: var(--forma-color-text-secondary);
+  --tx-print-page-number-size: 8pt;
+  --tx-print-notice-size: 14pt;
+  --tx-print-cover-min: 9in;
+  --tx-print-cover-title-size: 30pt;
+  --tx-print-cover-title-leading: 1.1;
+  --tx-print-cover-title-space-before: 1.6in;
+  --tx-print-cover-title-space-after: 0.15in;
+  --tx-print-cover-subtitle-size: 14pt;
+  --tx-print-cover-subtitle-space-after: 0.4in;
+  --tx-print-identity-gap: 0.12in;
+  --tx-print-identity-size: 11pt;
+  --tx-print-mark-size: 0.35in;
+  --tx-print-identity-name-size: 14pt;
+  --tx-print-label-tracking: 0.06em;
+  --tx-print-label-size: 8pt;
+  --tx-print-rule-identity: 1px;
+  --tx-print-identity-descriptor-inset: 0.1in;
+  --tx-print-meta-row-gap: 0.06in;
+  --tx-print-meta-column-gap: 0.3in;
+  --tx-print-meta-space-after: 0.3in;
+  --tx-print-meta-inset: 0.15in;
+  --tx-print-rule-accent: 2pt;
+  --tx-print-small-size: 8.5pt;
+  --tx-print-warning-padding: 0.12in;
+  --tx-print-weight-emphasis: 700;
+  --tx-print-boundary-inset: 0.08in;
+  --tx-print-block-space: 0.2in;
+  --tx-print-source-line-space: 0.04in;
+  --tx-print-table-size: 9pt;
+  --tx-print-rule-hairline: 0.5pt;
+  --tx-print-table-cell-padding: 0.04in 0.06in;
+  --tx-print-figure-max-block: 6in;
+  --tx-print-rule-marker: 0.75pt;
+  --tx-print-marker-padding: 0.03in;
+  --tx-print-rule-block: 1pt;
+  --tx-print-block-padding: 0.1in;
+}

@@ -12,5 +12,13 @@ export default defineConfig({
   use: { trace: "off" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
+    // Firefox and WebKit (the iPhone's engine) run in their own CI job, which
+    // reports what passes and fails without gating the build (TXT-037).
+    ...(process.env.CROSS_BROWSER
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1280, height: 900 }, screenshot: "only-on-failure" } },
+          { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 900 }, screenshot: "only-on-failure" } },
+        ]
+      : []),
   ],
 });

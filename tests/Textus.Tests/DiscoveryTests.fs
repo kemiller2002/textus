@@ -1,0 +1,264 @@
+/// Runtime directory publishing (TXT-068 to TXT-073, TXT-076, TXT-079,
+/// TXT-080): a directory of ordinary Markdown is a report, with no
+/// configuration file, and it follows the directory as files come and go.
+module Textus.Tests.DiscoveryTests
+
+open System.Text
+open Xunit
+open Textus.Core
+open Textus.Core.Provider
+open Textus.App
+open Textus.App.State
+open Textus.Tests.Support
+
+let private listing (paths: string list) : TreeListing =
+    { Entries = paths |> List.map (fun p -> ({ Path = p; BlobSha = "0"; Size = 1L }: TreeEntry)); Truncated = false }
+
+let private source: ReportConfig.GitHubSource = { Owner = "o"; Repository = "content"; Ref = "main"; Root = "reports/case" }
+
+// ---------------------------------------------------------------------------
+// Pure discovery
+
+[<Fact>]
+let ``numbered files are ordered as numbers, not as text`` () =
+    let found = Discovery.discover Discovery.Depth.Recursive [ "10-end.md"; "2-middle.md"; "01-start.md"; "2a-aside.md" ]
+    Assert.Equal<string list>([ "01-start.md"; "2-middle.md"; "2a-aside.md"; "10-end.md" ], found.Included)
+
+[<Fact>]
+let ``a README or index opens its directory, and files and folders interleave by name`` () =
+    let found =
+        Discovery.discover
+            Discovery.Depth.Recursive
+            [ "02-findings/b.md"; "zeta.md"; "02-findings/README.md"; "01-summary.md"; "README.md"; "02-findings/a.md"; "10-appendix/index.md"; "03-close.md" ]
+
+    Assert.Equal<string list>(
+        [ "README.md"; "01-summary.md"; "02-findings/README.md"; "02-findings/a.md"; "02-findings/b.md"; "03-close.md"; "10-appendix/index.md"; "zeta.md" ],
+        found.Included
+    )
+
+[<Fact>]
+let ``ordering is total and does not depend on the order files were listed in`` () =
+    let paths = [ "b.md"; "B.md"; "a/10.md"; "a/9.md"; "A.md"; "a.md"; "a/README.md" ]
+    let once = (Discovery.discover Discovery.Depth.Recursive paths).Included
+    let again = (Discovery.discover Discovery.Depth.Recursive (List.rev paths)).Included
+    Assert.Equal<string list>(once, again)
+    Assert.Equal(paths.Length, once.Length)
+
+[<Fact>]
+let ``Markdown is recognised whatever the case of its extension, and other files are assets, not chapters`` () =
+    let found = Discovery.discover Discovery.Depth.Recursive [ "a.MD"; "b.Markdown"; "c.md"; "figure.png"; "sheet.pdf"; "notes.txt"; "textus.report.yaml" ]
+    Assert.Equal<string list>([ "a.MD"; "b.Markdown"; "c.md" ], found.Included)
+    Assert.Empty found.Excluded
+
+[<Fact>]
+let ``hidden paths, tooling directories and agent or contributor files are left out, with reasons`` () =
+    let found =
+        Discovery.discover
+            Discovery.Depth.Recursive
+            [ "report.md"; ".github/PULL_REQUEST_TEMPLATE.md"; ".drafts/idea.md"; "AGENTS.md"; "docs/CLAUDE.md"; "node_modules/pkg/README.md"; "CONTRIBUTING.md"; "agents-of-change.md" ]
+
+    Assert.Equal<string list>([ "agents-of-change.md"; "report.md" ], found.Included)
+    Assert.Equal(6, found.Excluded.Length)
+    Assert.All(found.Excluded, fun e -> Assert.False(System.String.IsNullOrWhiteSpace e.Reason))
+    Assert.Contains(found.Excluded, fun e -> e.Path = "AGENTS.md" && e.Reason.Contains "agent")
+    Assert.Contains(found.Excluded, fun e -> e.Path = ".drafts/idea.md" && e.Reason.Contains "hidden")
+
+[<Fact>]
+let ``the top-level option leaves subdirectories out and says so`` () =
+    let found = Discovery.discover Discovery.Depth.TopLevel [ "a.md"; "sub/b.md" ]
+    Assert.Equal<string list>([ "a.md" ], found.Included)
+    Assert.Contains("top level", (Assert.Single found.Excluded).Reason)
+
+[<Fact>]
+let ``identities come from the full path, so adding or removing a file never renames another`` () =
+    let ids paths =
+        match fst (Discovery.configure source None "textus" Discovery.Depth.Recursive (listing paths)) with
+        | Ok config -> config.Documents |> List.map (fun d -> d.Path, d.Id)
+        | Error d -> failwithf "%A" d
+
+    let all = ids [ "site-a/notes.md"; "site-b/notes.md"; "notes.md"; "Überblick – 2024.md" ]
+    Assert.Contains(("site-a/notes.md", "site-a-notes"), all)
+    Assert.Contains(("site-b/notes.md", "site-b-notes"), all)
+    Assert.Contains(("notes.md", "notes"), all)
+    Assert.Equal(all.Length, all |> List.map snd |> List.distinct |> List.length)
+    let fewer = ids [ "site-b/notes.md"; "notes.md" ]
+    Assert.All(fewer, fun pair -> Assert.Contains(pair, all))
+
+[<Fact>]
+let ``a directory report is titled by its directory, says that it was generated, and holds no credential`` () =
+    let outcome, diagnostics = Discovery.configure source None "example-harbor" Discovery.Depth.Recursive (listing [ "a.md"; "AGENTS.md" ])
+
+    match outcome with
+    | Ok config ->
+        Assert.Equal("case", config.Title)
+        Assert.Equal("example-harbor", config.Brand)
+        Assert.Contains("No report configuration file was used", config.Description.Value)
+        Assert.Contains("The title is the directory name", config.Description.Value)
+        Assert.Equal(ReportConfig.RevisionPolicy.Living, config.Refresh.Policy)
+        Assert.Contains(diagnostics, fun d -> d.Code = "discovery-excluded" && d.Message.Contains "AGENTS.md")
+        // What was derived reads back as an ordinary configuration.
+        Assert.Equal(Ok config, fst (ReportConfig.parse (ReportConfig.toYaml config)))
+    | Error d -> failwithf "%A" d
+
+[<Fact>]
+let ``the repository root is a directory, and a given title replaces the generated one`` () =
+    match fst (Discovery.configure { source with Root = "" } (Some "Case 7") "textus" Discovery.Depth.Recursive (listing [ "a.md" ])) with
+    | Ok config ->
+        Assert.Equal("Case 7", config.Title)
+        Assert.DoesNotContain("The title is the directory name", config.Description.Value)
+    | Error d -> failwithf "%A" d
+
+    match fst (Discovery.configure { source with Root = "" } None "textus" Discovery.Depth.Recursive (listing [ "a.md" ])) with
+    | Ok config -> Assert.Equal("content", config.Title)
+    | Error d -> failwithf "%A" d
+
+[<Fact>]
+let ``an empty directory and a truncated listing are reported, never passed off as a complete report`` () =
+    let empty, _ = Discovery.configure source None "textus" Discovery.Depth.Recursive (listing [ "figure.png"; ".hidden/a.md" ])
+    Assert.True(Result.isError empty)
+    let _, diagnostics = Discovery.configure source None "textus" Discovery.Depth.Recursive { listing [ "a.md" ] with Truncated = true }
+    Assert.Contains(diagnostics, fun d -> d.Code = "discovery-truncated" && d.Severity = Severity.Warning)
+
+// ---------------------------------------------------------------------------
+// The whole engine, against a repository that has no configuration for the directory
+
+let private directoryHash = "#/report?gh=kemiller2002/textus&ref=main&dir=examples/ordinary-markdown-synthetic&brand=example-harbor"
+
+/// The ordinary corpus without its configuration file: a plain directory.
+let private plainFiles () = filesUnder ordinaryRoot |> Map.filter (fun path _ -> not (path.EndsWith ".yaml"))
+let private github () = FakeGitHub.create (plainFiles ())
+
+let private expectedIds =
+    [ "construction-site-a-notes"
+      "construction-site-b-notes"
+      "history-berlieferung-1887"
+      "legacy-old-notes"
+      "legal-evidence-summary"
+      "long-form-monitoring-report"
+      "medical-visit-summary"
+      "research-reading-notes-2024"
+      "technical-api-reference" ]
+
+[<Fact>]
+let ``a directory with no configuration file opens as a complete report`` () =
+    let gh = github ()
+    let model, effects = openRoute gh directoryHash
+    let publication = publication model
+    Assert.Equal<string list>(expectedIds, publication.Occurrences |> List.map _.Entry.Id)
+    let summary = Validation.summarize publication
+    Assert.Equal(9, summary.Loaded)
+    Assert.Empty summary.Failed
+    let cover = rendered model
+    Assert.Contains("ordinary-markdown-synthetic", cover)
+    Assert.Contains("No report configuration file was used", cover)
+    Assert.Contains("Example Harbor", cover)
+    // No configuration file was requested, and nothing was written.
+    Assert.DoesNotContain(effects, function Effect.Http (_, r, _) -> r.Url.EndsWith ".yaml" | _ -> false)
+
+[<Fact>]
+let ``every discovered document opens alone, together, and prints`` () =
+    let gh = github ()
+    let model, _ = openRoute gh directoryHash
+    let one, _ = navigate gh (directoryHash + "&view=doc&doc=construction-site-b-notes") model
+    Assert.Contains("Corrosion staining", rendered one)
+    Assert.DoesNotContain("stepped crack", rendered one)
+    let combined, _ = navigate gh (directoryHash + "&view=combined") model
+    Assert.Contains("stepped crack", rendered combined)
+    Assert.Contains("Corrosion staining", rendered combined)
+    let print, _ = navigate gh (directoryHash + "&view=print&print=all") model
+    Assert.Contains("Ready to print: 9 document(s), all content loaded.", rendered print)
+    let search, _ = navigate gh (directoryHash + "&view=search&q=RH-07") model
+    Assert.Contains("All 9 documents were searched", rendered search)
+
+[<Fact>]
+let ``files added to or removed from the directory join or leave the report on refresh, at one revision`` () =
+    let gh = github ()
+    let model, _ = openRoute gh directoryHash
+    let before = model.Session.Value.Sha
+
+    let gh =
+        gh
+        |> FakeGitHub.change
+            [ ordinaryRoot + "/construction/site-c/notes.md", Some "# Site C\n\nA chapter added after the report was first opened.\n"
+              ordinaryRoot + "/legacy/OLD-NOTES.markdown", None ]
+
+    let model, _ = activate gh "refresh" "" model
+    Assert.NotEqual(before, model.Session.Value.Sha)
+    let ids = (publication model).Occurrences |> List.map _.Entry.Id
+    Assert.Contains("construction-site-c-notes", ids)
+    Assert.DoesNotContain("legacy-old-notes", ids)
+    // Unchanged documents keep their identities and addresses.
+    Assert.Contains("construction-site-b-notes", ids)
+    let added, _ = navigate gh (directoryHash + "&view=doc&doc=construction-site-c-notes") model
+    Assert.Contains("A chapter added after the report was first opened.", rendered added)
+    Assert.Contains("Ready to print: 9 document(s)", rendered (fst (navigate gh (directoryHash + "&view=print&print=all") model)))
+
+[<Fact>]
+let ``with no branch named, the repository's default branch is used`` () =
+    let gh = { github () with Ref = "trunk" }
+    let model, _ = openRoute gh "#/report?gh=kemiller2002/textus&dir=examples/ordinary-markdown-synthetic&brand=textus"
+    Assert.Equal(9, (publication model).Occurrences.Length)
+    Assert.DoesNotContain("ref=", Route.toHash model.Route)
+
+[<Fact>]
+let ``a branch name containing a slash is found by trying the next path segment`` () =
+    let gh = { github () with Ref = "release/2026" }
+    // As pasted from GitHub: .../tree/release/2026/examples/ordinary-markdown-synthetic
+    let model, effects = openRoute gh "#/report?gh=kemiller2002/textus&ref=release&dir=2026/examples/ordinary-markdown-synthetic&brand=textus"
+    let corrected = effects |> List.pick (function Effect.Navigate (true, url) -> Some(url.Substring(url.IndexOf '#')) | _ -> None)
+    Assert.Contains("ref=release%2F2026", corrected)
+    let model, _ = navigate gh corrected model
+    Assert.Equal(9, (publication model).Occurrences.Length)
+
+[<Fact>]
+let ``a directory that does not exist, or holds no Markdown, says so plainly`` () =
+    let gh = github ()
+    let missing, _ = openRoute gh "#/report?gh=kemiller2002/textus&ref=main&dir=examples/no-such-directory&brand=textus"
+    Assert.Contains("There is nothing to publish here", rendered missing)
+    let figures, _ = openRoute gh "#/report?gh=kemiller2002/textus&ref=main&dir=examples/ordinary-markdown-synthetic/figures&brand=textus"
+    Assert.Contains("There is nothing to publish here", rendered figures)
+    Assert.Contains("No Markdown documents were found", rendered figures)
+
+[<Fact>]
+let ``pasting a directory address opens the whole directory, and a file address opens that file`` () =
+    let gh = github ()
+    let home = State.initial location (Route.parse "#/") now
+    let submit address = Update.update now (Msg.Activated("home-submit", "", None, Map.ofList [ "repo", address; "brand", "example-harbor" ])) home |> snd
+    let target effects = effects |> List.pick (function Effect.Navigate (_, url) -> Some(Route.parse (url.Substring(url.IndexOf '#'))) | _ -> None)
+
+    match target (submit "https://github.com/kemiller2002/textus/tree/main/examples/ordinary-markdown-synthetic") with
+    | Route.Route.Report (Route.Source.GitHubDirectory ("kemiller2002", "textus", "main", "examples/ordinary-markdown-synthetic", "example-harbor", None, true), Route.View.Cover) -> ()
+    | other -> failwithf "unexpected route %A" other
+
+    match target (submit "https://github.com/kemiller2002/textus") with
+    | Route.Route.Report (Route.Source.GitHubDirectory (_, _, "HEAD", "", _, None, true), _) -> ()
+    | other -> failwithf "unexpected route %A" other
+
+    match target (submit "https://github.com/kemiller2002/textus/blob/main/examples/ordinary-markdown-synthetic/medical/visit-summary.md") with
+    | Route.Route.Report (Route.Source.GitHubSelection (_, _, "main", "examples/ordinary-markdown-synthetic/medical", [ "visit-summary.md" ], _, _), _) -> ()
+    | other -> failwithf "unexpected route %A" other
+
+    ignore gh
+
+[<Fact>]
+let ``a living directory report offers a fixed snapshot of the revision shown, which then never follows the branch`` () =
+    let gh = github ()
+    let living, _ = openRoute gh directoryHash
+    Assert.Contains("Get latest", rendered living)
+    let sha = living.Session.Value.Sha |> Remote.toOption |> Option.get
+    let status, _ = navigate gh (directoryHash + "&view=status") living
+    Assert.Contains("Open this revision as a fixed snapshot", rendered status)
+    Assert.Contains($"ref={sha}", rendered status)
+
+    let snapshotHash = directoryHash.Replace("ref=main", $"ref={sha}")
+    let snapshot, _ = openRoute gh snapshotHash
+    Assert.Contains("pinned commit", rendered snapshot)
+    Assert.DoesNotContain("Get latest", rendered snapshot)
+    Assert.DoesNotContain("Open this revision as a fixed snapshot", rendered (fst (navigate gh (snapshotHash + "&view=status") snapshot)))
+
+    // The source moves on: the snapshot keeps its documents and their order.
+    let moved = gh |> FakeGitHub.change [ ordinaryRoot + "/aaa-new-first.md", Some "# New first\n"; ordinaryRoot + "/legacy/OLD-NOTES.markdown", None ]
+    let later, _ = openRoute moved snapshotHash
+    Assert.Equal<string list>(expectedIds, (publication later).Occurrences |> List.map _.Entry.Id)
+    let latest, _ = openRoute moved directoryHash
+    Assert.Equal("aaa-new-first", (publication latest).Occurrences.Head.Entry.Id)
