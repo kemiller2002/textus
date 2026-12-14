@@ -38,14 +38,13 @@ jobs:
         run: dotnet test tests/Textus.Server.Tests --nologo
       - name: Build the public shell
         run: ./tools/build-site.sh
-      - name: Browser tests (Chromium)
+      - name: Browser tests (Chromium; print tests read the PDFs with poppler)
         run: |
+          sudo apt-get install -y --no-install-recommends poppler-utils
           npx playwright install --with-deps chromium
           npx playwright test --trace off
       - name: Evaluate the built site (fails on any failing finding)
-        run: |
-          sudo apt-get install -y --no-install-recommends poppler-utils
-          node tools/evaluate.mjs --strict
+        run: node tools/evaluate.mjs --strict
       - name: Keep the built site (lets reviewers run browser checks without the .NET SDK)
         if: always()
         uses: actions/upload-artifact@v4

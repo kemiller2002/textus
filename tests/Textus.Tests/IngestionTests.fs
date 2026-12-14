@@ -60,7 +60,13 @@ let ``every document of the ordinary corpus loads and the report is complete`` (
     Assert.Empty summary.Failed
     Assert.Empty summary.MissingDocuments
     Assert.Empty summary.MissingAssets
-    Assert.Empty summary.BrokenReferences
+    // The legacy notes link to a file that was never in the repository. An
+    // ordinary corpus has such links; the reader is told exactly where, and
+    // the document itself still loads and prints.
+    let broken = Assert.Single summary.BrokenReferences
+    Assert.Equal(Some "old-notes", broken.Occurrence)
+    Assert.Equal(Some 30, broken.Line)
+    Assert.Contains("legacy/missing-file.md", broken.Message)
     Assert.Empty summary.ParseErrors
     Assert.True(summary.PrintReady)
 
