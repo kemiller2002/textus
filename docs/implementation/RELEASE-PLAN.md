@@ -18,6 +18,10 @@ Implement [TXT-089–098](../requirements/PUBLICATION-OPERATIONS.md) alongside d
 
 Implement [TXT-099–116](../requirements/VARIABLE-DRIVEN-STYLING.md) as part of the immediate Helix Note report remediation. Audit current CSS and generated markup, migrate hardcoded appearance values (including numeric print and layout values) to canonical Forma/Folio or documented semantic tokens, establish a trusted brand contract, and prove runtime theme changes with screenshots, computed styles and actual complete-report PDFs. Implement editable theme source alongside Markdown source, runtime retrieval of approved compatible variable definitions and assets, independent Get latest styling and Get latest all, revision reporting, and pinned snapshot styling. Prove no content reparse or shell deployment is required for theme-only updates. CI must enforce the expanded token contract; no report-specific code, copied CSS or content changes for branding.
 
+## Canonical Forma remediation
+
+Implement [TXT-120–124](../requirements/VARIABLE-DRIVEN-STYLING.md#canonical-forma-and-professional-report-acceptance-txt-120124) as part of the immediate styling gate. Audit all screen components and local tokens, migrate equivalent custom implementations to Forma, track remaining reusable gaps upstream, preserve Folio for print, and verify the professional-report theme on the actual running application and complete PDFs. Add canonical component conformance to CI. The theme file is committed; acceptance remains unmet until the audit and runtime evidence are complete.
+
 ## M0: establish foundations
 - Inspect current Echelon releases and governing instructions; pin compatible versions and record evidence. Install applicable ROS/Ordo, build F# solution and WASM/Limen boundary, CI build/test and Pages deployment. Use synthetic test repository content. Verify actual deployed shell and nonblank startup.
 - Avoid inventing unsupported Forma/Folio APIs. Document blockers with exact version and repro; implement minimal standards-based fallback only where explicit and tracked.
