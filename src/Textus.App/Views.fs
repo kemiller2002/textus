@@ -850,7 +850,23 @@ let private plainPage (brand: Brand.BrandProfile) (title: string) (body: Node li
 let private sessionState (model: Model) (session: Session) =
     let retry = button "retry" "" "" [] "Try again"
 
+    let directory =
+        match session.Source with
+        | Source.GitHubDirectory _ -> true
+        | _ -> false
+
+    let another = el "p" [] [ el "a" [ attr "href" "#/" ] [ text "Open another address" ] ]
+
     match session.Sha, session.Config with
+    | Remote.Ready _, Remote.Failed failure when directory ->
+        plainPage Brand.textus "The directory could not be read" [ alert "danger" "Directory unavailable" [ el "p" [] [ text $"GitHub reports that the directory is {Provider.describe failure}. Check the address, the branch and the spelling of the path." ]; retry ]; another ]
+    | _, Remote.Ready (Error errors, _) when directory ->
+        plainPage
+            Brand.textus
+            "There is nothing to publish here"
+            [ alert "warning" "No documents" [ el "ul" [] (errors |> List.map (fun d -> el "li" [] [ text d.Message ])) ]
+              el "p" [] [ text "A report is made from the Markdown files (.md or .markdown) in the directory and its subdirectories. Add one to the repository, or open a different directory. No Textus deployment is needed." ]
+              another ]
     | Remote.Failed failure, _ ->
         plainPage Brand.textus "The report source could not be reached" [ alert "danger" "Source revision could not be resolved" [ el "p" [] [ text $"The provider reports that the source is {Provider.describe failure}." ]; retry ]; el "p" [] [ el "a" [ attr "href" "#/" ] [ text "Open a different report" ] ] ]
     | _, Remote.Failed failure ->
@@ -865,6 +881,7 @@ let private sessionState (model: Model) (session: Session) =
         let phase =
             match session.Sha with
             | Remote.Pending -> "Resolving the source revision..."
+            | _ when directory -> "Reading the directory..."
             | _ -> "Loading the report configuration..."
 
         el "div" [ cls "tx-app tx-plain"; attr "id" "tx-top"; attr "tabindex" "-1" ] [ el "main" [ cls "tx-plain__main"; attr "id" "tx-main" ] [ status phase ] ]
@@ -884,10 +901,23 @@ let private homeView (model: Model) (baseHref: string) =
           el
               "form"
               ([ cls "forma-form tx-home-form"; attr "aria-label" "Open a repository" ] @ onActivate "home-submit" "")
-              [ el "div" [ cls "forma-form-row" ] [ el "label" [ attr "for" "tx-repo" ] [ text "Repository address" ]; el "input" [ attr "id" "tx-repo"; attr "name" "repo"; attr "type" "url"; attr "inputmode" "url"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "placeholder" "https://github.com/owner/repository"; attr "value" model.HomeInput; attr "required" "" ] [] ]
-                el "div" [ cls "forma-form-row" ] [ el "label" [ attr "for" "tx-ref" ] [ text "Branch, tag or commit (optional)" ]; el "input" [ attr "id" "tx-ref"; attr "name" "ref"; attr "type" "text"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "placeholder" "main"; attr "value" model.HomeRef ] [] ]
+              [ el "div" [ cls "forma-form-row" ] [ el "label" [ attr "for" "tx-repo" ] [ text "Repository or directory address" ]; el "input" ([ attr "id" "tx-repo"; attr "name" "repo"; attr "type" "url"; attr "inputmode" "url"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "placeholder" "https://github.com/owner/repository/tree/main/reports"; attr "value" model.HomeInput; attr "required" "" ] @ onActivate "home-repo" "") [] ]
+                el "div" [ cls "forma-form-row" ] [ el "label" [ attr "for" "tx-ref" ] [ text "Branch, tag or commit (optional)" ]; el "input" ([ attr "id" "tx-ref"; attr "name" "ref"; attr "type" "text"; attr "autocomplete" "off"; attr "spellcheck" "false"; attr "placeholder" "the default branch"; attr "value" model.HomeRef ] @ onActivate "home-ref" "") [] ]
+                el
+                    "div"
+                    [ cls "forma-form-row" ]
+                    [ el "label" [ attr "for" "tx-home-brand" ] [ text "Brand" ]
+                      el
+                          "select"
+                          [ attr "id" "tx-home-brand"; attr "name" "brand" ]
+                          (Brand.registry |> List.map (fun b -> el "option" ([ attr "value" b.Id ] @ (if b.Id = Brand.textus.Id then [ attr "selected" "" ] else [])) [ text b.Name ])) ]
                 yield! model.HomeError |> Option.map (fun e -> [ el "p" [ cls "forma-validation-message"; attr "role" "alert" ] [ text e ] ]) |> Option.defaultValue []
-                el "button" [ attr "type" "submit"; cls "forma-button"; attr "data-forma-variant" "primary" ] [ text "Find documents" ] ]
+                el
+                    "div"
+                    [ cls "tx-home-actions" ]
+                    [ el "button" [ attr "type" "submit"; cls "forma-button"; attr "data-forma-variant" "primary" ] [ text "Open as a report" ]
+                      button "home-choose" "" "" [ attr "data-forma-variant" "secondary" ] "Choose documents" ]
+                el "p" [ cls "tx-fine-print" ] [ text "Paste the address of a repository or of a directory in it. Every Markdown document there becomes a chapter, in file-name order; nothing needs to be added to the repository. Use Choose documents to pick and order them yourself." ] ]
           el "h2" [] [ text "Demonstration reports" ]
           el "p" [] [ text "A synthetic HelixNote-shaped case report (all content fictional), read live from this project's repository:" ]
           el

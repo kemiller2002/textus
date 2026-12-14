@@ -1,51 +1,289 @@
 {
   "meta": {
-    "at": "2026-12-14T00:24:13.099Z",
+    "at": "2026-12-14T02:30:31.999Z",
     "site": "site-dist",
-    "browser": "158.0.8127.88"
+    "browser": "153.0.8010.12"
   },
-  "overall": 100,
+  "measured": 100,
   "counts": {
     "fail": 0,
     "warn": 0,
+    "blocked": 1,
     "info": 3
   },
+  "categories": [
+    {
+      "id": "functional",
+      "title": "Functional completeness",
+      "status": "incomplete",
+      "score": 92,
+      "measured": 100,
+      "p0Met": 20,
+      "p0Total": 24,
+      "open": [
+        {
+          "id": "TXT-004",
+          "gate": "unmet",
+          "note": "Recursive discovery and truncated-tree honesty are tested. Glob include/exclude filters do not exist; filtering is per document.",
+          "next": "Add include/exclude globs to the configuration, or revise the requirement."
+        },
+        {
+          "id": "TXT-029",
+          "gate": "unmet",
+          "note": "Manifest records revision, blobs, configuration and versions. It does not record asset hashes, required/optional status or omissions, and there is no validation of a manifest against a later view.",
+          "next": "Add asset digests and omissions to the manifest; add manifest validation."
+        },
+        {
+          "id": "TXT-037",
+          "gate": "unmet",
+          "note": "Unit, scenario, server, browser, accessibility and print tests run in CI on Chromium. No Firefox or WebKit run; no deployment smoke test because nothing is deployed.",
+          "next": "Add Firefox/WebKit projects; smoke test after B-004."
+        },
+        {
+          "id": "TXT-038",
+          "gate": "unmet",
+          "note": "Limen 0.9.1, Forma 1.6.0, Folio 0.4.3, Fides 0.3.0 pinned by checksum. Forma 1.6.0 is not in the echelon-registry set (which registers 1.3.1), and Textus has no conditor.json, ros.json or registry entry.",
+          "next": "Register Textus and Forma 1.6.0 in echelon-registry, or record an owner exception."
+        }
+      ],
+      "checks": [
+        "search"
+      ]
+    },
+    {
+      "id": "fidelity",
+      "title": "Document fidelity",
+      "status": "blocked",
+      "score": 95,
+      "measured": 100,
+      "p0Met": 10,
+      "p0Total": 11,
+      "open": [
+        {
+          "id": "TXT-064",
+          "gate": "blocked",
+          "note": "Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
+          "next": "Decide the authenticated-asset design (TXT-072); upstream Fides request U-003."
+        }
+      ],
+      "checks": [
+        "integrity",
+        "fidelity"
+      ]
+    },
+    {
+      "id": "visual",
+      "title": "Visual presentation",
+      "status": "blocked",
+      "score": 94,
+      "measured": 100,
+      "p0Met": 7,
+      "p0Total": 8,
+      "open": [
+        {
+          "id": "TXT-059",
+          "gate": "blocked",
+          "note": "No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text.",
+          "next": "Owner approves a mark and brand manifest (B-003)."
+        }
+      ],
+      "checks": [
+        "layout",
+        "brand"
+      ]
+    },
+    {
+      "id": "print",
+      "title": "Print quality",
+      "status": "verified",
+      "score": 100,
+      "measured": 100,
+      "p0Met": 4,
+      "p0Total": 4,
+      "open": [],
+      "checks": [
+        "print",
+        "complete-print"
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "Runtime performance",
+      "status": "incomplete",
+      "score": 83,
+      "measured": 100,
+      "p0Met": 2,
+      "p0Total": 3,
+      "open": [
+        {
+          "id": "TXT-009",
+          "gate": "unmet",
+          "note": "Cache by blob and parser version works. cacheDurationSeconds is parsed but nothing revalidates on navigation after the TTL; only manual refresh does.",
+          "next": "Revalidate the ref on navigation once the TTL has elapsed."
+        }
+      ],
+      "checks": [
+        "startup",
+        "payload",
+        "network",
+        "navigation",
+        "scale"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "status": "incomplete",
+      "score": 50,
+      "measured": 100,
+      "p0Met": 0,
+      "p0Total": 1,
+      "open": [
+        {
+          "id": "TXT-020",
+          "gate": "unmet",
+          "note": "Automated axe and keyboard tests pass. No manual screen-reader or VoiceOver pass has been recorded, which WCAG 2.2 AA conformance requires.",
+          "next": "Manual assistive-technology review on a real device."
+        }
+      ],
+      "checks": [
+        "accessibility",
+        "keyboard"
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security",
+      "status": "blocked",
+      "score": 70,
+      "measured": 100,
+      "p0Met": 5,
+      "p0Total": 10,
+      "open": [
+        {
+          "id": "TXT-002",
+          "gate": "blocked",
+          "note": "Public repositories work. Private repositories: server tested, but the browser cannot sign in (B-007) and nothing is hosted (B-001, B-002).",
+          "next": "Wire Fides.Client into the shell; owner provides host and GitHub App."
+        },
+        {
+          "id": "TXT-033",
+          "gate": "blocked",
+          "note": "Server authorization tested on every route. The browser shell sends no bearer token, so no reader can sign in (B-007). Not deployed.",
+          "next": "Fides.Client sign-in in the shell; hosting (B-001)."
+        },
+        {
+          "id": "TXT-045",
+          "gate": "blocked",
+          "note": "Server-side leak tests pass, including the asset-root fix (SR-001). Cannot be confirmed end to end without a deployment.",
+          "next": "After B-001/B-002/B-007."
+        },
+        {
+          "id": "TXT-067",
+          "gate": "blocked",
+          "note": "Server routes deny by default. Not usable end to end (B-001, B-002, B-007).",
+          "next": "As TXT-033."
+        },
+        {
+          "id": "TXT-072",
+          "gate": "blocked",
+          "note": "Authenticated retrieval of images and attachments in protected reports.",
+          "next": "Design decision plus Fides resource session (U-003)."
+        }
+      ],
+      "checks": [
+        "hygiene"
+      ]
+    },
+    {
+      "id": "deployment",
+      "title": "Deployment readiness",
+      "status": "blocked",
+      "score": 33,
+      "measured": 100,
+      "p0Met": 0,
+      "p0Total": 3,
+      "open": [
+        {
+          "id": "TXT-018",
+          "gate": "blocked",
+          "note": "Hash routes, reload, back/forward tested under /textus/ locally. Never exercised on the real Pages origin.",
+          "next": "Owner enables Pages (B-004); then run the live smoke test."
+        },
+        {
+          "id": "TXT-032",
+          "gate": "blocked",
+          "note": "Workflow builds and tests the shell; the deploy step fails because Pages is not enabled.",
+          "next": "Owner: Settings > Pages > Source: GitHub Actions, then re-run 'Deploy public shell to GitHub Pages' (B-004)."
+        },
+        {
+          "id": "TXT-044",
+          "gate": "blocked",
+          "note": "One ASP.NET Core process, no database. No approved host exists for it.",
+          "next": "Owner chooses a host (B-001)."
+        }
+      ],
+      "checks": [
+        "deployment"
+      ]
+    },
+    {
+      "id": "usability",
+      "title": "Operational usability",
+      "status": "incomplete",
+      "score": 83,
+      "measured": null,
+      "p0Met": 2,
+      "p0Total": 3,
+      "open": [
+        {
+          "id": "TXT-071",
+          "gate": "unmet",
+          "note": "The report definition can be copied as YAML and reads back unchanged. There is no file download or import from the device, and the round trip is not yet exercised in a browser test.",
+          "next": "Download and import through limen.files v1."
+        }
+      ],
+      "checks": []
+    }
+  ],
   "results": [
     {
       "id": "startup",
+      "category": "performance",
       "title": "Startup and loading",
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
-        "firstContentfulPaintMs": 212,
-        "engineReadyMs": 2406,
-        "coverMs": 2831,
-        "allDocumentsMs": 3513,
-        "uncompressedCoverMs": 5419,
-        "highLatencyCoverMs": 2330,
-        "unthrottledEngineMs": 465,
+        "firstContentfulPaintMs": 248,
+        "engineReadyMs": 2465,
+        "coverMs": 2925,
+        "allDocumentsMs": 3615,
+        "uncompressedCoverMs": 5798,
+        "highLatencyCoverMs": 2495,
+        "unthrottledEngineMs": 619,
         "startupPlaceholderShown": true
       },
       "findings": [],
-      "ms": 14252,
+      "ms": 15167,
       "score": 100
     },
     {
       "id": "payload",
+      "category": "performance",
       "title": "Payload",
       "description": "Bytes the site itself serves for a cold report open, raw and gzip-estimated (GitHub Pages compresses text), and the largest files.",
       "metrics": {
         "requests": 61,
-        "rawKiB": 5754,
-        "gzipKiB": 2336,
-        "frameworkGzipKiB": 2092,
+        "rawKiB": 5848,
+        "gzipKiB": 2377,
+        "frameworkGzipKiB": 2132,
         "cssGzipKiB": 91,
         "fontGzipKiB": 110,
         "largest": [
-          "_framework/dotnet.native.5ljpe9yevl.wasm 487 KiB gz",
-          "_framework/System.Private.CoreLib.2oqly5n69n.wasm 461 KiB gz",
+          "_framework/dotnet.native.ne8ry7lqd5.wasm 487 KiB gz",
+          "_framework/System.Private.CoreLib.c66ix3ks8g.wasm 478 KiB gz",
           "_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz",
-          "_framework/FSharp.Core.u7k3oli3o9.wasm 145 KiB gz",
-          "_framework/Textus.Core.53d2r8ann0.wasm 126 KiB gz",
+          "_framework/FSharp.Core.2ypmu03z8c.wasm 148 KiB gz",
+          "_framework/Textus.Core.pq5y1cs8yh.wasm 143 KiB gz",
           "_framework/System.Text.RegularExpressions.c16m0qhm7l.wasm 116 KiB gz"
         ]
       },
@@ -55,11 +293,12 @@
           "message": "61 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1456,
+      "ms": 1618,
       "score": 100
     },
     {
       "id": "network",
+      "category": "performance",
       "title": "GitHub request budget",
       "description": "Requests to GitHub for opening a report, moving between views and refreshing. Unauthenticated readers get 60 API calls an hour, so API calls are the scarce resource.",
       "metrics": {
@@ -84,11 +323,12 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3086,
+      "ms": 3559,
       "score": 100
     },
     {
       "id": "accessibility",
+      "category": "accessibility",
       "title": "Accessibility (axe, WCAG 2.2 AA)",
       "description": "axe-core with WCAG 2.0–2.2 A/AA rules on every view, plus best practices reported as warnings.",
       "metrics": {
@@ -97,11 +337,12 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 18256,
+      "ms": 21855,
       "score": 100
     },
     {
       "id": "layout",
+      "category": "visual",
       "title": "Responsive layout",
       "description": "Horizontal overflow and elements wider than the viewport at five widths, and WCAG 2.2 target size (24×24 CSS px) on touch widths.",
       "metrics": {
@@ -110,70 +351,110 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 21749,
+      "ms": 23149,
       "score": 100
     },
     {
       "id": "navigation",
+      "category": "performance",
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 32,
-        "documentSwitchMaxMs": 37,
-        "combinedSwitchMs": 50,
+        "documentSwitchP50Ms": 33,
+        "documentSwitchMaxMs": 44,
+        "combinedSwitchMs": 73,
         "samples": [
+          44,
+          25,
           37,
-          23,
-          31,
-          32,
           33,
-          29
+          23,
+          25
         ]
       },
       "findings": [],
-      "ms": 1486,
+      "ms": 2053,
       "score": 100
     },
     {
       "id": "scale",
+      "category": "performance",
       "title": "Scale (60 documents)",
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 982,
-        "allDocumentsMs": 3368,
-        "documentSwitchMedianMs": 40,
+        "coverMs": 1352,
+        "allDocumentsMs": 4629,
+        "documentSwitchMedianMs": 55,
         "documentSwitchSamples": [
-          52,
-          40,
-          37,
-          36
+          65,
+          53,
+          55,
+          52
         ],
-        "combinedViewMs": 734,
-        "combinedDomNodes": 14786,
-        "combinedToDocumentMs": 48,
+        "combinedViewMs": 1007,
+        "combinedDomNodes": 14789,
+        "combinedToDocumentMs": 66,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 4380,
+      "ms": 5987,
+      "score": 100
+    },
+    {
+      "id": "search",
+      "category": "functional",
+      "title": "Full-text search",
+      "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
+      "metrics": {
+        "allDocumentsSearchedMs": 1194,
+        "queryMs": 66,
+        "hits": 3,
+        "highlighted": 3,
+        "landedOnMatchingDocument": true,
+        "localStorageKeys": 0,
+        "sessionStorageKeys": 0
+      },
+      "findings": [],
+      "ms": 1405,
       "score": 100
     },
     {
       "id": "integrity",
+      "category": "fidelity",
       "title": "Content integrity",
       "description": "In the combined view: unique ids, every in-page link has a target, images have text alternatives, new-window links are isolated, and the projection stays semantic (no inline styles).",
       "metrics": {
         "elementsWithIds": 48,
         "inPageLinks": 1,
-        "routeLinks": 60,
+        "routeLinks": 62,
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 1570,
+      "ms": 1854,
+      "score": 100
+    },
+    {
+      "id": "fidelity",
+      "category": "fidelity",
+      "title": "Document fidelity (ordinary Markdown)",
+      "description": "Nine documents that were not written for Textus (research notes, a clinical-style summary, API reference, legal summary, long table, Unicode names, legacy formatting), shown as one combined report. Every word of five letters or more in the Markdown sources must appear in the rendered report; every document must appear once; ids must be unique.",
+      "metrics": {
+        "documents": 9,
+        "sectionsRendered": 9,
+        "sourceWordsChecked": 1033,
+        "wordsMissing": 0,
+        "duplicateIds": 0,
+        "brokenImages": 0,
+        "tableRows": 89
+      },
+      "findings": [],
+      "ms": 2268,
       "score": 100
     },
     {
       "id": "hygiene",
+      "category": "security",
       "title": "Runtime hygiene",
       "description": "Console errors and warnings, uncaught exceptions, Content-Security-Policy violations and failed requests across every view.",
       "metrics": {
@@ -184,11 +465,12 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 6873,
+      "ms": 7238,
       "score": 100
     },
     {
       "id": "print",
+      "category": "print",
       "title": "Print (Folio)",
       "description": "Formal print of the incomplete fixture report must be blocked. The Findings document printed to PDF by Chromium: interface chrome hidden, no text past the page margins (measured in the PDF with pdftotext), page count and time to produce.",
       "metrics": {
@@ -197,9 +479,27 @@
         "pageSizePt": "612×792",
         "leftMarginPt": 50,
         "rightMarginPt": 50,
-        "pdfKiB": 304,
-        "pdfMs": 47,
+        "pdfKiB": 306,
+        "pdfMs": 49,
         "visibleChromeElements": 0
+      },
+      "findings": [],
+      "ms": 2555,
+      "score": 100
+    },
+    {
+      "id": "complete-print",
+      "category": "print",
+      "title": "Print of a complete report",
+      "description": "The complete nine-document report printed to PDF by Chromium and read back with pdftotext: every document present once and in order, cover, contents, source register and page numbering present, nothing within 0.25 in of the page edge.",
+      "metrics": {
+        "documents": 9,
+        "pdfPages": 19,
+        "pdfKiB": 293,
+        "pdfMs": 160,
+        "documentsMissing": 0,
+        "inOrder": true,
+        "blankPages": 0
       },
       "findings": [],
       "ms": 2162,
@@ -207,6 +507,7 @@
     },
     {
       "id": "keyboard",
+      "category": "accessibility",
       "title": "Keyboard",
       "description": "The first Tab reaches a skip link that moves focus to the main content, and focus is visible.",
       "metrics": {
@@ -215,11 +516,12 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1607,
+      "ms": 1849,
       "score": 100
     },
     {
       "id": "brand",
+      "category": "visual",
       "title": "Brand hygiene (static)",
       "description": "Textus CSS uses Forma/Folio tokens, not literal colours or font names, so a brand change needs no CSS change. F# view code emits no inline styles.",
       "metrics": {
@@ -230,6 +532,53 @@
       "findings": [],
       "ms": 2,
       "score": 100
+    },
+    {
+      "id": "deployment",
+      "category": "deployment",
+      "title": "Live public deployment",
+      "description": "Whether the public shell is actually being served at https://kemiller2002.github.io/textus/. This check reads the live address; it does not deploy anything. If the address cannot be reached from where the evaluation runs, the result is recorded as not verified rather than as a pass.",
+      "metrics": {
+        "url": "https://kemiller2002.github.io/textus/",
+        "httpStatus": 404,
+        "servesTextusShell": false
+      },
+      "findings": [
+        {
+          "severity": "blocked",
+          "message": "The public shell is not deployed: the Pages address returns 404. The owner must enable GitHub Pages (Settings > Pages > Source: GitHub Actions) and re-run the deploy workflow (B-004)."
+        }
+      ],
+      "ms": 334,
+      "score": 100
     }
-  ]
+  ],
+  "readiness": {
+    "ready": false,
+    "verdict": "NOT READY FOR PRODUCTION",
+    "p0Met": 50,
+    "p0Total": 67,
+    "unmet": [
+      "TXT-004",
+      "TXT-009",
+      "TXT-020",
+      "TXT-029",
+      "TXT-037",
+      "TXT-038",
+      "TXT-071"
+    ],
+    "blocked": [
+      "TXT-002",
+      "TXT-018",
+      "TXT-032",
+      "TXT-033",
+      "TXT-044",
+      "TXT-045",
+      "TXT-059",
+      "TXT-064",
+      "TXT-067",
+      "TXT-072"
+    ],
+    "allChecksRun": true
+  }
 }

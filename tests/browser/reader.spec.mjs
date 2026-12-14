@@ -248,8 +248,8 @@ test("repository selection works without a terminal (phone)", async ({ browser, 
   await github.install(context);
   const page = await context.newPage();
   await page.goto(site + "#/");
-  await page.getByLabel("Repository address").fill(`https://github.com/kemiller2002/textus/tree/main/${FIXTURE_ROOT}`);
-  await page.getByRole("button", { name: "Find documents" }).first().click();
+  await page.getByLabel("Repository or directory address").fill(`https://github.com/kemiller2002/textus/tree/main/${FIXTURE_ROOT}`);
+  await page.getByRole("button", { name: "Choose documents" }).first().click();
   await page.getByLabel("chronology.md").check();
   await page.getByLabel("summary.md", { exact: true }).check();
   await page.getByLabel("Report title").fill("Two documents");

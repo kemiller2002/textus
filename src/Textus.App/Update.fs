@@ -19,7 +19,8 @@ let maxInFlight = 4
 let gitHubOf (source: Source) =
     match source with
     | Source.GitHubConfig (o, r, gitRef, _)
-    | Source.GitHubSelection (o, r, gitRef, _, _, _, _) -> Some(o, r, gitRef)
+    | Source.GitHubSelection (o, r, gitRef, _, _, _, _)
+    | Source.GitHubDirectory (o, r, gitRef, _, _, _, _) -> Some(o, r, gitRef)
     | Source.Protected _ -> None
 
 let isProtected =
@@ -98,7 +99,8 @@ let newSession (model: Model) (source: Source) now =
 
     match source with
     | Source.GitHubConfig (_, _, gitRef, _)
-    | Source.GitHubSelection (_, _, gitRef, _, _, _, _) when isCommitSha gitRef ->
+    | Source.GitHubSelection (_, _, gitRef, _, _, _, _)
+    | Source.GitHubDirectory (_, _, gitRef, _, _, _, _) when isCommitSha gitRef ->
         // An immutable reference needs no resolution.
         { session with Sha = Remote.Ready gitRef }, model, []
     | _ ->
@@ -114,6 +116,23 @@ let private afterSha (model: Model) (session: Session) =
     | Source.GitHubSelection (o, r, gitRef, root, files, title, brand), Remote.Ready _ when session.Config = Remote.Idle ->
         let config = adhoc { Owner = o; Repository = r; Ref = gitRef; Root = root } title files brand
         { session with Config = Remote.Ready(Ok config, []) }, model, []
+    | Source.GitHubDirectory (o, r, _, root, _, _, _), Remote.Ready sha when session.Listing = Remote.Idle ->
+        // A directory has no configuration to fetch: its listing comes first
+        // and the report is derived from it (see `afterListing`).
+        let model, effect = request model (Purpose.Listing session.Generation) (GitHub.treeRequest o r sha root) false
+        { session with Listing = Remote.Pending }, model, [ effect ]
+    | _ -> session, model, []
+
+/// After a directory's listing: derive its report (TXT-069). The same
+/// derivation runs on every refresh, so files added to or removed from the
+/// directory join or leave the report with the new revision (TXT-073).
+let private afterListing (model: Model) (session: Session) =
+    match session.Source, session.Listing with
+    | Source.GitHubDirectory (o, r, gitRef, root, brand, title, recursive), Remote.Ready listing when session.Config = Remote.Idle ->
+        let depth = if recursive then Discovery.Depth.Recursive else Discovery.Depth.TopLevel
+        let outcome = Discovery.configure { Owner = o; Repository = r; Ref = gitRef; Root = root } title brand depth listing
+        { session with Config = Remote.Ready outcome }, model, []
+    | Source.GitHubDirectory _, Remote.Failed failure when session.Config = Remote.Idle -> { session with Config = Remote.Failed failure }, model, []
     | _ -> session, model, []
 
 /// After the configuration: fetch the source listing at the effective revision.
@@ -132,8 +151,9 @@ let private afterConfig (model: Model) (session: Session) =
 
 let private advance model session =
     let session, model, e1 = afterSha model session
-    let session, model, e2 = afterConfig model session
-    session, model, e1 @ e2
+    let session, model, e2 = afterListing model session
+    let session, model, e3 = afterConfig model session
+    session, model, e1 @ e2 @ e3
 
 let cacheKey (session: Session) (config: ReportConfig) (entry: DocumentEntry) =
     match isProtected session.Source, config.Source with
@@ -370,6 +390,24 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
                     let session, model, effects = advance model { session with Sha = Remote.Ready sha }
                     updateSession model generation (fun _ -> session), effects
                 | Error failure -> updateSession model generation (fun s -> { s with Sha = Remote.Failed failure }), []
+            | Source.GitHubDirectory (o, r, gitRef, root, brand, title, recursive), Error FetchFailure.NotFound when root <> "" && model.Session |> Option.exists (fun s -> s.Generation = generation) ->
+                // A pasted address ".../tree/feature/x/docs" does not say where
+                // the branch name ends. When the reference is unknown, its
+                // next path segment may belong to it: try that, one segment at
+                // a time, until the reference resolves or the path runs out.
+                let head, rest =
+                    match root.IndexOf '/' with
+                    | -1 -> root, ""
+                    | i -> root.Substring(0, i), root.Substring(i + 1)
+
+                let source = Source.GitHubDirectory(o, r, $"{gitRef}/{head}", rest, brand, title, recursive)
+
+                let view =
+                    match model.Route with
+                    | Route.Route.Report (_, view) -> view
+                    | _ -> View.Cover
+
+                model, [ Effect.Navigate(true, currentUrl model (Route.Route.Report(source, view))) ]
             | _, Error failure -> updateSession model generation (fun s -> { s with Sha = Remote.Failed failure }), []
     | Purpose.Config generation ->
         match sessionByGeneration model generation with
@@ -394,9 +432,9 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
                     | Error f -> Remote.Failed f
                 | Error failure -> Remote.Failed failure
 
-            let session = { session with Listing = listing }
+            let session, model, effects = advance model { session with Listing = listing }
             let session = if model.Session |> Option.exists (fun s -> s.Generation = generation) then seedDocuments model session else session
-            updateSession model generation (fun _ -> session), []
+            updateSession model generation (fun _ -> session), effects
     | Purpose.Document (generation, id, repoPath) ->
         match model.Session with
         | Some session when session.Generation = generation ->
@@ -536,12 +574,39 @@ let private activate (model: Model) name (key: string) (value: string option) (f
         let input = fields.TryFind "repo" |> Option.defaultValue ""
         let gitRef = fields.TryFind "ref" |> Option.map _.Trim() |> Option.filter ((<>) "")
 
+        let brand = fields.TryFind "brand" |> Option.filter (fun v -> Brand.registry |> List.exists (fun r -> r.Id = v)) |> Option.defaultValue Brand.textus.Id
+
         match GitHub.parseLocation input with
         | Ok location ->
+            // Opening an address opens everything in it: a directory becomes
+            // a report of all its Markdown documents, a single file a report
+            // of that file. Nobody is asked to tick files one by one.
             let gitRef = gitRef |> Option.orElse location.Ref
-            let route = Route.Route.Select(location.Owner, location.Repository, gitRef, location.Path)
-            { model with HomeError = None; HomeInput = input; HomeRef = gitRef |> Option.defaultValue "" }, navigate model route
+            let reference = gitRef |> Option.defaultValue Route.defaultRef
+            let path = location.Path |> Option.defaultValue ""
+
+            let source =
+                if Discovery.isMarkdown path then
+                    let root, file =
+                        match path.LastIndexOf '/' with
+                        | -1 -> "", path
+                        | i -> path.Substring(0, i), path.Substring(i + 1)
+
+                    Source.GitHubSelection(location.Owner, location.Repository, reference, root, [ file ], file, brand)
+                else
+                    Source.GitHubDirectory(location.Owner, location.Repository, reference, path, brand, None, true)
+
+            { model with HomeError = None; HomeInput = input; HomeRef = gitRef |> Option.defaultValue "" }, navigate model (Route.Route.Report(source, View.Cover))
         | Error message -> { model with HomeError = Some message; HomeInput = input }, []
+    | "home-repo" -> { model with HomeInput = value |> Option.defaultValue model.HomeInput }, []
+    | "home-ref" -> { model with HomeRef = value |> Option.defaultValue model.HomeRef }, []
+    | "home-choose" ->
+        // The curated route: pick and order individual documents.
+        match GitHub.parseLocation model.HomeInput with
+        | Ok location ->
+            let gitRef = Some(model.HomeRef.Trim()) |> Option.filter ((<>) "") |> Option.orElse location.Ref
+            { model with HomeError = None }, navigate model (Route.Route.Select(location.Owner, location.Repository, gitRef, location.Path))
+        | Error message -> { model with HomeError = Some message }, []
     | "select-toggle" ->
         { model with Browse = model.Browse |> Option.map (fun b -> { b with Selected = toggle key b.Selected }) }, []
     | "select-up" -> { model with Browse = model.Browse |> Option.map (fun b -> { b with Selected = move -1 key b.Selected }) }, []

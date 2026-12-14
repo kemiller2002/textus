@@ -12,6 +12,7 @@
     <Compile Include="ReportConfig.fs" />
     <Compile Include="Brand.fs" />
     <Compile Include="Provider.fs" />
+    <Compile Include="Discovery.fs" />
     <Compile Include="Composition.fs" />
     <Compile Include="Validation.fs" />
     <Compile Include="Search.fs" />

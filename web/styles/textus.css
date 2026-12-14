@@ -715,8 +715,10 @@
    out results as a reading list, not a dashboard. Token-driven only. */
 @layer textus {
   .tx-search__form { max-inline-size: 40rem; margin-block: var(--forma-space-4); }
-  .tx-search__form .forma-search__control { display: flex; flex-wrap: wrap; gap: var(--forma-space-2); }
-  .tx-search__form input[type="search"] { flex: 1 1 14rem; min-inline-size: 0; min-block-size: 2.75rem; }
+  /* Layout of the field and its button is Forma's own search pattern
+     (joined on wide screens, stacked on narrow ones); only the touch
+     target height is set here. */
+  .tx-search__form input[type="search"] { min-inline-size: 0; min-block-size: 2.75rem; }
   .tx-search__form button { min-block-size: 2.75rem; }
   .tx-search__hint, .tx-search__coverage { color: var(--forma-color-text-secondary); max-inline-size: 40rem; }
   .tx-search__coverage p { margin: 0; }
@@ -733,4 +735,9 @@
   .tx-search__document { color: var(--forma-color-text-secondary); font-size: var(--forma-type-size-small, var(--forma-primitive-font-size-sm)); }
   .tx-search__snippet { margin: var(--forma-space-1) 0 0; overflow-wrap: anywhere; }
   .tx-search__snippet mark { background: var(--forma-color-surface-secondary); color: inherit; font-weight: var(--forma-type-weight-strong, 600); padding-inline: 0.1em; }
+}
+
+@layer textus {
+  /* Home: the two ways to open an address sit side by side and wrap on a phone. */
+  .tx-home-actions { display: flex; flex-wrap: wrap; gap: var(--forma-space-2); }
 }

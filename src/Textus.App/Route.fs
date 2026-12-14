@@ -6,6 +6,10 @@
 ///   #/select?repo=o/r&ref=main&path=dir        choose files from a repository
 ///   #/report?gh=o/r&ref=main&config=p.yaml&... a configured report
 ///   #/report?gh=o/r&ref=main&root=d&file=a.md&file=b.md&title=..&brand=..
+///   #/report?gh=o/r&dir=docs/case&brand=..     every Markdown document of a directory
+///                                              (dir=. is the repository root; ref
+///                                              defaults to the default branch;
+///                                              depth=top leaves subdirectories out)
 ///   #/private/<report-id>?...                  a protected report (server)
 ///
 /// Report view parameters: view=cover|doc|combined|print|status|search,
@@ -19,7 +23,13 @@ open System
 type Source =
     | GitHubConfig of owner: string * repository: string * gitRef: string * configPath: string
     | GitHubSelection of owner: string * repository: string * gitRef: string * root: string * files: string list * title: string * brand: string
+    /// A directory of Markdown published as it is, with no configuration
+    /// file (TXT-068). `title` overrides the generated one.
+    | GitHubDirectory of owner: string * repository: string * gitRef: string * root: string * brand: string * title: string option * recursive: bool
     | Protected of reportId: string
+
+/// The reference that names a repository's default branch, whatever it is called.
+let defaultRef = "HEAD"
 
 [<RequireQualifiedAccess>]
 type PrintScope =
@@ -117,13 +127,17 @@ let parse (hash: string) : Route =
             | Some (owner, repository) ->
                 let gitRef = one "ref" q |> Option.defaultValue "main"
 
-                match one "config" q, many "file" q with
-                | Some config, _ -> Route.Report(Source.GitHubConfig(owner, repository, gitRef, config), viewOf q)
-                | None, (_ :: _ as files) ->
+                match one "config" q, many "file" q, one "dir" q with
+                | Some config, _, _ -> Route.Report(Source.GitHubConfig(owner, repository, gitRef, config), viewOf q)
+                | None, [], Some directory ->
+                    let root = if directory = "." then "" else directory.Trim('/')
+                    let source = Source.GitHubDirectory(owner, repository, one "ref" q |> Option.defaultValue defaultRef, root, one "brand" q |> Option.defaultValue "textus", one "title" q, one "depth" q <> Some "top")
+                    Route.Report(source, viewOf q)
+                | None, (_ :: _ as files), _ ->
                     let title = one "title" q |> Option.defaultValue $"{repository} documents"
                     let brand = one "brand" q |> Option.defaultValue "textus"
                     Route.Report(Source.GitHubSelection(owner, repository, gitRef, one "root" q |> Option.defaultValue "", files, title, brand), viewOf q)
-                | None, [] -> Route.Select(owner, repository, Some gitRef, None)
+                | None, [], None -> Route.Select(owner, repository, Some gitRef, None)
         | [ "private"; id ] when Text.RegularExpressions.Regex.IsMatch(id, "^[a-z0-9][a-z0-9-]{0,63}$") -> Route.Report(Source.Protected id, viewOf q)
         | _ -> Route.Unknown h
 
@@ -151,6 +165,12 @@ let sourceParams =
         @ (if root = "" then [] else [ "root", root ])
         @ (files |> List.map (fun f -> "file", f))
         @ [ "title", title; "brand", brand ]
+    | Source.GitHubDirectory (owner, repository, gitRef, root, brand, title, recursive) ->
+        [ "gh", $"{owner}/{repository}" ]
+        @ (if gitRef = defaultRef then [] else [ "ref", gitRef ])
+        @ [ "dir", (if root = "" then "." else root); "brand", brand ]
+        @ (title |> Option.map (fun t -> "title", t) |> Option.toList)
+        @ (if recursive then [] else [ "depth", "top" ])
     | Source.Protected _ -> []
 
 /// Canonical hash for a route (leading '#').

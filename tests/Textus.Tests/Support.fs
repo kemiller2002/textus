@@ -118,7 +118,8 @@ module FakeGitHub =
         elif url.StartsWith(api + "commits/") then
             let reference = Uri.UnescapeDataString(url.Substring((api + "commits/").Length))
 
-            if reference = gh.Ref then HttpAnswer.Response(200L, gh.Head, Map.empty)
+            // HEAD names the default branch, as it does on GitHub.
+            if reference = gh.Ref || reference = "HEAD" then HttpAnswer.Response(200L, gh.Head, Map.empty)
             elif gh.Commits.ContainsKey reference then HttpAnswer.Response(200L, reference, Map.empty)
             else notFound
         elif url.StartsWith(api + "git/trees/") then

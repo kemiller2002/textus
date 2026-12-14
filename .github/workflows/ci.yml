@@ -32,6 +32,8 @@ jobs:
         run: |
           npm ci
           ./tools/fetch-dotnet-deps.sh
+      - name: The register a person reads matches the one the evaluation uses
+        run: node tools/register.mjs --check
       - name: Unit, integration and scenario tests (F#)
         run: dotnet test tests/Textus.Tests --nologo
       - name: Protected server tests
@@ -62,5 +64,7 @@ jobs:
           path: |
             docs/evidence/screenshots
             docs/evidence/evaluation
+            docs/evidence/print
+            docs/evidence/performance
             test-results
           if-no-files-found: ignore

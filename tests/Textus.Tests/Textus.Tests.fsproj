@@ -15,6 +15,7 @@
     <Compile Include="RouteTests.fs" />
     <Compile Include="SearchTests.fs" />
     <Compile Include="IngestionTests.fs" />
+    <Compile Include="DiscoveryTests.fs" />
     <Compile Include="EngineScenarioTests.fs" />
     <Compile Include="LimenBridgeTests.fs" />
   </ItemGroup>

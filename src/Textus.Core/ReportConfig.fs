@@ -619,6 +619,21 @@ let toYaml (config: ReportConfig) : string =
     |> String.concat "\n"
     |> fun text -> text + "\n"
 
+/// Builds the configuration of a report discovered from a directory (no
+/// configuration file). `paths` are already in report order. Every identity
+/// comes from the full relative path, so adding or removing one file never
+/// changes the address of another (TXT-071).
+let directory (source: GitHubSource) (title: string) (description: string) (paths: string list) (brand: string) =
+    let entries =
+        paths
+        |> List.map (fun p -> { Id = derivePathId p; Path = p; Title = None; Include = true; Required = true })
+        |> uniqueOccurrences
+        |> fst
+
+    { adhoc source title [] brand with
+        Description = Some description
+        Documents = entries }
+
 /// The documents that appear in the report, in authoritative order.
 let included (config: ReportConfig) =
     config.Documents |> List.filter _.Include
