@@ -740,7 +740,19 @@ let private statusView (ctx: ReportCtx) =
               [ el "h2" [] [ text "Snapshot manifest" ]
                 el "p" [] [ text "Records the exact sources, revision, configuration and versions behind this view. It does not claim more than the recorded identities support." ]
                 button "copy-snapshot" "" "" [ attr "data-forma-variant" "secondary" ] "Copy manifest"
-                el "pre" [ cls "tx-manifest"; attr "tabindex" "0"; attr "aria-label" "Snapshot manifest" ] [ el "code" [] [ text (snapshotText ctx.Model |> Option.defaultValue "") ] ] ] ]
+                el "pre" [ cls "tx-manifest"; attr "tabindex" "0"; attr "aria-label" "Snapshot manifest" ] [ el "code" [] [ text (snapshotText ctx.Model |> Option.defaultValue "") ] ] ]
+          el
+              "section"
+              [ cls "tx-status-group"; attr "id" "tx-configuration" ]
+              [ el "h2" [] [ text "Keep this report" ]
+                el
+                    "p"
+                    []
+                    [ text "This is the complete definition of the report: its documents, their order, titles, brand and print settings. To keep it, save this text as a file named " 
+                      el "code" [] [ text "textus.report.yaml" ]
+                      text " beside the documents in the repository; anyone can then open the report from that file, and it follows the documents as they change. It holds no passwords or tokens." ]
+                button "copy-configuration" "" "" [ attr "data-forma-variant" "secondary" ] "Copy configuration"
+                el "pre" [ cls "tx-manifest tx-configuration"; attr "tabindex" "0"; attr "aria-label" "Report configuration" ] [ el "code" [] [ text (configurationText ctx.Model |> Option.defaultValue "") ] ] ] ]
         []
 
 // ---------------------------------------------------------------------------

@@ -140,7 +140,8 @@ type HeadingEntry =
       Text: string }
 
 /// A parsed source document. Title is the source's own: front matter
-/// `title`, else the first level-1 heading. None when the source has neither.
+/// `title`, else the heading the document opens with (any level), else the
+/// first level-1 heading. None when the source has none of these.
 type Document =
     { Identity: DocumentIdentity
       SourceTitle: string option

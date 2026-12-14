@@ -529,6 +529,96 @@ let adhoc (source: GitHubSource) (title: string) (paths: string list) (brand: st
           CacheDurationSeconds = defaultRefreshSeconds }
       Print = defaultPrint }
 
+/// A YAML double-quoted scalar: every value is quoted, so no title, path or
+/// date is ever reinterpreted as a number, boolean or mapping.
+let private quoted (value: string) =
+    let escape (c: char) =
+        match c with
+        | '\\' -> "\\\\"
+        | '"' -> "\\\""
+        | '\n' -> "\\n"
+        | '\r' -> "\\r"
+        | '\t' -> "\\t"
+        | c when c < ' ' -> $"\\x{int c:X2}"
+        | c -> string c
+
+    "\"" + String.collect escape value + "\""
+
+/// Writes a configuration as the YAML document `parse` reads back to the
+/// same value. This is how a report assembled interactively is kept: the
+/// text is committed beside the documents (or stored anywhere else) and
+/// opened again by path. It never contains credentials; there is no field
+/// that could hold one.
+let toYaml (config: ReportConfig) : string =
+    let optional key (value: string option) = value |> Option.map (fun v -> $"  {key}: {quoted v}") |> Option.toList
+    let flag (value: bool) = if value then "true" else "false"
+
+    let source =
+        match config.Source with
+        | SourceConfig.GitHub g ->
+            [ "source:"
+              "  provider: github"
+              $"  owner: {quoted g.Owner}"
+              $"  repository: {quoted g.Repository}"
+              $"  ref: {quoted g.Ref}" ]
+            @ (if g.Root = "" then [] else [ $"  root: {quoted g.Root}" ])
+        | SourceConfig.Supplied -> [ "source:"; "  provider: supplied" ]
+
+    let document (d: DocumentEntry) =
+        [ $"  - path: {quoted d.Path}"; $"    id: {quoted d.Id}" ]
+        @ (d.Title |> Option.map (fun t -> $"    title: {quoted t}") |> Option.toList)
+        @ (if d.Include then [] else [ "    include: false" ])
+        @ (if d.Required then [] else [ "    required: false" ])
+
+    let asset (a: AssetEntry) =
+        [ $"  - path: {quoted a.Path}" ]
+        @ (a.Title |> Option.map (fun t -> $"    title: {quoted t}") |> Option.toList)
+        @ (if a.Required then [] else [ "    required: false" ])
+
+    let block key (lines: string list) = if lines.IsEmpty then [] else key :: lines
+
+    [ [ $"version: {config.Version}"; "report:"; $"  id: {quoted config.Id}"; $"  title: {quoted config.Title}" ]
+      optional "subtitle" config.Subtitle
+      optional "description" config.Description
+      optional "author" config.Author
+      optional "organization" config.Organization
+      optional "date" config.Date
+      [ $"  brand: {quoted config.Brand}"
+        (match config.Visibility with
+         | Visibility.Public -> "  visibility: public"
+         | Visibility.Private -> "  visibility: private") ]
+      source
+      block "documents:" (config.Documents |> List.collect document)
+      block "assets:" (config.Assets |> List.collect asset)
+      block "assetRoots:" (config.AssetRoots |> List.map (fun r -> $"  - {quoted r}"))
+      [ "presentation:"
+        (match config.Presentation.DefaultView with
+         | ViewKind.Individual -> "  defaultView: individual"
+         | ViewKind.Combined -> "  defaultView: combined")
+        $"  combinedView: {flag config.Presentation.CombinedView}"
+        $"  tableOfContents: {flag config.Presentation.TableOfContents}"
+        $"  sourceReferences: {flag config.Presentation.SourceReferences}"
+        (match config.Presentation.Numbering with
+         | Numbering.Source -> "  numbering: source"
+         | Numbering.Generated -> "  numbering: generated")
+        "refresh:"
+        (match config.Refresh.Policy with
+         | RevisionPolicy.Living -> "  policy: living"
+         | RevisionPolicy.Immutable -> "  policy: immutable")
+        $"  cacheDurationSeconds: {config.Refresh.CacheDurationSeconds}"
+        "print:"
+        $"  enabled: {flag config.Print.Enabled}"
+        $"  coverPage: {flag config.Print.CoverPage}"
+        $"  tableOfContents: {flag config.Print.TableOfContents}"
+        $"  preserveSourceReferences: {flag config.Print.PreserveSourceReferences}"
+        (match config.Print.Incomplete with
+         | IncompletePolicy.Block -> "  incomplete: block"
+         | IncompletePolicy.AllowLabelled -> "  incomplete: allow-labelled")
+        $"  pageSize: {config.Print.PageSize.ToLowerInvariant()}" ] ]
+    |> List.concat
+    |> String.concat "\n"
+    |> fun text -> text + "\n"
+
 /// The documents that appear in the report, in authoritative order.
 let included (config: ReportConfig) =
     config.Documents |> List.filter _.Include

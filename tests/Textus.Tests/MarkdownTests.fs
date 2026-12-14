@@ -22,6 +22,13 @@ let ``title comes from front matter, then first H1`` () =
     Assert.Equal(None, none.SourceTitle)
 
 [<Fact>]
+let ``a document that opens with a lower-level heading is titled by it, not by a later H1`` () =
+    let notes = parseDoc "n.md" "### Reading notes\n\nText.\n\n# A first-level heading that arrives late\n"
+    let afterFrontMatter = parseDoc "m.md" "---\nauthor: x\n---\n## Visit\n\n# Later\n"
+    Assert.Equal(Some "Reading notes", notes.SourceTitle)
+    Assert.Equal(Some "Visit", afterFrontMatter.SourceTitle)
+
+[<Fact>]
 let ``nested and task lists are typed`` () =
     let doc = parseDoc "a.md" "- one\n  - two\n    - three\n\n- [x] done\n- [ ] open\n"
 

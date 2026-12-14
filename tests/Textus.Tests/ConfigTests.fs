@@ -85,3 +85,34 @@ let ``asset roots are read, normalized and validated`` () =
     let escaping, diagnostics = ReportConfig.parse ((fixtureText "textus.report.yaml").Replace("  - exhibits\n", "  - ../outside\n"))
     Assert.True(Result.isError escaping)
     Assert.Contains(diagnostics, fun d -> d.Code = "config-path")
+
+// ---------------------------------------------------------------------------
+// Keeping a report: the configuration written out reads back unchanged.
+
+[<Theory>]
+[<InlineData("examples/helix-note-synthetic/textus.report.yaml")>]
+[<InlineData("examples/helix-note-synthetic/textus.report.harbor.yaml")>]
+[<InlineData("examples/ordinary-markdown-synthetic/textus.report.yaml")>]
+let ``a configuration written as YAML reads back to the same report`` (path: string) =
+    let original = ok (System.IO.File.ReadAllText(System.IO.Path.Combine(repoRoot, path)))
+    let written = toYaml original
+    let reread, diagnostics = ReportConfig.parse written
+    Assert.Empty diagnostics
+    Assert.Equal(Ok original, reread)
+
+[<Fact>]
+let ``a report assembled interactively survives being written and read, whatever its titles contain`` () =
+    let source = { Owner = "o"; Repository = "r"; Ref = "main"; Root = "" }
+    let title = "Lot 14: \"damp\" #1 - yes: no\\maybe\tend"
+    let original = adhoc source title [ "a/notes.md"; "b/notes.md"; "Überlieferung – 1887.md"; "true.md"; "2024.md" ] "example-harbor"
+    let written = toYaml original
+    Assert.DoesNotContain("token", written.ToLowerInvariant())
+    let reread, diagnostics = ReportConfig.parse written
+    Assert.Empty diagnostics
+    Assert.Equal(Ok original, reread)
+
+[<Fact>]
+let ``excluded and optional entries keep their flags when written`` () =
+    let original =
+        ok "version: 1\nreport:\n  title: T\n  visibility: private\nsource:\n  provider: github\n  owner: o\n  repository: r\n  ref: main\ndocuments:\n  - path: a.md\n  - path: b.md\n    include: false\n  - path: c.md\n    required: false\nassets:\n  - path: x.png\n    required: false\nprint:\n  incomplete: allow-labelled\n  pageSize: a4\n"
+    Assert.Equal(Ok original, fst (ReportConfig.parse (toYaml original)))

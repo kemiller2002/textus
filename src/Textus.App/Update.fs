@@ -502,6 +502,12 @@ let snapshotText (model: Model) =
     |> Option.bind publicationOf
     |> Option.map (fun p -> Snapshot.manifest versions model.Now p (Validation.summarize p))
 
+/// The report definition as YAML, for keeping a report assembled in the
+/// browser. Only the reader who already has the report sees it; it is never
+/// placed in an address.
+let configurationText (model: Model) =
+    model.Session |> Option.bind publicationOf |> Option.map (fun p -> ReportConfig.toYaml p.Config)
+
 let private activate (model: Model) name (key: string) (value: string option) (fields: Map<string, string>) now : Model * Effect list =
     match name with
     | "home-submit" ->
@@ -566,6 +572,10 @@ let private activate (model: Model) name (key: string) (value: string option) (f
     | "copy-snapshot" ->
         match snapshotText model with
         | Some text -> { model with Notice = Some "Snapshot manifest copied to the clipboard." }, [ Effect.Copy text ]
+        | None -> model, []
+    | "copy-configuration" ->
+        match configurationText model with
+        | Some text -> { model with Notice = Some "Report configuration copied to the clipboard." }, [ Effect.Copy text ]
         | None -> model, []
     | "search-submit" ->
         match model.Route with

@@ -403,7 +403,14 @@ let parse (root: string) (identity: DocumentIdentity) (source: string) : Documen
                 frontMatter
                 |> Option.bind (fun fm -> Yaml.field "title" fm.Fields)
                 |> Option.bind Yaml.scalar
-                |> Option.orElse (headings |> List.tryFind (fun h -> h.Level = 1) |> Option.map _.Text)
+                |> Option.orElse (
+                    // A document that opens with a heading is titled by it,
+                    // whatever its level: ordinary notes often start at "##".
+                    // Otherwise the first level-1 heading is the title.
+                    match blocks |> List.tryHead |> Option.map _.Block, headings with
+                    | Some (Block.Heading _), opening :: _ -> Some opening.Text
+                    | _ -> headings |> List.tryFind (fun h -> h.Level = 1) |> Option.map _.Text
+                )
 
             { empty with
                 SourceTitle = title

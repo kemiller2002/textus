@@ -1,0 +1,653 @@
+{
+ "note": "Source of truth for requirement status. gate: met = acceptance evidence exists in CI; unmet = work outstanding in this repository; blocked = needs an owner action or an upstream release; n/a = not required for the initial release (P1). tools/evaluate.mjs reads this file.",
+ "categories": [
+  {
+   "id": "functional",
+   "title": "Functional completeness"
+  },
+  {
+   "id": "fidelity",
+   "title": "Document fidelity"
+  },
+  {
+   "id": "visual",
+   "title": "Visual presentation"
+  },
+  {
+   "id": "print",
+   "title": "Print quality"
+  },
+  {
+   "id": "performance",
+   "title": "Runtime performance"
+  },
+  {
+   "id": "accessibility",
+   "title": "Accessibility"
+  },
+  {
+   "id": "security",
+   "title": "Security"
+  },
+  {
+   "id": "deployment",
+   "title": "Deployment readiness"
+  },
+  {
+   "id": "usability",
+   "title": "Operational usability"
+  }
+ ],
+ "requirements": [
+  {
+   "id": "TXT-001",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Read-only GitHub provider; GET only."
+  },
+  {
+   "id": "TXT-002",
+   "priority": "P0",
+   "category": "security",
+   "status": "partial",
+   "gate": "blocked",
+   "note": "Public repositories work. Private repositories: server tested, but the browser cannot sign in (B-007) and nothing is hosted (B-001, B-002).",
+   "next": "Wire Fides.Client into the shell; owner provides host and GitHub App."
+  },
+  {
+   "id": "TXT-003",
+   "priority": "P0",
+   "category": "functional",
+   "status": "tested",
+   "gate": "met",
+   "note": "Owner, repository, ref, root, or individual files through the picker."
+  },
+  {
+   "id": "TXT-004",
+   "priority": "P0",
+   "category": "functional",
+   "status": "partial",
+   "gate": "unmet",
+   "note": "Recursive discovery and truncated-tree honesty are tested. Glob include/exclude filters do not exist; filtering is per document.",
+   "next": "Add include/exclude globs to the configuration, or revise the requirement."
+  },
+  {
+   "id": "TXT-005",
+   "priority": "P1",
+   "category": "functional",
+   "status": "planned",
+   "gate": "n/a",
+   "note": "One source per report."
+  },
+  {
+   "id": "TXT-006",
+   "priority": "P1",
+   "category": "functional",
+   "status": "partial",
+   "gate": "n/a",
+   "note": "Supplied-content provider exists in Core (digest-identified); the shell has no local-file picker and the app's supplied branch is a stub.",
+   "next": "Local multi-file selection through limen.files v1."
+  },
+  {
+   "id": "TXT-007",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Runtime rendering; startup, progress and failure states."
+  },
+  {
+   "id": "TXT-008",
+   "priority": "P0",
+   "category": "performance",
+   "status": "tested",
+   "gate": "met",
+   "note": "Tree first, bodies on demand, at most four in flight, current view first."
+  },
+  {
+   "id": "TXT-009",
+   "priority": "P0",
+   "category": "performance",
+   "status": "partial",
+   "gate": "unmet",
+   "note": "Cache by blob and parser version works. cacheDurationSeconds is parsed but nothing revalidates on navigation after the TTL; only manual refresh does.",
+   "next": "Revalidate the ref on navigation once the TTL has elapsed."
+  },
+  {
+   "id": "TXT-010",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "tested",
+   "gate": "met",
+   "note": "CommonMark, GFM, bounded front matter; ordinary-Markdown corpus added."
+  },
+  {
+   "id": "TXT-011",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "tested",
+   "gate": "met",
+   "note": "Relative links, anchors, assets, percent-encoding, traversal rejection."
+  },
+  {
+   "id": "TXT-012",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "tested",
+   "gate": "met",
+   "note": "Typed model; no source word lost across the ordinary corpus."
+  },
+  {
+   "id": "TXT-013",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "verified",
+   "gate": "met",
+   "note": "Failures isolated per document with source identity."
+  },
+  {
+   "id": "TXT-014",
+   "priority": "P1",
+   "category": "fidelity",
+   "status": "partial",
+   "gate": "n/a",
+   "note": "Mermaid and math shown as source, not rendered."
+  },
+  {
+   "id": "TXT-015",
+   "priority": "P0",
+   "category": "visual",
+   "status": "verified",
+   "gate": "met",
+   "note": "Forma 1.6.0 consumed from the release; tokens only."
+  },
+  {
+   "id": "TXT-016",
+   "priority": "P0",
+   "category": "functional",
+   "status": "tested",
+   "gate": "met",
+   "note": "Navigation follows the configured order."
+  },
+  {
+   "id": "TXT-017",
+   "priority": "P0",
+   "category": "functional",
+   "status": "tested",
+   "gate": "met",
+   "note": "Per-document outline and stable anchors."
+  },
+  {
+   "id": "TXT-018",
+   "priority": "P0",
+   "category": "deployment",
+   "status": "tested",
+   "gate": "blocked",
+   "note": "Hash routes, reload, back/forward tested under /textus/ locally. Never exercised on the real Pages origin.",
+   "next": "Owner enables Pages (B-004); then run the live smoke test."
+  },
+  {
+   "id": "TXT-019",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "In-browser full-text search: titles, headings, body, footnotes; snippets, highlights, coverage, bounded; no index leaves memory."
+  },
+  {
+   "id": "TXT-020",
+   "priority": "P0",
+   "category": "accessibility",
+   "status": "partial",
+   "gate": "unmet",
+   "note": "Automated axe and keyboard tests pass. No manual screen-reader or VoiceOver pass has been recorded, which WCAG 2.2 AA conformance requires.",
+   "next": "Manual assistive-technology review on a real device."
+  },
+  {
+   "id": "TXT-021",
+   "priority": "P0",
+   "category": "functional",
+   "status": "tested",
+   "gate": "met",
+   "note": "Origin, path, commit, fetch time versus commit time."
+  },
+  {
+   "id": "TXT-022",
+   "priority": "P0",
+   "category": "visual",
+   "status": "verified",
+   "gate": "met",
+   "note": "Publication brand independent of application identity."
+  },
+  {
+   "id": "TXT-023",
+   "priority": "P1",
+   "category": "functional",
+   "status": "planned",
+   "gate": "n/a",
+   "note": "Backlinks."
+  },
+  {
+   "id": "TXT-024",
+   "priority": "P0",
+   "category": "print",
+   "status": "verified",
+   "gate": "met",
+   "note": "Folio 0.4.3 components from the same model."
+  },
+  {
+   "id": "TXT-025",
+   "priority": "P0",
+   "category": "print",
+   "status": "verified",
+   "gate": "met",
+   "note": "Browser print; renderer limits stated."
+  },
+  {
+   "id": "TXT-026",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Ordered composition; missing selections visible."
+  },
+  {
+   "id": "TXT-027",
+   "priority": "P1",
+   "category": "print",
+   "status": "partial",
+   "gate": "n/a",
+   "note": "Cover, contents, page counters in Chromium. No running headers; Folio has no page-number or header component (U-002)."
+  },
+  {
+   "id": "TXT-028",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "tested",
+   "gate": "met",
+   "note": "Evidence, captions, tables, figures preserved; unsupported material visible."
+  },
+  {
+   "id": "TXT-029",
+   "priority": "P0",
+   "category": "functional",
+   "status": "partial",
+   "gate": "unmet",
+   "note": "Manifest records revision, blobs, configuration and versions. It does not record asset hashes, required/optional status or omissions, and there is no validation of a manifest against a later view.",
+   "next": "Add asset digests and omissions to the manifest; add manifest validation."
+  },
+  {
+   "id": "TXT-030",
+   "priority": "P1",
+   "category": "print",
+   "status": "planned",
+   "gate": "n/a",
+   "note": "Standalone HTML and deterministic PDF export."
+  },
+  {
+   "id": "TXT-031",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "F# and WASM through Limen; one governed adapter."
+  },
+  {
+   "id": "TXT-032",
+   "priority": "P0",
+   "category": "deployment",
+   "status": "blocked",
+   "gate": "blocked",
+   "note": "Workflow builds and tests the shell; the deploy step fails because Pages is not enabled.",
+   "next": "Owner: Settings > Pages > Source: GitHub Actions, then re-run 'Deploy public shell to GitHub Pages' (B-004)."
+  },
+  {
+   "id": "TXT-033",
+   "priority": "P0",
+   "category": "security",
+   "status": "partial",
+   "gate": "blocked",
+   "note": "Server authorization tested on every route. The browser shell sends no bearer token, so no reader can sign in (B-007). Not deployed.",
+   "next": "Fides.Client sign-in in the shell; hosting (B-001)."
+  },
+  {
+   "id": "TXT-034",
+   "priority": "P0",
+   "category": "security",
+   "status": "tested",
+   "gate": "met",
+   "note": "Untrusted Markdown inert; CSP; allowlisted tree."
+  },
+  {
+   "id": "TXT-035",
+   "priority": "P0",
+   "category": "security",
+   "status": "tested",
+   "gate": "met",
+   "note": "No credentials in the browser; installation tokens server-side."
+  },
+  {
+   "id": "TXT-036",
+   "priority": "P0",
+   "category": "security",
+   "status": "verified",
+   "gate": "met",
+   "note": "No write path exists."
+  },
+  {
+   "id": "TXT-037",
+   "priority": "P0",
+   "category": "functional",
+   "status": "partial",
+   "gate": "unmet",
+   "note": "Unit, scenario, server, browser, accessibility and print tests run in CI on Chromium. No Firefox or WebKit run; no deployment smoke test because nothing is deployed.",
+   "next": "Add Firefox/WebKit projects; smoke test after B-004."
+  },
+  {
+   "id": "TXT-038",
+   "priority": "P0",
+   "category": "functional",
+   "status": "partial",
+   "gate": "unmet",
+   "note": "Limen 0.9.1, Forma 1.6.0, Folio 0.4.3, Fides 0.3.0 pinned by checksum. Forma 1.6.0 is not in the echelon-registry set (which registers 1.3.1), and Textus has no conditor.json, ros.json or registry entry.",
+   "next": "Register Textus and Forma 1.6.0 in echelon-registry, or record an owner exception."
+  },
+  {
+   "id": "TXT-039",
+   "priority": "P0",
+   "category": "usability",
+   "status": "verified",
+   "gate": "met",
+   "note": "Any public repository opens at runtime."
+  },
+  {
+   "id": "TXT-040",
+   "priority": "P0",
+   "category": "functional",
+   "status": "tested",
+   "gate": "met",
+   "note": "One commit per session; coherent refresh."
+  },
+  {
+   "id": "TXT-041",
+   "priority": "P0",
+   "category": "functional",
+   "status": "tested",
+   "gate": "met",
+   "note": "Versioned, validated configuration; no credential field."
+  },
+  {
+   "id": "TXT-042",
+   "priority": "P0",
+   "category": "functional",
+   "status": "tested",
+   "gate": "met",
+   "note": "Loading, empty, partial, not found, forbidden, rate-limited states."
+  },
+  {
+   "id": "TXT-043",
+   "priority": "P0",
+   "category": "performance",
+   "status": "tested",
+   "gate": "met",
+   "note": "Counters in the app; baselines measured by tools/evaluate.mjs at 6 and 60 documents and by the long-report print tests."
+  },
+  {
+   "id": "TXT-044",
+   "priority": "P0",
+   "category": "deployment",
+   "status": "partial",
+   "gate": "blocked",
+   "note": "One ASP.NET Core process, no database. No approved host exists for it.",
+   "next": "Owner chooses a host (B-001)."
+  },
+  {
+   "id": "TXT-045",
+   "priority": "P0",
+   "category": "security",
+   "status": "partial",
+   "gate": "blocked",
+   "note": "Server-side leak tests pass, including the asset-root fix (SR-001). Cannot be confirmed end to end without a deployment.",
+   "next": "After B-001/B-002/B-007."
+  },
+  {
+   "id": "TXT-046",
+   "priority": "P0",
+   "category": "security",
+   "status": "verified",
+   "gate": "met",
+   "note": "All fixtures synthetic; Pages guard rejects source files."
+  },
+  {
+   "id": "TXT-047",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Declarative report definition."
+  },
+  {
+   "id": "TXT-048",
+   "priority": "P0",
+   "category": "usability",
+   "status": "verified",
+   "gate": "met",
+   "note": "Phone selection workflow."
+  },
+  {
+   "id": "TXT-049",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Individual, combined, print from one definition."
+  },
+  {
+   "id": "TXT-050",
+   "priority": "P0",
+   "category": "functional",
+   "status": "tested",
+   "gate": "met",
+   "note": "View switching keeps identity and revision."
+  },
+  {
+   "id": "TXT-051",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Explicit order; reorder, include, exclude."
+  },
+  {
+   "id": "TXT-052",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "tested",
+   "gate": "met",
+   "note": "Only configured or source metadata shown."
+  },
+  {
+   "id": "TXT-053",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "tested",
+   "gate": "met",
+   "note": "Ids namespaced per occurrence; same-named files now get stable path-qualified ids."
+  },
+  {
+   "id": "TXT-054",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "tested",
+   "gate": "met",
+   "note": "GFM, reference links, alerts, footnotes."
+  },
+  {
+   "id": "TXT-055",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Progressive combined view with coverage."
+  },
+  {
+   "id": "TXT-056",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Refresh adopts a new revision without redeploy."
+  },
+  {
+   "id": "TXT-057",
+   "priority": "P0",
+   "category": "visual",
+   "status": "verified",
+   "gate": "met",
+   "note": "Pinned Forma and Folio."
+  },
+  {
+   "id": "TXT-058",
+   "priority": "P0",
+   "category": "visual",
+   "status": "verified",
+   "gate": "met",
+   "note": "One brand definition for screen and print."
+  },
+  {
+   "id": "TXT-059",
+   "priority": "P0",
+   "category": "visual",
+   "status": "partial",
+   "gate": "blocked",
+   "note": "No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text.",
+   "next": "Owner approves a mark and brand manifest (B-003)."
+  },
+  {
+   "id": "TXT-060",
+   "priority": "P0",
+   "category": "visual",
+   "status": "verified",
+   "gate": "met",
+   "note": "Report identity distinct from application identity."
+  },
+  {
+   "id": "TXT-061",
+   "priority": "P0",
+   "category": "visual",
+   "status": "verified",
+   "gate": "met",
+   "note": "Cover, measure, navigation, responsive tables."
+  },
+  {
+   "id": "TXT-062",
+   "priority": "P0",
+   "category": "visual",
+   "status": "verified",
+   "gate": "met",
+   "note": "Two themes, identical content, computed styles differ on screen and in print."
+  },
+  {
+   "id": "TXT-063",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "tested",
+   "gate": "met",
+   "note": "Presentation only; nothing inferred."
+  },
+  {
+   "id": "TXT-064",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "partial",
+   "gate": "blocked",
+   "note": "Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
+   "next": "Decide the authenticated-asset design (TXT-072); upstream Fides request U-003."
+  },
+  {
+   "id": "TXT-065",
+   "priority": "P0",
+   "category": "print",
+   "status": "verified",
+   "gate": "met",
+   "note": "Cover, identity, ordered sections, contents, tables, figures, source register; one, several and all documents; verified from extracted PDF text."
+  },
+  {
+   "id": "TXT-066",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Validation summary; formal print blocked for any scope that lacks a required asset."
+  },
+  {
+   "id": "TXT-067",
+   "priority": "P0",
+   "category": "security",
+   "status": "partial",
+   "gate": "blocked",
+   "note": "Server routes deny by default. Not usable end to end (B-001, B-002, B-007).",
+   "next": "As TXT-033."
+  },
+  {
+   "id": "TXT-068",
+   "priority": "P0",
+   "category": "print",
+   "status": "verified",
+   "gate": "met",
+   "note": "A complete report prints, and the PDF is read back: every document once and in order, cover, contents, 80 table rows, captions, footnotes, source register, page numbers, no clipped words, no blank pages; 25/50/100-page reports."
+  },
+  {
+   "id": "TXT-069",
+   "priority": "P0",
+   "category": "fidelity",
+   "status": "tested",
+   "gate": "met",
+   "note": "Documents with the same file name in different folders get stable, path-qualified identities and addresses."
+  },
+  {
+   "id": "TXT-070",
+   "priority": "P0",
+   "category": "security",
+   "status": "tested",
+   "gate": "met",
+   "note": "A protected deployment serves an asset only if it is listed or lies under a declared asset root (SR-001)."
+  },
+  {
+   "id": "TXT-071",
+   "priority": "P0",
+   "category": "usability",
+   "status": "tested",
+   "gate": "unmet",
+   "note": "The report definition can be copied as YAML and reads back unchanged. There is no file download or import from the device, and the round trip is not yet exercised in a browser test.",
+   "next": "Download and import through limen.files v1."
+  },
+  {
+   "id": "TXT-072",
+   "priority": "P0",
+   "category": "security",
+   "status": "planned",
+   "gate": "blocked",
+   "note": "Authenticated retrieval of images and attachments in protected reports.",
+   "next": "Design decision plus Fides resource session (U-003)."
+  },
+  {
+   "id": "TXT-073",
+   "priority": "P0",
+   "category": "functional",
+   "status": "verified",
+   "gate": "met",
+   "note": "Evaluation reports nine category results and a readiness verdict that cannot be 'ready' while any P0 requirement is unmet or blocked."
+  },
+  {
+   "id": "TXT-074",
+   "priority": "P1",
+   "category": "functional",
+   "status": "planned",
+   "gate": "n/a",
+   "note": "Documented F# contract for supplying documents directly (Helix Note integration without a Git repository)."
+  }
+ ]
+}
