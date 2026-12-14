@@ -1,0 +1,24 @@
+{
+  "requirement": "TXT-127",
+  "checkedAt": "2026-12-14T17:03:35Z",
+  "site": "https://textus.echelonfoundry.com/",
+  "address": "#/report?gh=kemiller2002/textus&ref=main&dir=examples/own-styling-synthetic&view=status",
+  "browser": "Chromium (Playwright), desktop",
+  "result": "pass",
+  "observed": {
+    "themeKey": "examples/own-styling-synthetic/branding/variables.css",
+    "stylingRevision": "a8cadab446661c0c24d1ca698b6cd6fa81d66256",
+    "tokensApplied": 14,
+    "layoutMeasure": "36rem",
+    "headingColour": "rgb(90, 42, 18)",
+    "statusText": "The styling is current.",
+    "sourceText": "Styling file: examples/own-styling-synthetic/branding/variables.css in kemiller2002/textus, named by the report's project file.",
+    "rateLimitedResponses": 0
+  },
+  "notChecked": [
+    "Firefox and WebKit on the live site",
+    "Get latest styling on the live site",
+    "print",
+    "reader-token mode"
+  ]
+}

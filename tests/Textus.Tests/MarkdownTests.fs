@@ -99,6 +99,58 @@ let ``a table directly after a paragraph line is a table, not running text`` () 
         Assert.Equal(2, rows.Length)
     | other -> failwithf "expected a paragraph, a table and a paragraph, got %A" other
 
+let private exhibits = "| Exhibit | Upload name | Bytes |\n|---|---|---:|\n| MQ-E35 | IMG_3128.jpeg | 535555 |\n| MQ-E36 | IMG_3127.jpeg | 453515 |"
+
+let private indentBy (width: int) (text: string) =
+    text.Split('\n') |> Array.map (fun line -> String.replicate width " " + line) |> String.concat "\n"
+
+let rec private tablesIn (blocks: Block list) : (Inline list list * Inline list list list) list =
+    blocks
+    |> List.collect (function
+        | Block.Table (_, header, rows) -> [ header, rows ]
+        | Block.List (_, _, items) -> items |> List.collect (fun item -> tablesIn item.Blocks)
+        | Block.Quote inner -> tablesIn inner
+        | _ -> [])
+
+[<Fact>]
+let ``a line of text straight after a table does not turn the table into running text`` () =
+    let doc = parseDoc "a.md" ("## Photos\n" + exhibits + "\nAll 1536x1152. No capture timestamp recovered.\n")
+
+    match blocks doc with
+    | [ Block.Heading _; Block.Table (_, header, rows); Block.Paragraph _ ] ->
+        Assert.Equal(3, header.Length)
+        Assert.Equal(2, rows.Length)
+    | other -> failwithf "expected a heading, a table and a paragraph, got %A" other
+
+[<Fact>]
+let ``a table is a table after text, in a list item, in a nested list and in a block quote`` () =
+    let quoted = exhibits.Split('\n') |> Array.map (fun line -> "> " + line) |> String.concat "\n"
+
+    let cases =
+        [ "after a paragraph, text after", "Intro line\n" + exhibits + "\nAll 1536x1152."
+          "after a bold label", "**Panel: MQ-E35**\n" + exhibits + "\nAll 1536x1152."
+          "after a line that has a pipe", "Status: open | priority high\n" + exhibits + "\nAll 1536x1152."
+          "after a list item, at the margin", "- Photos uploaded:\n" + exhibits + "\nAll 1536x1152."
+          "inside a list item", "- Photos uploaded:\n" + indentBy 2 exhibits + "\n  All 1536x1152."
+          "inside a numbered item", "1. Photos uploaded:\n" + indentBy 3 exhibits + "\n   All 1536x1152."
+          "inside a nested list", "- a\n  - b:\n" + indentBy 4 exhibits + "\n    All 1536x1152."
+          "inside a block quote", "> Note:\n" + quoted + "\n> All 1536x1152."
+          "with Windows line endings", ("Intro line\n" + exhibits + "\nAll 1536x1152.").Replace("\n", "\r\n")
+          "two tables with one line between", "Intro\n" + exhibits + "\nMiddle\n" + exhibits + "\nEnd" ]
+
+    for name, source in cases do
+        let doc = parseDoc "a.md" ("# T\n\n" + source + "\n")
+        let tables = tablesIn (blocks doc)
+        Assert.True(not tables.IsEmpty, $"no table was found {name}")
+        Assert.All(tables, fun (header, rows) ->
+            Assert.True((header.Length = 3), $"wrong columns {name}")
+            Assert.True((rows.Length = 2), $"wrong rows {name}: the following text was taken into the table"))
+
+[<Fact>]
+let ``an indented code block that holds a table is left exactly as written`` () =
+    let code = "Intro\n\n" + indentBy 4 (exhibits + "\nAll") + "\n\nAfter\n"
+    Assert.Equal(code, fst (Markdown.separateTables code))
+
 [<Fact>]
 let ``pipes inside a code fence, and prose that merely contains a pipe, are left alone`` () =
     let fenced = "Text.\n```\nabove\n| A | B |\n|---|---|\n```\n"
