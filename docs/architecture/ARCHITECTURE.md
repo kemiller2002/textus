@@ -9,6 +9,10 @@ Status: initial design baseline. Follow the normative TXT requirements. Verify a
 - Textus.Server (F# monolith, protected mode): Fides session integration, publication authorization, GitHub read-only credential handling, provider proxy, cache partitioning, optional controlled PDF service later. No mandatory database, Kubernetes or Terraform.
 - Textus.Tests: pure unit fixtures, provider contract fakes, integration, browser/accessibility and print tests. Do not require private credentials for routine CI.
 
+## Publication operations
+
+The [publication operations requirements](../requirements/PUBLICATION-OPERATIONS.md) govern two deployment modes: direct public directory access without a registry, and registered publications with a durable runtime-managed registry in the approved backend. Keep registry configuration generation, resolved source revision, parsed content and brand projection independent. Enforce management roles and source grants before protected metadata retrieval. Separate manifest, parsed-document and composition caches; reuse only verified compatible data within the authorized scope. Support periodic active-view revalidation, explicit Get latest operations, immutable snapshots and an authorized producer contract for Helix Note. The registry store and endpoint shapes remain implementation decisions. No source repository writes or per-report deployments.
+
 ## Runtime flow
 
 1. Validate publication configuration or derive defaults from user-selected source.
