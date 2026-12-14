@@ -1313,9 +1313,9 @@
    "status": "partial",
    "gate": "unmet",
    "files": "`themes/professional-report/variables.css`, `web/styles/textus.css`, `tests/browser/professional-report.spec.mjs`",
-   "evidence": "`docs/evidence/professional-report/screen.json`, `print.json`: 17px body at 1.65 leading, 46rem measure, Letter 612x792pt with 54pt margins, against a provider double",
-   "note": "Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Retrieval from real GitHub on the deployed site is recorded separately and is pending this change being deployed.",
-   "next": "Run the live check against the deployed site and record it."
+   "evidence": "`docs/evidence/professional-report/screen.json`, `print.json`: 17px body at 1.65 leading, 46rem measure, Letter 612x792pt with 54pt margins, against a provider double; live: `docs/evidence/live/professional-report.json` (`tools/verify-live-professional-report.mjs`, deployed site reading real GitHub, 2026-12-14)",
+   "note": "Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Separately, on the deployed site reading real GitHub, the screen values (17px, 1.65 leading, serif headings) and the one-row phone header were confirmed. The live PDF and live Get latest styling were not exercised.",
+   "next": "Exercise the live PDF and live refresh; then review for acceptance."
   },
   {
    "id": "TXT-123",

@@ -1,0 +1,69 @@
+{
+  "when": "2026-12-14T14:26:54.961Z",
+  "site": "https://textus.echelonfoundry.com/",
+  "desktop": {
+    "theme": "professional-report",
+    "fontSize": "17px",
+    "leading": 1.6500000000000001,
+    "measure": "",
+    "headingFont": "Newsreader, Georgia, serif",
+    "header": 69,
+    "overflow": 0,
+    "hosts": [
+      "api.github.com",
+      "raw.githubusercontent.com",
+      "textus.echelonfoundry.com"
+    ]
+  },
+  "phone": {
+    "theme": "professional-report",
+    "fontSize": "17px",
+    "leading": 1.6500000000000001,
+    "measure": "",
+    "headingFont": "Newsreader, Georgia, serif",
+    "header": 69,
+    "overflow": 0,
+    "hosts": [
+      "api.github.com",
+      "raw.githubusercontent.com",
+      "textus.echelonfoundry.com"
+    ]
+  },
+  "checks": [
+    {
+      "name": "theme applied",
+      "pass": true,
+      "detail": "professional-report"
+    },
+    {
+      "name": "body 17px",
+      "pass": true,
+      "detail": "17px"
+    },
+    {
+      "name": "leading 1.65",
+      "pass": true,
+      "detail": "1.6500000000000001"
+    },
+    {
+      "name": "serif headings",
+      "pass": true,
+      "detail": "Newsreader, Georgia, serif"
+    },
+    {
+      "name": "read from real GitHub",
+      "pass": true,
+      "detail": "api.github.com, raw.githubusercontent.com, textus.echelonfoundry.com"
+    },
+    {
+      "name": "phone header one row",
+      "pass": true,
+      "detail": "69"
+    },
+    {
+      "name": "no sideways scroll on phone",
+      "pass": true,
+      "detail": "0"
+    }
+  ]
+}

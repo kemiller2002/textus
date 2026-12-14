@@ -1,6 +1,6 @@
 # Textus evaluation
 
-Generated 2026-12-14T14:11:50.555Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-14T14:28:32.698Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
@@ -57,7 +57,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-108 | unmet | Two synthetic themes differ in typography, spacing, reading width, colours, borders and print geometry. One unchanged report is asserted under both, on what the browser laid out: reading text size (18px and 15px), rendered reading width, spacing, rule width, colours and typeface on screen; page size (A4 and Letter), margins and printed type size in complete PDFs. Refusal of hostile CSS, switch without content fetch, fallback and isolation are tested. In CI the report and themes come from the GitHub double; snapshot theme pinning is unbuilt; WebKit evidence depends on the non-gating cross-browser job. | Real-GitHub theme run; snapshot pinning; WebKit result. |
 | TXT-120 | unmet | Inventory done: 46 Forma classes in use, 76 local appearance classes of which 48 have a Forma equivalent and are not yet migrated and 28 are recorded gaps; 6 reviewed restyles. The report header is migrated to Forma's site header with its collapsible navigation and the local masthead and view-switch rules are removed. Upstream issues for the gaps have not been filed (needs access to the Forma repository). | Migrate the 48 listed components (root to forma-site, disclosures, index, pagination, footer, code); file upstream issues for the gaps. |
 | TXT-121 | unmet | Local tokens are now a closed, checked list, so none can be added unreviewed. The token-by-token comparison against upstream Forma/Folio equivalents has not been done. | Audit each of the 81 tokens against upstream; replace equivalents; propose upstream additions for the rest. |
-| TXT-122 | unmet | Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Retrieval from real GitHub on the deployed site is recorded separately and is pending this change being deployed. | Run the live check against the deployed site and record it. |
+| TXT-122 | unmet | Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Separately, on the deployed site reading real GitHub, the screen values (17px, 1.65 leading, serif headings) and the one-row phone header were confirmed. The live PDF and live Get latest styling were not exercised. | Exercise the live PDF and live refresh; then review for acceptance. |
 | TXT-123 | unmet | Phone header reduced from about 316px to 69px through Forma's collapsible navigation. Reviewed: cover, document, complete report, search, status, print preview. Not yet reviewed with this theme: error and loading states, source selection and settings; cover title size and narrow table columns not yet addressed; no before/after pairs kept beyond the header measurement. Browsers: Chromium, Firefox and WebKit engines in CI only; real Safari, iOS and Edge untested. | Review remaining views, address cover title and cramped columns through Forma patterns, keep before/after pairs. |
 | TXT-124 | unmet | Conformance check in CI detects unknown Forma classes, competing frameworks, restyled Forma components, unregistered local components, unapproved tokens and stale register entries. It passes only because 48 outstanding migrations are registered; strict mode fails by design until they are done. Theme acceptance so far uses a provider double; live retrieval pending. | Complete migrations so strict mode passes; record live retrieval. |
 | TXT-105 | unmet | Print uses Folio's components and tokens; Textus print rules hold no fixed size, margin, gap, rule width or image height. Page size, margins and text position are read back from real PDFs under two themes. Printing with backgrounds disabled and in grayscale is not tested. | Backgrounds-off and grayscale PDF checks. |
@@ -113,13 +113,13 @@ Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 220 |
-| engineReadyMs | 2495 |
-| coverMs | 2865 |
-| allDocumentsMs | 3690 |
-| uncompressedCoverMs | 5619 |
-| highLatencyCoverMs | 2392 |
-| unthrottledEngineMs | 542 |
+| firstContentfulPaintMs | 212 |
+| engineReadyMs | 2421 |
+| coverMs | 2595 |
+| allDocumentsMs | 3485 |
+| uncompressedCoverMs | 5588 |
+| highLatencyCoverMs | 2258 |
+| unthrottledEngineMs | 547 |
 | startupPlaceholderShown | true |
 
 No findings.
@@ -186,10 +186,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 31 |
-| documentSwitchMaxMs | 35 |
-| combinedSwitchMs | 44 |
-| samples | `[28,31,35,34,27,29]` |
+| documentSwitchP50Ms | 32 |
+| documentSwitchMaxMs | 34 |
+| combinedSwitchMs | 46 |
+| samples | `[34,18,30,31,32,32]` |
 
 No findings.
 
@@ -200,13 +200,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 785 |
-| allDocumentsMs | 4337 |
-| documentSwitchMedianMs | 57 |
-| documentSwitchSamples | `[65,45,57,55]` |
-| combinedViewMs | 1154 |
+| coverMs | 1179 |
+| allDocumentsMs | 4898 |
+| documentSwitchMedianMs | 61 |
+| documentSwitchSamples | `[78,61,61,59]` |
+| combinedViewMs | 845 |
 | combinedDomNodes | 14798 |
-| combinedToDocumentMs | 78 |
+| combinedToDocumentMs | 66 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -217,8 +217,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1625 |
-| queryMs | 60 |
+| allDocumentsSearchedMs | 1366 |
+| queryMs | 58 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -282,7 +282,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 298 |
-| pdfMs | 38 |
+| pdfMs | 66 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -296,7 +296,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 19 |
 | pdfKiB | 293 |
-| pdfMs | 129 |
+| pdfMs | 152 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |
