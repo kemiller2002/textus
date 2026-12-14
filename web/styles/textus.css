@@ -59,15 +59,6 @@
 
   /* ---------------------------------------------------------------- identity */
 
-  .tx-identity {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--forma-space-2);
-    color: inherit;
-    text-decoration: none;
-    min-block-size: var(--forma-layout-target-min);
-  }
-
   .tx-identity__mark { inline-size: var(--tx-identity-mark-size); block-size: var(--tx-identity-mark-size); flex: none; }
 
   .tx-identity__name {
