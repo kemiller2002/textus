@@ -10,6 +10,10 @@ Follow [Helix Note report publishing](../requirements/HELIX-NOTE-REPORT-PUBLISHI
 
 Implement [TXT-068–088](../requirements/DIRECTORY-PUBLISHING.md) as part of M1/M2 remediation: paste a directory URL from a separate content repository, discover documents without a manifest, render individual/combined/print views, open a direct publication link, and re-discover changes on refresh. Provide runtime registration by key/repository/ref/directory, persistent resolution across devices, and explicit Get latest (report) and Get latest file controls. A file refresh prioritizes the selected file while reconciling publication revision; do not mix revisions. Test immutable snapshot behavior, real provider failures, and credential separation. Explicit selection remains optional. Do not copy content into Textus or require installation or a build in the content repository. Verify two independent external public sources and protected synthetic scope. Local directory import must not delay GitHub directory support.
 
+## Publication lifecycle gate
+
+Implement [TXT-089–098](../requirements/PUBLICATION-OPERATIONS.md) alongside directory publishing. Direct public mode ships independently of backend approvals; registered mode must demonstrate durable key resolution across devices and restarts, authorized administration, cache reuse, periodic and manual refresh, consistent snapshots and the Helix Note producer contract. Keep portable archived exports subsequent. Do not defer successful complete report printing or protected retrieval for general-purpose publishing expansion.
+
 ## M0: establish foundations
 - Inspect current Echelon releases and governing instructions; pin compatible versions and record evidence. Install applicable ROS/Ordo, build F# solution and WASM/Limen boundary, CI build/test and Pages deployment. Use synthetic test repository content. Verify actual deployed shell and nonblank startup.
 - Avoid inventing unsupported Forma/Folio APIs. Document blockers with exact version and repro; implement minimal standards-based fallback only where explicit and tracked.
@@ -35,7 +39,7 @@ Implement [TXT-068–088](../requirements/DIRECTORY-PUBLISHING.md) as part of M1
 - Acceptance: TXT-002,033,035,044–046. Do not enable real private sources until tests pass and owner authorizes access.
 
 ## M5: full production release
-- Trace all TXT-001–088 P0 requirements to test/evidence or explicit owner exception; leave P1 tracked. Verify performance budgets under documented conditions, keyboard/manual accessibility, print renderer limitations, CI, public Pages and protected deployment smoke tests.
+- Trace all TXT-001–098 P0 requirements to test/evidence or explicit owner exception; leave P1 tracked. Verify performance budgets under documented conditions, keyboard/manual accessibility, print renderer limitations, CI, public Pages and protected deployment smoke tests.
 - Choose approved real public corpus first. Private construction evidence is a proposed acceptance corpus only, not authorized for public publication or fixture copying.
 - Deliver README quickstart, deployment instructions, example config, diagnostics and release notes. Report exact tested versions and known limitations. Release status distinguishes implemented, verified, deployed and blocked.
 
