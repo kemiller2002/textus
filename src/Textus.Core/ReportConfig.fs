@@ -365,7 +365,9 @@ let private readAssetRoots value =
 let private section name (root: (string * YamlValue) list) =
     Yaml.field name root |> Option.map (mappingOf name) |> Option.defaultValue ([], [])
 
-let private brandPattern = Regex("^[a-z0-9][a-z0-9-]{0,63}$")
+// A trusted brand identifier, optionally followed by '@' and the key of an
+// approved runtime theme (see Theme.fs).
+let private brandPattern = Regex("^[a-z0-9][a-z0-9-]{0,63}(@[a-z0-9][a-z0-9-]{0,62})?$")
 
 /// Reads a parsed configuration tree. Returns the configuration when it is
 /// usable, with every diagnostic. Errors make the configuration unusable.

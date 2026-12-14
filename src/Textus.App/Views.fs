@@ -706,6 +706,54 @@ let private printView (ctx: ReportCtx) (scope: PrintScope) =
 // ---------------------------------------------------------------------------
 // Status / validation
 
+/// Styling is reported apart from content: its own source, revision, last
+/// check and outcome, and its own refresh (TXT-112, TXT-113).
+let private stylingSection (ctx: ReportCtx) =
+    let source = Theme.approvedSource
+    let shortSha (sha: string) = if sha.Length > 7 then sha.Substring(0, 7) else sha
+    let paragraph (name: string) (words: string) = el "p" [ attr "data-tx-styling" name ] [ text words ]
+
+    let body =
+        match themeKeyOf ctx.Model, ctx.Model.Theme with
+        | Some key, Some theme when theme.Key = key ->
+            let applied =
+                match theme.Applied with
+                | Some a -> $"Theme '{key}' at styling revision {shortSha a.Sha}: {a.Declarations.Length} token(s), applied {a.AppliedAt}."
+                | None -> $"Theme '{key}' is not applied. The built-in styling of the brand is shown."
+
+            let outcome, problems =
+                match theme.Status, theme.Applied with
+                | ThemeStatus.Checking, _ -> "Checking the theme source...", []
+                | ThemeStatus.Current, _ -> "The styling is current.", []
+                | ThemeStatus.Changed, _ -> "Newer styling was found and applied.", []
+                | ThemeStatus.Unchanged, _ -> "The styling has not changed.", []
+                | ThemeStatus.Invalid diagnostics, Some _ -> "The newer theme is not valid and was not applied. The last valid styling is still shown.", diagnostics |> List.map _.Message
+                | ThemeStatus.Invalid diagnostics, None -> "The theme is not valid and was not applied.", diagnostics |> List.map _.Message
+                | ThemeStatus.Unavailable failure, Some _ -> $"The theme source could not be read ({Provider.describe failure}). The last valid styling is still shown.", []
+                | ThemeStatus.Unavailable failure, None -> $"The theme source could not be read ({Provider.describe failure}).", []
+
+            let statusName =
+                match theme.Status with
+                | ThemeStatus.Checking -> "checking"
+                | ThemeStatus.Current -> "current"
+                | ThemeStatus.Changed -> "changed"
+                | ThemeStatus.Unchanged -> "unchanged"
+                | ThemeStatus.Invalid _ -> "invalid"
+                | ThemeStatus.Unavailable _ -> "unavailable"
+
+            [ paragraph "revision" applied
+              el "p" [ attr "data-tx-styling" "status"; attr "data-tx-styling-status" statusName; attr "role" "status" ] [ text outcome ] ]
+            @ (if problems.IsEmpty then [] else [ el "ul" [ attr "data-tx-styling" "problems" ] (problems |> List.map (fun p -> el "li" [] [ text p ])) ])
+            @ [ paragraph "checked" (theme.CheckedAt |> Option.map (fun t -> $"Styling last checked {t}.") |> Option.defaultValue "Styling has not been checked yet.")
+                paragraph "source" $"Theme source: {source.Owner}/{source.Repository}, directory {source.Directory}/{key}. Content and styling are checked separately; getting the latest styling does not re-read any document."
+                button "refresh-theme" "" "" [ attr "data-forma-variant" "secondary" ] "Get latest styling"
+                button "refresh-all" "" "" [ attr "data-forma-variant" "secondary" ] "Get latest all" ]
+        | Some key, _ -> [ paragraph "status" $"Reading theme '{key}'..." ]
+        | None, _ ->
+            [ paragraph "status" "This report uses the built-in styling of its brand. An approved theme is named after the brand, for example brand: helix-note@theme-key." ]
+
+    el "section" [ cls "tx-status-group"; attr "id" "tx-styling" ] (el "h2" [] [ text "Styling" ] :: body)
+
 let private statusView (ctx: ReportCtx) =
     let s = ctx.Summary
 
@@ -770,6 +818,7 @@ let private statusView (ctx: ReportCtx) =
                     |> Option.defaultValue []
                 button "copy-snapshot" "" "" [ attr "data-forma-variant" "secondary" ] "Copy manifest"
                 el "pre" [ cls "tx-manifest"; attr "tabindex" "0"; attr "aria-label" "Snapshot manifest" ] [ el "code" [] [ text (snapshotText ctx.Model |> Option.defaultValue "") ] ] ]
+          stylingSection ctx
           el
               "section"
               [ cls "tx-status-group"; attr "id" "tx-configuration" ]
@@ -1047,7 +1096,18 @@ let title (model: Model) =
     | Route.Route.Select (o, r, _, _), _ -> $"{o}/{r} - Textus"
     | _ -> "Textus"
 
-let view (model: Model) : Node =
+/// Hands the validated theme of the displayed report to the adapter as data
+/// on the report root. A report without an applied theme carries none, so
+/// the adapter clears whatever the previous report had.
+let private withTheme (model: Model) (node: Node) : Node =
+    match node, themeKeyOf model, model.Theme with
+    | Element (tag, attributes, children), Some key, Some theme when theme.Key = key ->
+        match theme.Applied with
+        | Some applied -> Element(tag, attributes @ [ "data-tx-theme-key", key; "data-tx-theme-revision", applied.Sha; "data-tx-theme", Theme.encode applied.Declarations ], children)
+        | None -> node
+    | _ -> node
+
+let private viewOf (model: Model) : Node =
     match model.Route, model.Session with
     | Route.Route.Report (source, view), Some session ->
         match publicationOf session with
@@ -1074,3 +1134,8 @@ let view (model: Model) : Node =
         | None -> plainPage Brand.textus "Choose documents" [ status "Reading repository..." ]
     | Route.Route.Unknown hash, _ -> plainPage Brand.textus "Page not found" [ el "p" [] [ text $"Textus does not recognize the address '{hash}'." ]; el "a" [ attr "href" "#/" ] [ text "Open a report" ] ]
     | _ -> homeView model model.Location.Path
+
+let view (model: Model) : Node =
+    match model.Route with
+    | Route.Route.Report _ -> withTheme model (viewOf model)
+    | _ -> viewOf model

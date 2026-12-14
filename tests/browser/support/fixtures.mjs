@@ -22,7 +22,9 @@ export const HARBOR = `${FIXTURE_ROOT}/textus.report.harbor.yaml`;
 // A complete report assembled from ordinary Markdown not written for Textus.
 export const ORDINARY_ROOT = "examples/ordinary-markdown-synthetic";
 export const ORDINARY = `${ORDINARY_ROOT}/textus.report.yaml`;
-export const repositoryFiles = () => ({ ...filesFrom(FIXTURE_ROOT, FIXTURE_ROOT), ...filesFrom(ORDINARY_ROOT, ORDINARY_ROOT) });
+// The synthetic approved themes live beside the fixtures in the double (themes/<key>/variables.css).
+export const THEMES_ROOT = "themes";
+export const repositoryFiles = () => ({ ...filesFrom(FIXTURE_ROOT, FIXTURE_ROOT), ...filesFrom(ORDINARY_ROOT, ORDINARY_ROOT), ...filesFrom(THEMES_ROOT, THEMES_ROOT) });
 export const reportHash = (config = CONFIG, extra = "") =>
   `#/report?gh=kemiller2002/textus&ref=main&config=${encodeURIComponent(config)}${extra}`;
 

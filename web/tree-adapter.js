@@ -48,6 +48,62 @@ const safeAttributes = (attributes) =>
 
 const isElement = (node) => Array.isArray(node) && typeof node[0] === "string";
 
+// --- runtime theme ------------------------------------------------------------
+// token-hygiene: governed-theme-capability begin
+//
+// The one place appearance is written from script (TXT-111). The engine has
+// already validated the theme as data: [token, value, medium] triples from
+// an approved theme source. This capability can do exactly one thing with
+// them: set custom properties, by name, on the document root and the report
+// root, in one constructed stylesheet. It cannot add a selector, a rule, an
+// import or a URL. setProperty takes one declaration value and discards
+// anything that is not one, so a value cannot close the rule and start
+// another. Token names are checked again here as defence in depth. The
+// stylesheet is rebuilt whole in one synchronous step, so a theme is never
+// half applied, and a report without a theme empties it.
+const THEME_TOKEN = /^--(forma|ef-print|tx)-[a-z0-9-]+$/;
+const THEME_MEDIA = ["all", "screen", "print"];
+
+const themeSheet = (() => {
+  try {
+    const sheet = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    return sheet;
+  } catch {
+    return null; // no constructable stylesheets: built-in styling stays
+  }
+})();
+
+const themeTriples = (encoded) => {
+  try {
+    const parsed = JSON.parse(encoded);
+    return Array.isArray(parsed)
+      ? parsed.filter((triple) => Array.isArray(triple) && triple.length === 3 && triple.every((part) => typeof part === "string") && THEME_TOKEN.test(triple[0]) && THEME_MEDIA.includes(triple[2]))
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+let appliedTheme = "";
+
+const applyTheme = (encoded) => {
+  const next = typeof encoded === "string" ? encoded : "";
+  if (themeSheet === null || next === appliedTheme) return;
+  const triples = next === "" ? [] : themeTriples(next);
+  while (themeSheet.cssRules.length > 0) themeSheet.deleteRule(0);
+  for (const medium of THEME_MEDIA) {
+    const own = triples.filter((triple) => triple[2] === medium);
+    if (own.length === 0) continue;
+    const index = themeSheet.insertRule(medium === "all" ? ":root, .tx-app {}" : `@media ${medium} { :root, .tx-app {} }`, themeSheet.cssRules.length);
+    const rule = medium === "all" ? themeSheet.cssRules[index] : themeSheet.cssRules[index].cssRules[0];
+    for (const [name, value] of own) rule.style.setProperty(name, value);
+  }
+  appliedTheme = next;
+  document.documentElement.toggleAttribute("data-tx-themed", triples.length > 0);
+};
+// token-hygiene: governed-theme-capability end
+
 // --- creation ---------------------------------------------------------------
 
 const create = (node) => {
@@ -195,6 +251,7 @@ export const textusDocumentAdapter = defineAdapter({
       const brand = props.tree[1]?.["data-forma-brand"];
       if (typeof brand === "string") document.documentElement.setAttribute("data-forma-brand", brand);
       else document.documentElement.removeAttribute("data-forma-brand");
+      applyTheme(props.tree[1]?.["data-tx-theme"]);
       if (props.reveal && typeof props.reveal.seq === "number" && props.reveal.seq !== lastReveal) {
         lastReveal = props.reveal.seq;
         pendingReveal = props.reveal.id;

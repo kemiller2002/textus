@@ -72,6 +72,52 @@ let private request (model: Model) (purpose: Purpose) (req: Request) (credential
         Pending = model.Pending.Add(correlation, purpose) },
     Effect.Http(correlation, req, credentials)
 
+// ---------------------------------------------------------------------------
+// Runtime theme (TXT-109 to TXT-113)
+
+/// The approved theme a report names after its brand, if any.
+let themeKeyOf (model: Model) =
+    model.Session |> Option.bind configOf |> Option.bind (fun config -> snd (Theme.splitBrand config.Brand))
+
+let private themePending (model: Model) (key: string) =
+    model.Pending
+    |> Map.exists (fun _ purpose ->
+        match purpose with
+        | Purpose.ThemeSha k -> k = key
+        | Purpose.ThemeFile (k, _) -> k = key
+        | _ -> false)
+
+/// Checks the approved theme source for the named theme. The theme that is
+/// applied stays applied until a complete valid replacement has been read.
+/// No document is fetched or parsed.
+let private checkTheme (model: Model) (key: string) : Model * Effect list =
+    let previous = model.Theme |> Option.filter (fun (t: ThemeState) -> t.Key = key)
+
+    let state: ThemeState =
+        { Key = key
+          Applied = previous |> Option.bind _.Applied
+          Status = ThemeStatus.Checking
+          CheckedAt = previous |> Option.bind _.CheckedAt }
+
+    if not (Theme.validKey key) then
+        let problem = Diagnostic.error "theme-key" None $"'{key}' is not a valid theme key. A key is lower-case letters, digits and hyphens."
+        { model with Theme = Some { state with Applied = None; Status = ThemeStatus.Invalid [ problem ]; CheckedAt = Some model.Now } }, []
+    else
+        let source = Theme.approvedSource
+        let model, effect = request { model with Theme = Some state } (Purpose.ThemeSha key) (GitHub.commitRequest source.Owner source.Repository source.Ref) false
+        model, [ effect ]
+
+/// Keeps styling state in step with the displayed report: a report with a
+/// theme has it checked once; a report without one has none, so a theme
+/// never leaks from one publication into the next (TXT-104).
+let private syncTheme (model: Model) : Model * Effect list =
+    match themeKeyOf model, model.Theme with
+    | None, None -> model, []
+    | None, Some _ when model.Session |> Option.bind configOf |> Option.isSome -> { model with Theme = None }, []
+    | None, Some _ -> model, []
+    | Some key, Some theme when theme.Key = key && (theme.Status <> ThemeStatus.Checking || themePending model key) -> model, []
+    | Some key, _ -> checkTheme model key
+
 let private protectedRequest url =
     { Url = url; Accept = Some "application/json"; Text = true }
 
@@ -476,6 +522,37 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
                 Session = Some { session with Documents = session.Documents.Add(id, state) } },
             []
         | _ -> model, [] // stale: an older session's answer is ignored
+    | Purpose.ThemeSha key ->
+        match model.Theme with
+        | Some theme when theme.Key = key ->
+            match decodeRevision result |> Result.bind (GitHub.parseCommitSha >> Result.mapError id) with
+            | Ok sha ->
+                match theme.Applied with
+                | Some applied when applied.Sha = sha -> { model with Theme = Some { theme with Status = ThemeStatus.Unchanged; CheckedAt = Some model.Now } }, []
+                | _ ->
+                    let source = Theme.approvedSource
+                    let model, effect = request model (Purpose.ThemeFile(key, sha)) (GitHub.rawRequest source.Owner source.Repository sha (Theme.variablesPath source key)) false
+                    model, [ effect ]
+            | Error failure -> { model with Theme = Some { theme with Status = ThemeStatus.Unavailable failure; CheckedAt = Some model.Now } }, []
+        | _ -> model, [] // a theme that is no longer wanted
+    | Purpose.ThemeFile (key, sha) ->
+        match model.Theme with
+        | Some theme when theme.Key = key ->
+            let settled (status: ThemeStatus) (applied: AppliedTheme option) : Model * Effect list =
+                { model with Theme = Some { theme with Status = status; Applied = applied; CheckedAt = Some model.Now } }, []
+
+            let fresh (declarations: Theme.Declaration list) : AppliedTheme = { Sha = sha; Declarations = declarations; AppliedAt = model.Now }
+
+            match decodeFailure result with
+            | Error failure -> settled (ThemeStatus.Unavailable failure) theme.Applied
+            | Ok text ->
+                match Theme.parse text, theme.Applied with
+                | Error problems, previous -> settled (ThemeStatus.Invalid problems) previous
+                // The source moved but this theme's definitions did not.
+                | Ok declarations, Some previous when previous.Declarations = declarations -> settled ThemeStatus.Unchanged (Some { previous with Sha = sha })
+                | Ok declarations, Some _ -> settled ThemeStatus.Changed (Some(fresh declarations))
+                | Ok declarations, None -> settled ThemeStatus.Current (Some(fresh declarations))
+        | _ -> model, []
     | Purpose.BrowseSha key ->
         match model.Browse with
         | Some b when b.Key = key ->
@@ -638,6 +715,26 @@ let private activate (model: Model) name (key: string) (value: string option) (f
         match model.Session with
         | Some session when model.Incoming.IsNone -> startRefresh model session now
         | _ -> model, []
+    | "refresh-theme" ->
+        // Styling only: the theme source is re-resolved now, whatever its
+        // age, and no document is fetched or parsed (TXT-112).
+        match themeKeyOf model with
+        | Some key when not (themePending model key) -> checkTheme model key
+        | _ -> model, []
+    | "refresh-all" ->
+        // Content and styling are checked independently; each reports its
+        // own outcome.
+        let model, content =
+            match model.Session with
+            | Some session when model.Incoming.IsNone -> startRefresh model session now
+            | _ -> model, []
+
+        let model, styling =
+            match themeKeyOf model with
+            | Some key when not (themePending model key) -> checkTheme model key
+            | _ -> model, []
+
+        model, content @ styling
     | "retry" ->
         match model.Session with
         | Some session when key <> "" ->
@@ -715,6 +812,7 @@ let update (now: string) (msg: Msg) (model: Model) : Model * Effect list =
 
     let model, settled = settleIncoming model
     let model, scheduled = schedule model
+    let model, styling = syncTheme model
 
     // The search index follows the loaded documents of the displayed session.
     let model =
@@ -724,4 +822,4 @@ let update (now: string) (msg: Msg) (model: Model) : Model * Effect list =
             if obj.ReferenceEquals(index, session.Index) then model else { model with Session = Some { session with Index = index } }
         | None -> model
 
-    model, effects @ settled @ scheduled
+    model, effects @ settled @ scheduled @ styling

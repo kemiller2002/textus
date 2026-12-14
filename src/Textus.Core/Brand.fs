@@ -64,7 +64,13 @@ let registry = [ helixNote; harbor; textus ]
 
 /// Looks up a trusted profile. An unknown identifier falls back to Textus'
 /// neutral profile with a diagnostic; it never loads anything.
-let resolve (id: string) : BrandProfile * Diagnostic list =
+///
+/// A brand reference may name an approved runtime theme after '@'
+/// ("helix-note@clinic-warm"); the theme is resolved separately (Theme.fs)
+/// and never changes which trusted identity is shown.
+let resolve (reference: string) : BrandProfile * Diagnostic list =
+    let id, _ = Theme.splitBrand reference
+
     match registry |> List.tryFind (fun b -> b.Id = id) with
     | Some brand -> brand, []
     | None ->

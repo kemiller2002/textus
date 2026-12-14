@@ -10,6 +10,8 @@
     <Compile Include="Yaml.fs" />
     <Compile Include="Markdown.fs" />
     <Compile Include="ReportConfig.fs" />
+    <Compile Include="TokenInventory.fs" />
+    <Compile Include="Theme.fs" />
     <Compile Include="Brand.fs" />
     <Compile Include="Provider.fs" />
     <Compile Include="Discovery.fs" />
