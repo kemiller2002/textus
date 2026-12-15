@@ -1,1420 +1,1486 @@
 {
- "note": "Source of truth for requirement status. gate: met = acceptance evidence exists in CI; unmet = work outstanding in this repository; blocked = needs an owner action or an upstream release; n/a = not required for the initial release (P1). tools/evaluate.mjs reads this file.",
- "categories": [
-  {
-   "id": "functional",
-   "title": "Functional completeness"
-  },
-  {
-   "id": "fidelity",
-   "title": "Document fidelity"
-  },
-  {
-   "id": "visual",
-   "title": "Visual presentation"
-  },
-  {
-   "id": "print",
-   "title": "Print quality"
-  },
-  {
-   "id": "performance",
-   "title": "Runtime performance"
-  },
-  {
-   "id": "accessibility",
-   "title": "Accessibility"
-  },
-  {
-   "id": "security",
-   "title": "Security"
-  },
-  {
-   "id": "deployment",
-   "title": "Deployment readiness"
-  },
-  {
-   "id": "usability",
-   "title": "Operational usability"
-  }
- ],
- "requirements": [
-  {
-   "id": "TXT-001",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Core/Provider.fs`, `App/Update.fs`",
-   "evidence": "EngineScenario S01, S05; browser S01, S05",
-   "note": "Read-only GitHub provider; GET only."
-  },
-  {
-   "id": "TXT-002",
-   "priority": "P0",
-   "category": "security",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`Core/ReportConfig.fs`, `App/Update.fs` (`apiBase`), `src/Textus.Server`",
-   "evidence": "S18; server ApiTests",
-   "note": "Public repositories work. Private repositories: server tested, but the browser cannot sign in (B-007) and nothing is hosted (B-001, B-002).",
-   "next": "Wire Fides.Client into the shell; owner provides host and GitHub App."
-  },
-  {
-   "id": "TXT-003",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/ReportConfig.fs`, `App/Views.fs` (picker), `App/Route.fs`",
-   "evidence": "Config tests; browser \"repository selection works without a terminal\"; screenshot 09",
-   "note": "Owner, repository, ref, root, or individual files through the picker."
-  },
-  {
-   "id": "TXT-004",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Provider.fs`",
-   "evidence": "S16; listing unit tests",
-   "note": "Recursive discovery and truncated-tree honesty are tested. Glob include/exclude filters do not exist; filtering is per document.",
-   "next": "Add include/exclude globs to the configuration, or revise the requirement."
-  },
-  {
-   "id": "TXT-005",
-   "priority": "P1",
-   "category": "functional",
-   "status": "planned",
-   "gate": "n/a",
-   "files": "—",
-   "evidence": "—",
-   "note": "One source per report."
-  },
-  {
-   "id": "TXT-006",
-   "priority": "P1",
-   "category": "functional",
-   "status": "partial",
-   "gate": "n/a",
-   "files": "`ReportConfig.SourceConfig.Supplied`",
-   "evidence": "—",
-   "note": "Supplied-content provider exists in Core (digest-identified); the shell has no local-file picker and the app's supplied branch is a stub.",
-   "next": "Local multi-file selection through limen.files v1."
-  },
-  {
-   "id": "TXT-007",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`web/index.html` startup, `App/Views.fs` states",
-   "evidence": "browser \"startup is never blank\"; screenshot 00",
-   "note": "Runtime rendering; startup, progress and failure states."
-  },
-  {
-   "id": "TXT-008",
-   "priority": "P0",
-   "category": "performance",
-   "status": "tested",
-   "gate": "met",
-   "files": "`App/Update.fs`",
-   "evidence": "S01/S02 (tree first, bodies on demand)",
-   "note": "Tree first, bodies on demand, at most four in flight, current view first."
-  },
-  {
-   "id": "TXT-009",
-   "priority": "P0",
-   "category": "performance",
-   "status": "tested",
-   "gate": "met",
-   "files": "`App/State.fs`, `App/Update.fs` (`isStale`)",
-   "evidence": "S19, S05b, S05c (revalidation after the cache duration)",
-   "note": "Cache by blob and parser version; a living report revalidates on navigation after its cache duration and on manual refresh."
-  },
-  {
-   "id": "TXT-010",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/Markdown.fs`, `Core/Yaml.fs`",
-   "evidence": "Markdown tests; IngestionTests (ordinary corpus)",
-   "note": "CommonMark, GFM, bounded front matter; ordinary-Markdown corpus added."
-  },
-  {
-   "id": "TXT-011",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/Paths.fs`, `Core/Composition.fs`",
-   "evidence": "Path tests; \"cross-document links resolve\"; \"missing heading anchor is unresolved\"",
-   "note": "Relative links, anchors, assets, percent-encoding, traversal rejection."
-  },
-  {
-   "id": "TXT-012",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/Model.fs`, `Core/Markdown.fs`",
-   "evidence": "IngestionTests \"no source word is lost\"; evaluation check `fidelity`",
-   "note": "Typed model; no source word lost across the ordinary corpus."
-  },
-  {
-   "id": "TXT-013",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Core/Validation.fs`, `App/Views.fs`",
-   "evidence": "S16, S16b; screenshot 05",
-   "note": "Failures isolated per document with source identity."
-  },
-  {
-   "id": "TXT-014",
-   "priority": "P1",
-   "category": "fidelity",
-   "status": "partial",
-   "gate": "n/a",
-   "files": "`Core/Markdown.fs`",
-   "evidence": "footnotes test (P0 via TXT-054)",
-   "note": "Mermaid and math shown as source, not rendered."
-  },
-  {
-   "id": "TXT-015",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "`web/styles/textus.css` (Forma tokens only), `tools/build-site.sh`",
-   "evidence": "Brand test S10/S11; screenshots 01–04",
-   "note": "Forma 1.6.0 consumed from the release; tokens only."
-  },
-  {
-   "id": "TXT-016",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`App/Views.fs` (report nav, pager)",
-   "evidence": "S01",
-   "note": "Navigation follows the configured order."
-  },
-  {
-   "id": "TXT-017",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/Markdown.fs` anchors, `Views` outline",
-   "evidence": "\"headings get GitHub-style unique anchors\"",
-   "note": "Per-document outline and stable anchors."
-  },
-  {
-   "id": "TXT-018",
-   "priority": "P0",
-   "category": "deployment",
-   "status": "verified",
-   "gate": "met",
-   "files": "`App/Route.fs`, `Engine/Dispatch.fs`",
-   "evidence": "Route tests; browser S06 (direct URL, reload, back/forward)",
-   "note": "Hash routes, reload and back/forward are tested against the built shell. On the deployed site a pasted address, a direct report link and a link with no branch each open the right report (tools/verify-real-github.mjs --site)."
-  },
-  {
-   "id": "TXT-019",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Core/Search.fs`, `App/Views.fs` (`searchView`), `App/Route.fs`",
-   "evidence": "SearchTests; `tests/browser/search.spec.mjs` (7 tests); evaluation check `search`; screenshots 10, 11",
-   "note": "In-browser full-text search: titles, headings, body, footnotes; snippets, highlights, coverage, bounded; no index leaves memory."
-  },
-  {
-   "id": "TXT-020",
-   "priority": "P0",
-   "category": "accessibility",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`web/styles/textus.css`, `Views.fs`",
-   "evidence": "browser axe test; S13 keyboard; screenshots 06–08",
-   "note": "Automated axe and keyboard tests pass. No manual screen-reader or VoiceOver pass has been recorded, which WCAG 2.2 AA conformance requires.",
-   "next": "Manual assistive-technology review on a real device."
-  },
-  {
-   "id": "TXT-021",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Views.fs` revision panel",
-   "evidence": "S05, S20",
-   "note": "Origin, path, commit, fetch time versus commit time."
-  },
-  {
-   "id": "TXT-022",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Core/Brand.fs`, `web/vendor/forma/brands`",
-   "evidence": "S10/S11; screenshots 01 vs 04",
-   "note": "Publication brand independent of application identity."
-  },
-  {
-   "id": "TXT-023",
-   "priority": "P1",
-   "category": "functional",
-   "status": "planned",
-   "gate": "n/a",
-   "files": "—",
-   "evidence": "—",
-   "note": "Backlinks."
-  },
-  {
-   "id": "TXT-024",
-   "priority": "P0",
-   "category": "print",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Views.printView`, `web/styles/folio-theme-adapter.css`",
-   "evidence": "browser S08, S09 (PDF in test-results)",
-   "note": "Folio 0.4.3 components from the same model."
-  },
-  {
-   "id": "TXT-025",
-   "priority": "P0",
-   "category": "print",
-   "status": "verified",
-   "gate": "met",
-   "files": "`web/tree-adapter.js` (print counter)",
-   "evidence": "browser S08",
-   "note": "Browser print; renderer limits stated."
-  },
-  {
-   "id": "TXT-026",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Core/Composition.fs`",
-   "evidence": "S02, S03/S04; screenshot 03",
-   "note": "Ordered composition; missing selections visible."
-  },
-  {
-   "id": "TXT-027",
-   "priority": "P1",
-   "category": "print",
-   "status": "partial",
-   "gate": "n/a",
-   "files": "`web/styles/print.css`",
-   "evidence": "S08 PDF",
-   "note": "Cover, contents, page counters in Chromium. No running headers; Folio has no page-number or header component (U-002)."
-  },
-  {
-   "id": "TXT-028",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Render.fs`, `Composition.fs`",
-   "evidence": "\"malicious markdown renders inert\", \"raw HTML is preserved as visible source\"",
-   "note": "Evidence, captions, tables, figures preserved; unsupported material visible."
-  },
-  {
-   "id": "TXT-029",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Snapshot.fs`",
-   "evidence": "\"snapshot manifest records revisions, blobs and versions\"; S20",
-   "note": "Manifest records revision, blobs, configuration and versions. It does not record asset hashes, required/optional status or omissions, and there is no validation of a manifest against a later view.",
-   "next": "Add asset digests and omissions to the manifest; add manifest validation."
-  },
-  {
-   "id": "TXT-030",
-   "priority": "P1",
-   "category": "print",
-   "status": "planned",
-   "gate": "n/a",
-   "files": "—",
-   "evidence": "—",
-   "note": "Standalone HTML and deterministic PDF export."
-  },
-  {
-   "id": "TXT-031",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Engine/*`, `Wasm/Program.cs`, `web/main.js`, `web/tree-adapter.js`",
-   "evidence": "LimenBridge tests; all browser tests run the real WASM",
-   "note": "F# and WASM through Limen; one governed adapter."
-  },
-  {
-   "id": "TXT-032",
-   "priority": "P0",
-   "category": "deployment",
-   "status": "verified",
-   "gate": "met",
-   "files": "`.github/workflows/pages.yml`, `tools/build-site.sh`",
-   "evidence": "[DEPLOYMENT-VERIFICATION.md](../evidence/DEPLOYMENT-VERIFICATION.md); `docs/evidence/live/result.md`, `theme.md`; evaluation check `deployment`",
-   "note": "The deploy workflow publishes the shell to GitHub Pages, served at https://textus.echelonfoundry.com/ (kemiller2002.github.io/textus/ redirects there). The deployed shell was verified against real GitHub: three directories, and two runtime themes. Theme and example changes do not trigger a deployment."
-  },
-  {
-   "id": "TXT-033",
-   "priority": "P0",
-   "category": "security",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`src/Textus.Server/*`",
-   "evidence": "`Textus.Server.Tests`",
-   "note": "Server authorization tested on every route. The browser shell sends no bearer token, so no reader can sign in (B-007). Not deployed.",
-   "next": "Fides.Client sign-in in the shell; hosting (B-001)."
-  },
-  {
-   "id": "TXT-034",
-   "priority": "P0",
-   "category": "security",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/Html.fs`, `web/tree-adapter.js`, CSP in `web/index.html`",
-   "evidence": "Security tests; browser S17",
-   "note": "Untrusted Markdown inert; CSP; allowlisted tree."
-  },
-  {
-   "id": "TXT-035",
-   "priority": "P0",
-   "category": "security",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Engine/Bridge.fs` (`Credentials Omit`, `headersOf`); `Core/Provider.fs` (`GitHub.authorize`); `Server/GitHubPorts.fs` (Fides `ServiceToken.mint`, one repository, `contents`/`metadata` read)",
-   "evidence": "\"a report route requests GitHub without credentials\"; TokenTests (13); `tests/browser/token.spec.mjs`; server \"logs never carry tokens\"",
-   "note": "Textus ships no credential, and none appears in source, configuration, addresses, storage, cache keys or logs; server-side installation tokens are tested. By owner direction (D-024) a reader may enter their own GitHub personal access token to read a private repository: it is held in the tab's memory and sent only to api.github.com. That is a repository credential in the browser, so this requirement is not met as written while the stopgap exists (SR-011).",
-   "next": "Owner amends TXT-035 to admit a reader-supplied token, or the stopgap is withdrawn once protected sign-in is deployed (B-001, B-002, B-007)."
-  },
-  {
-   "id": "TXT-036",
-   "priority": "P0",
-   "category": "security",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Engine/Bridge.fs` (GET only)",
-   "evidence": "LimenBridge tests",
-   "note": "No write path exists."
-  },
-  {
-   "id": "TXT-037",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`tests/**`, `.github/workflows/ci.yml`",
-   "evidence": "CI: F# tests, server tests, Chromium browser tests, strict evaluation",
-   "note": "Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate job runs the browser tests in Firefox and WebKit: 35 pass in each, 7 PDF tests skipped in each. It has been green once and does not gate yet. No deployment smoke test because nothing is deployed.",
-   "next": "Make the cross-browser job required after a second green run (D-019); smoke test after B-004."
-  },
-  {
-   "id": "TXT-038",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`tools/fetch-dotnet-deps.sh` (sha256 pins: Limen 0.9.1, Fides 0.3.0, Fides.Hosting 0.3.0), `package.json`, `package-lock.json`",
-   "evidence": "Build fails on checksum mismatch",
-   "note": "Limen 0.9.1, Forma 1.6.0, Folio 0.4.3, Fides 0.3.0 pinned by checksum. Forma 1.6.0 is not in the echelon-registry set (which registers 1.3.1), and Textus has no conditor.json, ros.json or registry entry.",
-   "next": "Register Textus and Forma 1.6.0 in echelon-registry, or record an owner exception."
-  },
-  {
-   "id": "TXT-039",
-   "priority": "P0",
-   "category": "usability",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Views.fs` picker, `Update.fs`",
-   "evidence": "browser phone selection test; screenshot 09",
-   "note": "Any public repository opens at runtime."
-  },
-  {
-   "id": "TXT-040",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Update.fs` session generations",
-   "evidence": "S05, S05b, S07, S20",
-   "note": "One commit per session; coherent refresh."
-  },
-  {
-   "id": "TXT-041",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/ReportConfig.fs`",
-   "evidence": "Config tests (version, unknown keys, defaults private)",
-   "note": "Versioned, validated configuration; no credential field."
-  },
-  {
-   "id": "TXT-042",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Views.fs` states",
-   "evidence": "S16, S18, rate-limit tests (unit + browser)",
-   "note": "Loading, empty, partial, not found, forbidden, rate-limited states."
-  },
-  {
-   "id": "TXT-043",
-   "priority": "P0",
-   "category": "performance",
-   "status": "tested",
-   "gate": "met",
-   "files": "`App/State.fs` counters, `tools/evaluate.mjs`",
-   "evidence": "`docs/evidence/evaluation/report.md`; [PERFORMANCE.md](../evidence/PERFORMANCE.md)",
-   "note": "Counters in the app; baselines measured by tools/evaluate.mjs at 6 and 60 documents and by the long-report print tests."
-  },
-  {
-   "id": "TXT-044",
-   "priority": "P0",
-   "category": "deployment",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`src/Textus.Server` (single ASP.NET Core process)",
-   "evidence": "Host test; no database",
-   "note": "One ASP.NET Core process, no database. No approved host exists for it.",
-   "next": "Owner chooses a host (B-001)."
-  },
-  {
-   "id": "TXT-045",
-   "priority": "P0",
-   "category": "security",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`Update.fs` cache policy; `Server/Api.fs`, `Server/Access.fs`",
-   "evidence": "S18, S19; server ApiTests and AccessTests",
-   "note": "Server-side leak tests pass, including the asset admission fix (SR-001, TXT-075). Cannot be confirmed end to end without a deployment.",
-   "next": "After B-001/B-002/B-007."
-  },
-  {
-   "id": "TXT-046",
-   "priority": "P0",
-   "category": "security",
-   "status": "verified",
-   "gate": "met",
-   "files": "`examples/helix-note-synthetic`",
-   "evidence": "Fixture is fictional; Pages guard rejects .md/.yaml in site",
-   "note": "All fixtures synthetic; Pages guard rejects source files."
-  },
-  {
-   "id": "TXT-047",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Core/ReportConfig.fs`, fixture `textus.report.yaml`",
-   "evidence": "\"the fixture configuration is valid and ordered\"; S01",
-   "note": "Declarative report definition."
-  },
-  {
-   "id": "TXT-048",
-   "priority": "P0",
-   "category": "usability",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Views.fs` picker, `Route.fs`",
-   "evidence": "browser phone selection test; screenshot 09",
-   "note": "Phone selection workflow."
-  },
-  {
-   "id": "TXT-049",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Views.fs` (individual, combined, print)",
-   "evidence": "S01, S02, S08, S09",
-   "note": "Individual, combined, print from one definition."
-  },
-  {
-   "id": "TXT-050",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Route.fs`, `Views.fs` view switch",
-   "evidence": "S06; route round-trip",
-   "note": "View switching keeps identity and revision."
-  },
-  {
-   "id": "TXT-051",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Composition.fs`, picker reorder",
-   "evidence": "S03/S04 (unit + browser)",
-   "note": "Explicit order; reorder, include, exclude."
-  },
-  {
-   "id": "TXT-052",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Views.fs` cover/contents",
-   "evidence": "S02",
-   "note": "Only configured or source metadata shown."
-  },
-  {
-   "id": "TXT-053",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/Composition.fs`, `Core/ReportConfig.fs` (`qualifyDerived`)",
-   "evidence": "\"combined view namespaces every id uniquely\"; ConfigTests path-qualified ids; IngestionTests",
-   "note": "Ids namespaced per occurrence; same-named files get stable path-qualified ids (see TXT-071)."
-  },
-  {
-   "id": "TXT-054",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Markdown.fs`",
-   "evidence": "footnotes, alerts tests",
-   "note": "GFM, reference links, alerts, footnotes."
-  },
-  {
-   "id": "TXT-055",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Views.fs` coverage",
-   "evidence": "S02, S16; screenshot 03",
-   "note": "Progressive combined view with coverage."
-  },
-  {
-   "id": "TXT-056",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Update.fs`",
-   "evidence": "S05 browser (source change, no redeploy), S20",
-   "note": "Refresh adopts a new revision without redeploy."
-  },
-  {
-   "id": "TXT-057",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "`web/index.html`, `build-site.sh`",
-   "evidence": "screenshots 01–05",
-   "note": "Pinned Forma and Folio."
-  },
-  {
-   "id": "TXT-058",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Core/Brand.fs`, `folio-theme-adapter.css`",
-   "evidence": "S10/S11 (screen + `--ef-print-*` differ)",
-   "note": "One brand definition for screen and print."
-  },
-  {
-   "id": "TXT-059",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`vendor/echelon`",
-   "evidence": "Echelon theme 1.1.3 verified checksum",
-   "note": "No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text.",
-   "next": "Owner approves a mark and brand manifest (B-003)."
-  },
-  {
-   "id": "TXT-060",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Views.fs`",
-   "evidence": "screenshots 01 vs 04",
-   "note": "Report identity distinct from application identity."
-  },
-  {
-   "id": "TXT-061",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Views.fs`, `textus.css`",
-   "evidence": "screenshots 01–03, 06–08",
-   "note": "Cover, measure, navigation, responsive tables."
-  },
-  {
-   "id": "TXT-062",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "browser S10/S11",
-   "evidence": "computed style assertions across screen and print",
-   "note": "Two themes, identical content, computed styles differ on screen and in print."
-  },
-  {
-   "id": "TXT-063",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Render.fs`",
-   "evidence": "no inferred relationships; content rendered as authored",
-   "note": "Presentation only; nothing inferred."
-  },
-  {
-   "id": "TXT-064",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`Render.fs`, `Validation.fs`",
-   "evidence": "S09 (missing asset blocks), screenshot 05",
-   "note": "Public and reader-token reports (TXT-131): images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
-   "next": "Decide the authenticated-asset design (TXT-119); upstream Fides request U-004."
-  },
-  {
-   "id": "TXT-065",
-   "priority": "P0",
-   "category": "print",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Views.printView`, `print.css`",
-   "evidence": "`tests/browser/print.spec.mjs`; [PRINT-VERIFICATION.md](../evidence/PRINT-VERIFICATION.md)",
-   "note": "Cover, identity, ordered sections, contents, tables, figures, source register; one, several and all documents; verified from extracted PDF text. Source references in print are opt-in since TXT-128 (owner direction 2026-12-14)."
-  },
-  {
-   "id": "TXT-066",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`Core/Validation.fs` (`missingRequiredAssetsFor`), `Views.fs`",
-   "evidence": "S09, S08b (partial scopes are gated too); screenshot 05",
-   "note": "Validation summary; formal print blocked for any scope that lacks a required asset."
-  },
-  {
-   "id": "TXT-067",
-   "priority": "P0",
-   "category": "security",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`Update.fs`, `ReportConfig` (private default), `src/Textus.Server`",
-   "evidence": "S18, S19; server ApiTests",
-   "note": "Server routes deny by default. Not usable end to end (B-001, B-002, B-007).",
-   "next": "As TXT-033."
-  },
-  {
-   "id": "TXT-068",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/Discovery.fs`, `App/Route.fs` (`GitHubDirectory`), `App/Update.fs`, `Views.homeView`",
-   "evidence": "DiscoveryTests (engine: default branch, slash refs, pasted addresses); `tests/browser/directory.spec.mjs`; RouteTests",
-   "note": "A pasted GitHub directory address, or owner/repository/ref/directory, opens as a report; the repository root is a directory; a branch name containing slashes is found by trying one more path segment at a time; a phone workflow opens it in one step. Verified against provider doubles in CI and against real GitHub by hand (TXT-088)."
-  },
-  {
-   "id": "TXT-069",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`Core/Discovery.fs` (`configure`), `Core/ReportConfig.fs` (`directory`)",
-   "evidence": "DiscoveryTests \"a directory with no configuration file opens as a complete report\"; directory.spec; screenshot 12",
-   "note": "A directory with no configuration file, front matter or manifest produces a working report; the title comes from the directory or repository name and the cover says it was generated; the chosen trusted brand applies."
-  },
-  {
-   "id": "TXT-070",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Discovery.fs` (`discover`, `exclusionOf`)",
-   "evidence": "DiscoveryTests (extensions, exclusions with reasons, top level)",
-   "note": "Automatic recursive discovery, a top-level-only option, .md/.markdown in any case, and default exclusions (hidden paths, tooling directories, agent and contributor files) with the reason for each shown in report status. Explicit lists exist separately. Missing: hybrid discovery with overrides, glob filters, per-document overrides, and a way to re-include an excluded file.",
-   "next": "Add a `discover:` section to the configuration (globs, depth, overrides)."
-  },
-  {
-   "id": "TXT-071",
-   "priority": "P0",
-   "category": "fidelity",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Discovery.fs` (`naturalCompare`, `comparePaths`), `ReportConfig.derivePathId`",
-   "evidence": "DiscoveryTests (numeric order, README first, total order, identities); ConfigTests path-qualified ids",
-   "note": "Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata.",
-   "next": "Decide which metadata key orders documents; implement and test."
-  },
-  {
-   "id": "TXT-072",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`App/Update.fs`, `App/Views.fs`",
-   "evidence": "DiscoveryTests \"every discovered document opens alone, together, and prints\"; directory.spec",
-   "note": "Discovered documents open individually, combined and in print; navigation, contents, search and validation come from the same collection and revision; non-Markdown files are assets."
-  },
-  {
-   "id": "TXT-073",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`App/Update.fs` (`afterListing`, `isStale`)",
-   "evidence": "DiscoveryTests \"files added to or removed ... join or leave the report on refresh\"; directory.spec; S05c; S20",
-   "note": "Refresh and cache-duration revalidation re-discover the directory: added and removed files join and leave at one revision, atomically. A commit-pinned directory report never follows a branch."
-  },
-  {
-   "id": "TXT-074",
-   "priority": "P0",
-   "category": "usability",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`App/Route.fs`, `ReportConfig.toYaml`, status view",
-   "evidence": "RouteTests round trip; ConfigTests and DiscoveryTests configuration round trip; directory.spec reload",
-   "note": "Public directory reports have shareable, reloadable links, and the derived configuration can be copied and reads back identically. Missing: import of a saved configuration from the device, any remembered list of reports, and opaque identifiers for private reports (needs the protected deployment).",
-   "next": "Download/import through limen.files; remembered reports in registered mode."
-  },
-  {
-   "id": "TXT-075",
-   "priority": "P0",
-   "category": "security",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Server/Access.fs`, `Server/Api.fs`",
-   "evidence": "AccessTests (3), ApiTests \"unrelated files under the report root are not served as assets\"; SECURITY-REVIEW SR-001",
-   "note": "The protected server authorizes every listing, document and asset request and no longer serves a file merely because it is under the report root (SR-001). It still admits any servable file under a declared `assetRoots` directory, which is a declared prefix rather than a resolved reference, and it has no directory discovery at all.",
-   "next": "Server-side directory discovery; admit only assets declared or referenced by an included document."
-  },
-  {
-   "id": "TXT-076",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Discovery.fs`, `App/Views.fs` (`sessionState`)",
-   "evidence": "DiscoveryTests (empty, missing, truncated); directory.spec empty directory; `docs/evidence/performance/scale.md`",
-   "note": "Empty directories, unknown refs, missing directories, truncated listings (warned) and rate limits are handled and tested; work is bounded to four requests in flight. Missing: symbolic links are treated as documents, submodules are silently absent, a truncated listing does not block formal print, and directories beyond about 250 documents load too slowly (see PERFORMANCE.md).",
-   "next": "Carry file mode in the listing; block formal print on a truncated listing; make search and status incremental."
-  },
-  {
-   "id": "TXT-077",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Discovery.fs`",
-   "evidence": "—",
-   "note": "Discovery is a pure function of a listing, independent of GitHub. There is no local directory import and no documented provider contract.",
-   "next": "Local directory selection through limen.files; document the provider contract."
-  },
-  {
-   "id": "TXT-078",
-   "priority": "P0",
-   "category": "deployment",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`docs/MAKING-A-REPORT.md`",
-   "evidence": "directory.spec phone test (local build); real GitHub run on an iPhone viewport",
-   "note": "A one-step quickstart is documented (MAKING-A-REPORT.md), and it works on the deployed site at an iPhone viewport against real GitHub. There is no protected directory example.",
-   "next": "Protected host and sign-in (B-001, B-007)."
-  },
-  {
-   "id": "TXT-079",
-   "priority": "P0",
-   "category": "deployment",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`tools/build-site.sh`, `.github/workflows/pages.yml` guard",
-   "evidence": "Pages guard; not demonstrated against a second repository",
-   "note": "Any public owner/repository/ref/directory is read at runtime and the shell artifact contains no report content (the Pages build rejects Markdown and YAML). Not demonstrated against a repository other than this one, because no separate synthetic content repository exists.",
-   "next": "Owner creates or authorizes a public synthetic content repository (B-011)."
-  },
-  {
-   "id": "TXT-080",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`App/Route.fs`",
-   "evidence": "directory.spec reload and direct link",
-   "note": "A public directory report opens directly from its link, with brand and view preserved, with no deployment in either repository. Opaque identifiers for protected directories do not exist.",
-   "next": "Protected deployment (B-001, B-002, B-007)."
-  },
-  {
-   "id": "TXT-081",
-   "priority": "P0",
-   "category": "usability",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Views.homeView`",
-   "evidence": "directory.spec; DiscoveryTests pasted addresses",
-   "note": "The home form takes an address or repository, branch (default: the provider's default branch) and brand, and opens the report without code or deployment. There is no report key and nothing is saved.",
-   "next": "Registered mode (TXT-089)."
-  },
-  {
-   "id": "TXT-082",
-   "priority": "P0",
-   "category": "functional",
-   "status": "planned",
-   "gate": "blocked",
-   "files": "—",
-   "evidence": "—",
-   "note": "No registry exists. Keys need durable server-side state, which needs the approved host.",
-   "next": "Owner chooses the durable store and host (B-001)."
-  },
-  {
-   "id": "TXT-083",
-   "priority": "P0",
-   "category": "security",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`Server/GitHubPorts.fs`",
-   "evidence": "server tests \"logs never carry tokens\"",
-   "note": "The server reads private repositories only through a GitHub App installation token minted server-side; no token is accepted from or sent to the browser, a URL, a configuration or a log. There is no registry to associate a credential with a report key.",
-   "next": "B-002; registry."
-  },
-  {
-   "id": "TXT-084",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`App/Update.fs` (`startRefresh`, `settleIncoming`)",
-   "evidence": "S05, S05b; browser S05; DiscoveryTests refresh",
-   "note": "\"Get latest\" re-resolves the moving ref regardless of cache age, re-reads the configuration or re-discovers the directory, and switches coherently; unchanged documents are reused from the blob cache; nothing is redeployed or written. It sits in the page footer of every report view, which is not prominent.",
-   "next": "Move the action into the report header."
-  },
-  {
-   "id": "TXT-085",
-   "priority": "P0",
-   "category": "functional",
-   "status": "planned",
-   "gate": "unmet",
-   "files": "—",
-   "evidence": "—",
-   "note": "No per-file \"Get latest file\". \"Try again\" retries failed retrieval at the pinned revision.",
-   "next": "Implement targeted refresh and its result states."
-  },
-  {
-   "id": "TXT-086",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Views.fs` revision panel",
-   "evidence": "S05, S05b notices",
-   "note": "The resolved commit and last-checked time are shown, and a refresh reports changed, unchanged or failed; outdated answers are ignored. Missing: last successful refresh as a separate time, per-file blob information, cancel, and a stale warning that persists after a failed check.",
-   "next": "Extend the revision panel."
-  },
-  {
-   "id": "TXT-087",
-   "priority": "P0",
-   "category": "functional",
-   "status": "tested",
-   "gate": "met",
-   "files": "`App/Update.fs`",
-   "evidence": "S20",
-   "note": "A commit-pinned report never re-resolves its ref (S20); Get latest is not offered on it, and the footer says it is a fixed snapshot. A living report offers a separate fixed-snapshot address instead."
-  },
-  {
-   "id": "TXT-088",
-   "priority": "P0",
-   "category": "deployment",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`tools/verify-real-github.mjs`",
-   "evidence": "`docs/evidence/real-github/result.md` (3 real public directories, run by hand)",
-   "note": "The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). The same checks pass on the deployed site (docs/evidence/live/result.md). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site.",
-   "next": "Owner provides two synthetic content repositories (B-011) and enables Pages (B-004)."
-  },
-  {
-   "id": "TXT-089",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`App/*`",
-   "evidence": "all direct-mode tests",
-   "note": "Direct public mode works with no registry and no database, and no report needs a rebuild. Registered mode does not exist.",
-   "next": "Design and build the registry once a durable store is approved."
-  },
-  {
-   "id": "TXT-090",
-   "priority": "P0",
-   "category": "usability",
-   "status": "planned",
-   "gate": "blocked",
-   "files": "—",
-   "evidence": "—",
-   "note": "No administration interface.",
-   "next": "Registry and host (B-001)."
-  },
-  {
-   "id": "TXT-091",
-   "priority": "P0",
-   "category": "security",
-   "status": "planned",
-   "gate": "blocked",
-   "files": "—",
-   "evidence": "—",
-   "note": "The server policy distinguishes readers per publication and resource kind. There are no manager or administrator roles and no management operations to authorize.",
-   "next": "Registry and host."
-  },
-  {
-   "id": "TXT-092",
-   "priority": "P0",
-   "category": "functional",
-   "status": "planned",
-   "gate": "blocked",
-   "files": "—",
-   "evidence": "—",
-   "note": "No registry record or store.",
-   "next": "Owner chooses the durable store."
-  },
-  {
-   "id": "TXT-093",
-   "priority": "P0",
-   "category": "functional",
-   "status": "planned",
-   "gate": "blocked",
-   "files": "—",
-   "evidence": "—",
-   "note": "The direct-mode equivalent exists (resolve commit, discover, build navigation, load the requested document first). Nothing resolves a key.",
-   "next": "Registry."
-  },
-  {
-   "id": "TXT-094",
-   "priority": "P0",
-   "category": "performance",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`App/State.fs` cache, `Update.cacheKey`",
-   "evidence": "S19",
-   "note": "Parsed documents are cached by blob and parser version in memory (public only), so changing brand or order does not re-fetch unchanged Markdown. Manifest and composition are not cached separately, the cache is unbounded with no eviction, and configuration and content revisions are not tracked separately.",
-   "next": "Bound the cache; separate caches."
-  },
-  {
-   "id": "TXT-095",
-   "priority": "P0",
-   "category": "performance",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`App/Update.fs` (`isStale`)",
-   "evidence": "S05c",
-   "note": "Manual Get latest and revalidation on navigation after 300 seconds (configurable). No periodic check while a report is simply being read, no visibility or backoff handling, no per-file refresh.",
-   "next": "Periodic check through limen.schedule."
-  },
-  {
-   "id": "TXT-096",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Brand.fs`, `App/Route.fs`",
-   "evidence": "S10/S11; directory.spec brand in link",
-   "note": "The same directory opens under different trusted brands by link, with no content copied, and brand does not leak between reports (S10/S11). Independent keys and access policies need the registry.",
-   "next": "Registry."
-  },
-  {
-   "id": "TXT-097",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Snapshot.fs`",
-   "evidence": "S20; snapshot manifest test",
-   "note": "A living report offers \"Open this revision as a fixed snapshot\": a separate address pinned to the commit shown, which keeps its documents and order when the source moves. The manifest records commit, configuration, ordered documents and versions but not asset hashes, and no registry configuration version exists.",
-   "next": "Asset digests in the manifest; registry version when the registry exists."
-  },
-  {
-   "id": "TXT-098",
-   "priority": "P0",
-   "category": "functional",
-   "status": "planned",
-   "gate": "blocked",
-   "files": "[HELIX-NOTE-INTEGRATION.md](../requirements/HELIX-NOTE-INTEGRATION.md) (proposed contract)",
-   "evidence": "—",
-   "note": "No programmatic contract. Helix Note today produces Typst PDFs from its database and no Markdown (see HELIX-NOTE-INTEGRATION.md).",
-   "next": "Registry and host; Helix Note Markdown export."
-  },
-  {
-   "id": "TXT-099",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "`web/vendor/forma`, `web/vendor/folio`, `web/styles/tokens.css`",
-   "evidence": "[TOKEN-CONTRACT.md](../architecture/TOKEN-CONTRACT.md); token hygiene check",
-   "note": "Screen styling is the pinned Forma release and print is the pinned Folio release, consumed as shipped. Textus owns a token layer of 84 publication-specific tokens and layout rules that hold no visual literal. No cloned component library."
-  },
-  {
-   "id": "TXT-100",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "`web/styles/tokens.css`, `textus.css`, `print-preview.css`, `print.css`",
-   "evidence": "`tools/token-hygiene.mjs` (0 findings, no exceptions); screenshots unchanged by the migration",
-   "note": "Every appearance value in Textus-owned rules, print included, resolves through a custom property with no literal fallback; literals exist only in web/styles/tokens.css. The CI check reports 0 findings with an empty exception list. Three breakpoints remain literal because CSS cannot read a custom property in a media query; they are listed in the hygiene configuration."
-  },
-  {
-   "id": "TXT-101",
-   "priority": "P0",
-   "category": "security",
-   "status": "verified",
-   "gate": "met",
-   "files": "`App/Views.fs`, `Core/Render.fs`, `web/tree-adapter.js`",
-   "evidence": "token hygiene (F#, adapter, HTML); theme.spec \"the address cannot supply CSS\"",
-   "note": "F# emits elements, classes, ids, accessibility attributes and brand and theme identifiers. No style attribute, no generated CSS, no decision on a brand's name; the hygiene check scans F# and the adapter. The one place that sets custom properties is the fenced theme capability, which receives validated (token, value, medium) triples."
-  },
-  {
-   "id": "TXT-102",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`docs/architecture/TOKEN-CONTRACT.md`, `tools/token-inventory.mjs`",
-   "evidence": "[TOKEN-INVENTORY.md](../architecture/TOKEN-INVENTORY.md) (generated, checked in CI)",
-   "note": "Token contract version 1 and a generated inventory (name, default, type, medium, owner) exist and CI keeps the inventory current. Cascade order is documented. No brand asset manifest: a brand or theme cannot yet supply a logo or font file.",
-   "next": "Brand and theme asset manifest for logos and fonts (also needs an approved mark, B-003)."
-  },
-  {
-   "id": "TXT-103",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Theme.fs`, `Core/Brand.fs`, `App/Update.fs` (`syncTheme`)",
-   "evidence": "ThemeTests engine scenarios; `tests/browser/theme.spec.mjs`",
-   "note": "A report names an approved theme after its brand (brand@theme-key); the theme is retrieved at run time, validated and applied to screen and print with no build and no change to Markdown or markup. There is no registry in which to register a publication, and a snapshot does not pin its theme.",
-   "next": "Registry (B-012); snapshot theme pinning (TXT-115)."
-  },
-  {
-   "id": "TXT-104",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`web/tree-adapter.js`, `web/styles/tokens.css`, `Core/Brand.fs`",
-   "evidence": "ThemeTests \"does not leak\"; theme.spec fallback test; print.spec page numbers",
-   "note": "Theme and brand tokens are scoped to the report root and mirrored to the document root so page margin boxes resolve them. Unknown brand, unknown theme, invalid theme and unreachable theme each have a tested fallback, and a theme does not leak to the next report. Dark colour scheme under a theme and dialogs are not verified.",
-   "next": "Verify dark scheme and dialogs under both synthetic themes."
-  },
-  {
-   "id": "TXT-105",
-   "priority": "P0",
-   "category": "print",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`web/styles/print.css`, `folio-theme-adapter.css`",
-   "evidence": "theme.spec PDF test; `docs/evidence/theme/print.json`; print.spec",
-   "note": "Print uses Folio's components and tokens; Textus print rules hold no fixed size, margin, gap, rule width or image height. Page size, margins and text position are read back from real PDFs under two themes. Printing with backgrounds disabled and in grayscale is not tested.",
-   "next": "Backgrounds-off and grayscale PDF checks."
-  },
-  {
-   "id": "TXT-106",
-   "priority": "P0",
-   "category": "accessibility",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`web/styles/textus.css`, `tokens.css`",
-   "evidence": "browser axe and viewport tests (built-in brands)",
-   "note": "Reading width, rail dimensions, control sizes and touch targets are tokens; phone, tablet and desktop layouts and axe checks pass under the built-in brands. Nothing yet stops a theme from choosing low-contrast colours, and text zoom, reflow and reduced motion are not tested under a theme.",
-   "next": "Contrast check on theme colour pairs; zoom and reduced-motion tests under a theme."
-  },
-  {
-   "id": "TXT-107",
-   "priority": "P0",
-   "category": "visual",
-   "status": "verified",
-   "gate": "met",
-   "files": "`tools/token-hygiene.mjs`, `tools/token-hygiene.config.json`, `.github/workflows/ci.yml`",
-   "evidence": "CI steps \"Token hygiene\" (self-test and check); evaluation check",
-   "note": "tools/token-hygiene.mjs parses all Textus-owned CSS with PostCSS and scans HTML, the browser adapter and F#. Its self-test injects each kind of literal, inline style and style injection and fails if any is missed. The exception list holds structural properties and values only; the print stylesheet is not excluded. It runs in CI and in the evaluation."
-  },
-  {
-   "id": "TXT-108",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`themes/clinic-warm`, `themes/ledger-cool`, `tests/browser/theme.spec.mjs`",
-   "evidence": "`docs/evidence/theme/screen.json`, `print.json`; screenshots 13, 14",
-   "note": "Two synthetic themes differ in typography, spacing, reading width, colours, borders and print geometry. One unchanged report is asserted under both, on what the browser laid out: reading text size (18px and 15px), rendered reading width, spacing, rule width, colours and typeface on screen; page size (A4 and Letter), margins and printed type size in complete PDFs. Refusal of hostile CSS, switch without content fetch, fallback and isolation are tested. In CI the report and themes come from the GitHub double; snapshot theme pinning is unbuilt; WebKit evidence depends on the non-gating cross-browser job.",
-   "next": "Real-GitHub theme run; snapshot pinning; WebKit result."
-  },
-  {
-   "id": "TXT-109",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`Core/ReportConfig.fs`, `App/Route.fs`",
-   "evidence": "ThemeTests \"a brand reference may name a theme\"",
-   "note": "A report's configuration or address names an approved theme key next to its content source, and changing it needs no build. Choosing a theme repository, ref and path in report settings needs the registry, which does not exist.",
-   "next": "Registry and a protected host (B-012, B-001)."
-  },
-  {
-   "id": "TXT-110",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Theme.fs`, `Core/TokenInventory.fs`, `App/Update.fs`",
-   "evidence": "ThemeTests \"retrieved from the approved source and applied\"",
-   "note": "A standalone variables.css is retrieved at run time at a resolved commit of the approved theme source and checked against the installed Forma and Folio token inventory. A new theme needs no F# change and no rebuild. No manifest form, no separate screen and print files, no theme assets.",
-   "next": "Theme manifest and assets."
-  },
-  {
-   "id": "TXT-111",
-   "priority": "P0",
-   "category": "security",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`Core/Theme.fs` (`parse`), `web/tree-adapter.js` (governed theme capability)",
-   "evidence": "ThemeTests validator tests (11); theme.spec hostile theme and address tests",
-   "note": "The theme is fetched separately from content and parsed in F# as data: only :root blocks of inventory tokens with typed, bounded values; selectors, rules, imports, URLs, unknown tokens and cycles refuse the whole file. Delivery is a constructed stylesheet under the unchanged CSP. A reader can select among approved themes by address for a public directory report; restricting that choice to managers needs the registry.",
-   "next": "Registry-held theme choice (B-012)."
-  },
-  {
-   "id": "TXT-112",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`App/Update.fs` (`refresh-theme`, `refresh-all`), `App/Views.fs` (`stylingSection`)",
-   "evidence": "ThemeTests \"Get latest styling ... without fetching or parsing any document\", \"Get latest all\"; theme.spec",
-   "note": "Get latest (content only), Get latest styling (theme only, no document fetched or parsed, unchanged revision reuses the applied theme) and Get latest all (both, reported separately) exist and are tested. Get latest file does not exist.",
-   "next": "Get latest file (TXT-085)."
-  },
-  {
-   "id": "TXT-113",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`App/State.fs` (`ThemeStatus`), `App/Views.fs`",
-   "evidence": "ThemeTests unchanged, invalid, missing; theme.spec invalid theme",
-   "note": "Styling revision, check time and status are shown separately from content. Changed, unchanged, invalid and unavailable are distinguished; the last valid theme is kept on failure; a theme is never applied in part. Print waits for the first theme check and states when it prints without the named theme or with the last valid one. Unauthorized is not distinguished (public sources only), and there are no theme fonts or assets to wait for.",
-   "next": "Unauthorized status with protected mode; theme assets (TXT-110)."
-  },
-  {
-   "id": "TXT-114",
-   "priority": "P0",
-   "category": "functional",
-   "status": "planned",
-   "gate": "blocked",
-   "files": "—",
-   "evidence": "—",
-   "note": "No persisted configuration. Theme state is held per session and keyed by theme key and revision.",
-   "next": "Registry (B-012)."
-  },
-  {
-   "id": "TXT-115",
-   "priority": "P0",
-   "category": "functional",
-   "status": "planned",
-   "gate": "unmet",
-   "files": "—",
-   "evidence": "—",
-   "note": "A fixed snapshot pins content. Its theme still follows the theme source, and Get latest styling is offered on a snapshot.",
-   "next": "Pin theme commit and file hash in the snapshot address and manifest, verifying that the commit belongs to the approved source (fork commits are reachable through the parent repository)."
-  },
-  {
-   "id": "TXT-116",
-   "priority": "P0",
-   "category": "deployment",
-   "status": "partial",
-   "gate": "blocked",
-   "files": "`tests/browser/theme.spec.mjs`",
-   "evidence": "theme.spec (provider double only)",
-   "note": "On the deployed shell, against real GitHub, one unchanged report takes two themes from the theme source at a resolved commit; reading text, page size and margins follow the theme, and Get latest styling asks only for the theme revision. Not demonstrated: a separate theme repository, editing through mobile settings, theme assets.",
-   "next": "Registry (B-012); approved theme repository (B-013)."
-  },
-  {
-   "id": "TXT-117",
-   "priority": "P0",
-   "category": "print",
-   "status": "verified",
-   "gate": "met",
-   "files": "`tests/browser/print.spec.mjs`, `tests/browser/support/pdf.mjs`",
-   "evidence": "6 print tests reading PDFs with poppler; `docs/evidence/print/`; [PRINT-VERIFICATION.md](../evidence/PRINT-VERIFICATION.md)",
-   "note": "A complete report prints, and the PDF is read back: every document once and in order, cover, contents, 80 table rows, captions, footnotes, source register, page numbers, no clipped words, no blank pages; reports of 51, 104 and 205 pages. Source references in print are opt-in since TXT-128 (owner direction 2026-12-14)."
-  },
-  {
-   "id": "TXT-118",
-   "priority": "P0",
-   "category": "functional",
-   "status": "verified",
-   "gate": "met",
-   "files": "`tools/evaluate.mjs`, `tools/register.mjs`, `docs/implementation/readiness.json`",
-   "evidence": "`docs/evidence/evaluation/report.md`",
-   "note": "Evaluation reports nine category results and a readiness verdict that cannot be 'ready' while any P0 requirement is unmet or blocked."
-  },
-  {
-   "id": "TXT-119",
-   "priority": "P0",
-   "category": "security",
-   "status": "planned",
-   "gate": "blocked",
-   "files": "—",
-   "evidence": "—",
-   "note": "Authenticated retrieval of images and attachments in protected reports.",
-   "next": "Design decision plus Fides resource session (U-004, B-008)."
-  },
-  {
-   "id": "TXT-120",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`src/Textus.App/Views.fs`, `web/styles/textus.css`, `web/tree-adapter.js`, `tools/forma-conformance.config.json`",
-   "evidence": "`docs/architecture/FORMA-CONFORMANCE.md` (generated inventory); `tests/browser/professional-report.spec.mjs`; CI all three browsers",
-   "note": "Inventory done: 46 Forma classes in use, 76 local appearance classes of which 48 have a Forma equivalent and are not yet migrated and 28 are recorded gaps; 6 reviewed restyles. The report header is migrated to Forma's site header with its collapsible navigation and the local masthead and view-switch rules are removed. Upstream issues for the gaps have not been filed (needs access to the Forma repository).",
-   "next": "Migrate the 48 listed components (root to forma-site, disclosures, index, pagination, footer, code); file upstream issues for the gaps."
-  },
-  {
-   "id": "TXT-121",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`web/styles/tokens.css`, `docs/architecture/TOKEN-INVENTORY.md`, `tools/forma-conformance.config.json`",
-   "evidence": "Governed list of 81 local tokens enforced by `tools/forma-conformance.mjs`; three masthead/view-switch tokens removed",
-   "note": "Local tokens are now a closed, checked list, so none can be added unreviewed. The token-by-token comparison against upstream Forma/Folio equivalents has not been done.",
-   "next": "Audit each of the 81 tokens against upstream; replace equivalents; propose upstream additions for the rest."
-  },
-  {
-   "id": "TXT-122",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`themes/professional-report/variables.css`, `web/styles/textus.css`, `tests/browser/professional-report.spec.mjs`",
-   "evidence": "`docs/evidence/professional-report/screen.json`, `print.json`: 17px body at 1.65 leading, 46rem measure, Letter 612x792pt with 54pt margins, against a provider double; live: `docs/evidence/live/professional-report.json` (`tools/verify-live-professional-report.mjs`, deployed site reading real GitHub, 2026-12-14)",
-   "note": "Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Separately, on the deployed site reading real GitHub, the screen values (17px, 1.65 leading, serif headings) and the one-row phone header were confirmed. The live PDF and live Get latest styling were not exercised.",
-   "next": "Exercise the live PDF and live refresh; then review for acceptance."
-  },
-  {
-   "id": "TXT-123",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`tests/browser/professional-report.spec.mjs`, `src/Textus.App/Views.fs`",
-   "evidence": "`docs/evidence/professional-report/*.png` and `layout-*.json` (desktop, tablet, iPhone, 320px); axe on six views; keyboard, 200% zoom, table containment; PDF text and geometry readback",
-   "note": "Phone header reduced from about 316px to 69px through Forma's collapsible navigation. Reviewed: cover, document, complete report, search, status, print preview. Not yet reviewed with this theme: error and loading states, source selection and settings; cover title size and narrow table columns not yet addressed; no before/after pairs kept beyond the header measurement. Browsers: Chromium, Firefox and WebKit engines in CI only; real Safari, iOS and Edge untested.",
-   "next": "Review remaining views, address cover title and cramped columns through Forma patterns, keep before/after pairs."
-  },
-  {
-   "id": "TXT-124",
-   "priority": "P0",
-   "category": "visual",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`tools/forma-conformance.mjs`, `tools/forma-conformance.config.json`, `.github/workflows/ci.yml`",
-   "evidence": "CI step runs 16 negative self-tests and the generated-document check; `tests/browser/professional-report.spec.mjs` in CI",
-   "note": "Conformance check in CI detects unknown Forma classes, competing frameworks, restyled Forma components, unregistered local components, unapproved tokens and stale register entries. It passes only because 48 outstanding migrations are registered; strict mode fails by design until they are done. Theme acceptance so far uses a provider double; live retrieval pending.",
-   "next": "Complete migrations so strict mode passes; record live retrieval."
-  },
-  {
-   "id": "TXT-125",
-   "priority": "P0",
-   "category": "functional",
-   "status": "implemented",
-   "gate": "unmet",
-   "files": "`src/Textus.App/Update.fs` (`projectFileIn`, `pinToDirectory`, `afterListing`)",
-   "evidence": "DiscoveryTests (order from the project file, pinned source, subdirectory file ignored); `tests/browser/directory.spec.mjs` in Chromium, Firefox and WebKit; live: `docs/evidence/live/project-file.json` (deployed site reading real GitHub, 2026-12-14)",
-   "note": "Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests, in the browser suite on three engines, and once on the deployed site against real GitHub (title and order from the file). Unlisted Markdown files are left out and are not yet named as such in report status.",
-   "next": "List unlisted files in report status; then review for acceptance."
-  },
-  {
-   "id": "TXT-126",
-   "priority": "P0",
-   "category": "functional",
-   "status": "implemented",
-   "gate": "unmet",
-   "files": "`src/Textus.Core/Paths.fs` (`resolve`), `src/Textus.Core/Composition.fs` (`listed`), `src/Textus.App/Views.fs` (`assetUrl`)",
-   "evidence": "PathTests (file above the report directory resolves; above the repository is refused); DiscoveryTests (image two directories above the opened directory is shown); `docs/evidence/live/outside-directory.json` (deployed site, Chromium: two images two directories above the opened directory load)",
-   "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite.",
-   "next": "Add a browser test; owner decision on the protected server (SR-012)."
-  },
-  {
-   "id": "TXT-127",
-   "priority": "P0",
-   "category": "functional",
-   "status": "implemented",
-   "gate": "unmet",
-   "files": "`src/Textus.Core/ReportConfig.fs` (`report.theme`), `src/Textus.Core/Theme.fs` (`isProjectFile`, `Location`), `src/Textus.App/Update.fs` (`themeKeyOf`, `themeLocation`), `src/Textus.App/Views.fs` (`stylingSection`), `examples/own-styling-synthetic`",
-   "evidence": "DiscoveryTests (styling file applied; file above the report directory; hostile file refused whole; path leaving the repository refused without a request; missing file; approved theme in the address takes precedence); ConfigTests (`report.theme` accepts only a relative .css path); TokenTests (private report's styling read with the reader's token, from the one repository); ThemeTests (the example is valid); `tests/browser/theme.spec.mjs` (TXT-127); `docs/evidence/live/project-styling.json` (deployed site, Chromium)",
-   "note": "A project file can name a styling file for its report, read from the report's own repository and held to the approved-theme rules (SR-013). Not built: project styling for reports served by the protected server; a contrast check on project styling; styling-supplied logos or fonts. Checked on the deployed site in Chromium on 2026-12-14 (applied on load); Get latest styling and print were not exercised there.",
-   "next": "Owner decision on project styling for the protected server."
-  },
-  {
-   "id": "TXT-128",
-   "priority": "P0",
-   "category": "functional",
-   "status": "implemented",
-   "gate": "unmet",
-   "files": "`src/Textus.Core/ReportConfig.fs` (`defaultPrint`, `print.preserveSourceReferences`), `src/Textus.App/Views.fs` (print document)",
-   "evidence": "DiscoveryTests (print leaves source details out by default; carries them when asked); `tests/browser/print.spec.mjs` (the PDF of the complete report has no source register, revision, versions or source file lines); `tests/browser/reader.spec.mjs` S08 (a report that asks for them still prints the register)",
-   "note": "Owner direction changes the default of TXT-065 and TXT-117: source file names, the source register, the revision and versions print only when the project file asks. A project file that already says `preserveSourceReferences: true` (for example one made with Copy configuration before this change) keeps printing them. The \"Document n of N\" counter is not printed either (owner direction); a document whose source has no title then prints with no title line. Source details were checked absent on the deployed print view in Chromium on 2026-12-14.",
-   "next": "Decide whether a document without a title of its own should print its file-name title."
-  },
-  {
-   "id": "TXT-129",
-   "priority": "P0",
-   "category": "functional",
-   "status": "partial",
-   "gate": "unmet",
-   "files": "`src/Textus.Core/ReportConfig.fs` (`report.logo`, `print.footer`), `src/Textus.App/Views.fs` (`outputIdentity`, `outputLabel`, print cover, report footer), `web/styles/print.css`, `examples/own-styling-synthetic`",
-   "evidence": "DiscoveryTests (no application name in a printed or on-screen report with no brand; logo and footer from the project file; logo path leaving the repository gives none); ConfigTests (`report.logo`, `print.footer`); `tests/browser/print.spec.mjs` (TXT-129: PDF read back has the footer line and no application name; the logo is loaded on the cover)",
-   "note": "White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Checked on the deployed site in Chromium on 2026-12-15 with `examples/own-styling-synthetic` (`docs/evidence/live/white-label.json`): logo loaded, footer line present, no application name in the PDF text. Not built: fonts loaded from a file, a running header, a logo through the protected server, SVG logos. The browser tab title still says Textus on screen.",
-   "next": "Decide on font files and a running header."
-  },
-  {
-   "id": "TXT-130",
-   "priority": "P0",
-   "category": "functional",
-   "status": "implemented",
-   "gate": "unmet",
-   "files": "`src/Textus.Core/ReportConfig.fs` (`print.footerOnCover`), `src/Textus.App/Views.fs` (`withRunningFooter`, print cover), `web/tree-adapter.js` (`applyRunningFooter`), `web/styles/print.css`",
-   "evidence": "DiscoveryTests (footer line handed over for the pages and absent from the cover; on the cover when asked; a brand's footer follows the same rule); ConfigTests (`print.footerOnCover`); `tests/browser/print.spec.mjs` (TXT-129/130: no footer on the cover, footer line in the PDF after the contents page)",
-   "note": "The footer line prints in the page margin of every page after the cover, left of the page number, and on the cover only with `print.footerOnCover: true`. Page-margin text prints in Chromium-based browsers only; Firefox and WebKit print neither it nor page numbers. Not yet checked on the deployed site.",
-   "next": "Live check with `examples/own-styling-synthetic`."
-  },
-  {
-   "id": "TXT-131",
-   "priority": "P0",
-   "category": "functional",
-   "status": "implemented",
-   "gate": "unmet",
-   "files": "`src/Textus.Core/Provider.fs` (`wantsBytes`, `isBase64`), `src/Textus.Core/Paths.fs` (`imageDataUrl`), `src/Textus.App/Update.fs` (`scheduleImages`), `src/Textus.App/Views.fs` (`assetUrl`), `src/Textus.Engine/Bridge.fs`, `web/tree-adapter.js` (`IMAGE_DATA`)",
-   "evidence": "TokenTests (images and logo of a private repository read through the API with the token and shown from memory; dropped with the token; none requested without a token; only base64 accepted); `tests/browser/token.spec.mjs` (a private figure is displayed from memory and the raw host receives no request)",
-   "note": "With a reader's token, a private repository's raster images and logo are read through the GitHub API and held in memory (SR-015). One image may be at most 8 MB. Images travel with each rendered tree, so many large photographs make this mode slow. SVG and attachments stay out. Checked only against a test double: no real token or private repository was used.",
-   "next": "Owner check with a real private repository; if slow with many photographs, hand images to the adapter once rather than with every tree."
-  }
- ]
+  "note": "Source of truth for requirement status. gate: met = acceptance evidence exists in CI; unmet = work outstanding in this repository; blocked = needs an owner action or an upstream release; n/a = not required for the initial release (P1). tools/evaluate.mjs reads this file.",
+  "categories": [
+    {
+      "id": "functional",
+      "title": "Functional completeness"
+    },
+    {
+      "id": "fidelity",
+      "title": "Document fidelity"
+    },
+    {
+      "id": "visual",
+      "title": "Visual presentation"
+    },
+    {
+      "id": "print",
+      "title": "Print quality"
+    },
+    {
+      "id": "performance",
+      "title": "Runtime performance"
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    },
+    {
+      "id": "deployment",
+      "title": "Deployment readiness"
+    },
+    {
+      "id": "usability",
+      "title": "Operational usability"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "TXT-001",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Core/Provider.fs`, `App/Update.fs`",
+      "evidence": "EngineScenario S01, S05; browser S01, S05",
+      "note": "Read-only GitHub provider; GET only."
+    },
+    {
+      "id": "TXT-002",
+      "priority": "P0",
+      "category": "security",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`Core/ReportConfig.fs`, `App/Update.fs` (`apiBase`), `src/Textus.Server`",
+      "evidence": "S18; server ApiTests",
+      "note": "Public repositories work. Private repositories: server tested, but the browser cannot sign in (B-007) and nothing is hosted (B-001, B-002).",
+      "next": "Wire Fides.Client into the shell; owner provides host and GitHub App."
+    },
+    {
+      "id": "TXT-003",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/ReportConfig.fs`, `App/Views.fs` (picker), `App/Route.fs`",
+      "evidence": "Config tests; browser \"repository selection works without a terminal\"; screenshot 09",
+      "note": "Owner, repository, ref, root, or individual files through the picker."
+    },
+    {
+      "id": "TXT-004",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Provider.fs`",
+      "evidence": "S16; listing unit tests",
+      "note": "Recursive discovery and truncated-tree honesty are tested. Glob include/exclude filters do not exist; filtering is per document.",
+      "next": "Add include/exclude globs to the configuration, or revise the requirement."
+    },
+    {
+      "id": "TXT-005",
+      "priority": "P1",
+      "category": "functional",
+      "status": "planned",
+      "gate": "n/a",
+      "files": "—",
+      "evidence": "—",
+      "note": "One source per report."
+    },
+    {
+      "id": "TXT-006",
+      "priority": "P1",
+      "category": "functional",
+      "status": "partial",
+      "gate": "n/a",
+      "files": "`ReportConfig.SourceConfig.Supplied`",
+      "evidence": "—",
+      "note": "Supplied-content provider exists in Core (digest-identified); the shell has no local-file picker and the app's supplied branch is a stub.",
+      "next": "Local multi-file selection through limen.files v1."
+    },
+    {
+      "id": "TXT-007",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`web/index.html` startup, `App/Views.fs` states",
+      "evidence": "browser \"startup is never blank\"; screenshot 00",
+      "note": "Runtime rendering; startup, progress and failure states."
+    },
+    {
+      "id": "TXT-008",
+      "priority": "P0",
+      "category": "performance",
+      "status": "tested",
+      "gate": "met",
+      "files": "`App/Update.fs`",
+      "evidence": "S01/S02 (tree first, bodies on demand)",
+      "note": "Tree first, bodies on demand, at most four in flight, current view first."
+    },
+    {
+      "id": "TXT-009",
+      "priority": "P0",
+      "category": "performance",
+      "status": "tested",
+      "gate": "met",
+      "files": "`App/State.fs`, `App/Update.fs` (`isStale`)",
+      "evidence": "S19, S05b, S05c (revalidation after the cache duration)",
+      "note": "Cache by blob and parser version; a living report revalidates on navigation after its cache duration and on manual refresh."
+    },
+    {
+      "id": "TXT-010",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/Markdown.fs`, `Core/Yaml.fs`",
+      "evidence": "Markdown tests; IngestionTests (ordinary corpus)",
+      "note": "CommonMark, GFM, bounded front matter; ordinary-Markdown corpus added."
+    },
+    {
+      "id": "TXT-011",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/Paths.fs`, `Core/Composition.fs`",
+      "evidence": "Path tests; \"cross-document links resolve\"; \"missing heading anchor is unresolved\"",
+      "note": "Relative links, anchors, assets, percent-encoding, traversal rejection."
+    },
+    {
+      "id": "TXT-012",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/Model.fs`, `Core/Markdown.fs`",
+      "evidence": "IngestionTests \"no source word is lost\"; evaluation check `fidelity`",
+      "note": "Typed model; no source word lost across the ordinary corpus."
+    },
+    {
+      "id": "TXT-013",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Core/Validation.fs`, `App/Views.fs`",
+      "evidence": "S16, S16b; screenshot 05",
+      "note": "Failures isolated per document with source identity."
+    },
+    {
+      "id": "TXT-014",
+      "priority": "P1",
+      "category": "fidelity",
+      "status": "partial",
+      "gate": "n/a",
+      "files": "`Core/Markdown.fs`",
+      "evidence": "footnotes test (P0 via TXT-054)",
+      "note": "Mermaid and math shown as source, not rendered."
+    },
+    {
+      "id": "TXT-015",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "`web/styles/textus.css` (Forma tokens only), `tools/build-site.sh`",
+      "evidence": "Brand test S10/S11; screenshots 01–04",
+      "note": "Forma 1.6.0 consumed from the release; tokens only."
+    },
+    {
+      "id": "TXT-016",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`App/Views.fs` (report nav, pager)",
+      "evidence": "S01",
+      "note": "Navigation follows the configured order."
+    },
+    {
+      "id": "TXT-017",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/Markdown.fs` anchors, `Views` outline",
+      "evidence": "\"headings get GitHub-style unique anchors\"",
+      "note": "Per-document outline and stable anchors."
+    },
+    {
+      "id": "TXT-018",
+      "priority": "P0",
+      "category": "deployment",
+      "status": "verified",
+      "gate": "met",
+      "files": "`App/Route.fs`, `Engine/Dispatch.fs`",
+      "evidence": "Route tests; browser S06 (direct URL, reload, back/forward)",
+      "note": "Hash routes, reload and back/forward are tested against the built shell. On the deployed site a pasted address, a direct report link and a link with no branch each open the right report (tools/verify-real-github.mjs --site)."
+    },
+    {
+      "id": "TXT-019",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Core/Search.fs`, `App/Views.fs` (`searchView`), `App/Route.fs`",
+      "evidence": "SearchTests; `tests/browser/search.spec.mjs` (7 tests); evaluation check `search`; screenshots 10, 11",
+      "note": "In-browser full-text search: titles, headings, body, footnotes; snippets, highlights, coverage, bounded; no index leaves memory."
+    },
+    {
+      "id": "TXT-020",
+      "priority": "P0",
+      "category": "accessibility",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`web/styles/textus.css`, `Views.fs`",
+      "evidence": "browser axe test; S13 keyboard; screenshots 06–08",
+      "note": "Automated axe and keyboard tests pass. No manual screen-reader or VoiceOver pass has been recorded, which WCAG 2.2 AA conformance requires.",
+      "next": "Manual assistive-technology review on a real device."
+    },
+    {
+      "id": "TXT-021",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Views.fs` revision panel",
+      "evidence": "S05, S20",
+      "note": "Origin, path, commit, fetch time versus commit time."
+    },
+    {
+      "id": "TXT-022",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Core/Brand.fs`, `web/vendor/forma/brands`",
+      "evidence": "S10/S11; screenshots 01 vs 04",
+      "note": "Publication brand independent of application identity."
+    },
+    {
+      "id": "TXT-023",
+      "priority": "P1",
+      "category": "functional",
+      "status": "planned",
+      "gate": "n/a",
+      "files": "—",
+      "evidence": "—",
+      "note": "Backlinks."
+    },
+    {
+      "id": "TXT-024",
+      "priority": "P0",
+      "category": "print",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Views.printView`, `web/styles/folio-theme-adapter.css`",
+      "evidence": "browser S08, S09 (PDF in test-results)",
+      "note": "Folio 0.4.3 components from the same model."
+    },
+    {
+      "id": "TXT-025",
+      "priority": "P0",
+      "category": "print",
+      "status": "verified",
+      "gate": "met",
+      "files": "`web/tree-adapter.js` (print counter)",
+      "evidence": "browser S08",
+      "note": "Browser print; renderer limits stated."
+    },
+    {
+      "id": "TXT-026",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Core/Composition.fs`",
+      "evidence": "S02, S03/S04; screenshot 03",
+      "note": "Ordered composition; missing selections visible."
+    },
+    {
+      "id": "TXT-027",
+      "priority": "P1",
+      "category": "print",
+      "status": "partial",
+      "gate": "n/a",
+      "files": "`web/styles/print.css`",
+      "evidence": "S08 PDF",
+      "note": "Cover, contents, page counters in Chromium. No running headers; Folio has no page-number or header component (U-002)."
+    },
+    {
+      "id": "TXT-028",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Render.fs`, `Composition.fs`",
+      "evidence": "\"malicious markdown renders inert\", \"raw HTML is preserved as visible source\"",
+      "note": "Evidence, captions, tables, figures preserved; unsupported material visible."
+    },
+    {
+      "id": "TXT-029",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Snapshot.fs`",
+      "evidence": "\"snapshot manifest records revisions, blobs and versions\"; S20",
+      "note": "Manifest records revision, blobs, configuration and versions. It does not record asset hashes, required/optional status or omissions, and there is no validation of a manifest against a later view.",
+      "next": "Add asset digests and omissions to the manifest; add manifest validation."
+    },
+    {
+      "id": "TXT-030",
+      "priority": "P1",
+      "category": "print",
+      "status": "planned",
+      "gate": "n/a",
+      "files": "—",
+      "evidence": "—",
+      "note": "Standalone HTML and deterministic PDF export."
+    },
+    {
+      "id": "TXT-031",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Engine/*`, `Wasm/Program.cs`, `web/main.js`, `web/tree-adapter.js`",
+      "evidence": "LimenBridge tests; all browser tests run the real WASM",
+      "note": "F# and WASM through Limen; one governed adapter."
+    },
+    {
+      "id": "TXT-032",
+      "priority": "P0",
+      "category": "deployment",
+      "status": "verified",
+      "gate": "met",
+      "files": "`.github/workflows/pages.yml`, `tools/build-site.sh`",
+      "evidence": "[DEPLOYMENT-VERIFICATION.md](../evidence/DEPLOYMENT-VERIFICATION.md); `docs/evidence/live/result.md`, `theme.md`; evaluation check `deployment`",
+      "note": "The deploy workflow publishes the shell to GitHub Pages, served at https://textus.echelonfoundry.com/ (kemiller2002.github.io/textus/ redirects there). The deployed shell was verified against real GitHub: three directories, and two runtime themes. Theme and example changes do not trigger a deployment."
+    },
+    {
+      "id": "TXT-033",
+      "priority": "P0",
+      "category": "security",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`src/Textus.Server/*`",
+      "evidence": "`Textus.Server.Tests`",
+      "note": "Server authorization tested on every route. The browser shell sends no bearer token, so no reader can sign in (B-007). Not deployed.",
+      "next": "Fides.Client sign-in in the shell; hosting (B-001)."
+    },
+    {
+      "id": "TXT-034",
+      "priority": "P0",
+      "category": "security",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/Html.fs`, `web/tree-adapter.js`, CSP in `web/index.html`",
+      "evidence": "Security tests; browser S17",
+      "note": "Untrusted Markdown inert; CSP; allowlisted tree."
+    },
+    {
+      "id": "TXT-035",
+      "priority": "P0",
+      "category": "security",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Engine/Bridge.fs` (`Credentials Omit`, `headersOf`); `Core/Provider.fs` (`GitHub.authorize`); `Server/GitHubPorts.fs` (Fides `ServiceToken.mint`, one repository, `contents`/`metadata` read)",
+      "evidence": "\"a report route requests GitHub without credentials\"; TokenTests (13); `tests/browser/token.spec.mjs`; server \"logs never carry tokens\"",
+      "note": "Textus ships no credential, and none appears in source, configuration, addresses, storage, cache keys or logs; server-side installation tokens are tested. By owner direction (D-024) a reader may enter their own GitHub personal access token to read a private repository: it is held in the tab's memory and sent only to api.github.com. That is a repository credential in the browser, so this requirement is not met as written while the stopgap exists (SR-011).",
+      "next": "Owner amends TXT-035 to admit a reader-supplied token, or the stopgap is withdrawn once protected sign-in is deployed (B-001, B-002, B-007)."
+    },
+    {
+      "id": "TXT-036",
+      "priority": "P0",
+      "category": "security",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Engine/Bridge.fs` (GET only)",
+      "evidence": "LimenBridge tests",
+      "note": "No write path exists."
+    },
+    {
+      "id": "TXT-037",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`tests/**`, `.github/workflows/ci.yml`",
+      "evidence": "CI: F# tests, server tests, Chromium browser tests, strict evaluation",
+      "note": "Unit, scenario, server, browser, accessibility and print tests gate CI on Chromium. A separate job runs the browser tests in Firefox and WebKit: 35 pass in each, 7 PDF tests skipped in each. It has been green once and does not gate yet. No deployment smoke test because nothing is deployed.",
+      "next": "Make the cross-browser job required after a second green run (D-019); smoke test after B-004."
+    },
+    {
+      "id": "TXT-038",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`tools/fetch-dotnet-deps.sh` (sha256 pins: Limen 0.9.1, Fides 0.3.0, Fides.Hosting 0.3.0), `package.json`, `package-lock.json`",
+      "evidence": "Build fails on checksum mismatch",
+      "note": "Limen 0.9.1, Forma 1.6.0, Folio 0.4.3, Fides 0.3.0 pinned by checksum. Forma 1.6.0 is not in the echelon-registry set (which registers 1.3.1), and Textus has no conditor.json, ros.json or registry entry.",
+      "next": "Register Textus and Forma 1.6.0 in echelon-registry, or record an owner exception."
+    },
+    {
+      "id": "TXT-039",
+      "priority": "P0",
+      "category": "usability",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Views.fs` picker, `Update.fs`",
+      "evidence": "browser phone selection test; screenshot 09",
+      "note": "Any public repository opens at runtime."
+    },
+    {
+      "id": "TXT-040",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Update.fs` session generations",
+      "evidence": "S05, S05b, S07, S20",
+      "note": "One commit per session; coherent refresh."
+    },
+    {
+      "id": "TXT-041",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/ReportConfig.fs`",
+      "evidence": "Config tests (version, unknown keys, defaults private)",
+      "note": "Versioned, validated configuration; no credential field."
+    },
+    {
+      "id": "TXT-042",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Views.fs` states",
+      "evidence": "S16, S18, rate-limit tests (unit + browser)",
+      "note": "Loading, empty, partial, not found, forbidden, rate-limited states."
+    },
+    {
+      "id": "TXT-043",
+      "priority": "P0",
+      "category": "performance",
+      "status": "tested",
+      "gate": "met",
+      "files": "`App/State.fs` counters, `tools/evaluate.mjs`",
+      "evidence": "`docs/evidence/evaluation/report.md`; [PERFORMANCE.md](../evidence/PERFORMANCE.md)",
+      "note": "Counters in the app; baselines measured by tools/evaluate.mjs at 6 and 60 documents and by the long-report print tests."
+    },
+    {
+      "id": "TXT-044",
+      "priority": "P0",
+      "category": "deployment",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`src/Textus.Server` (single ASP.NET Core process)",
+      "evidence": "Host test; no database",
+      "note": "One ASP.NET Core process, no database. No approved host exists for it.",
+      "next": "Owner chooses a host (B-001)."
+    },
+    {
+      "id": "TXT-045",
+      "priority": "P0",
+      "category": "security",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`Update.fs` cache policy; `Server/Api.fs`, `Server/Access.fs`",
+      "evidence": "S18, S19; server ApiTests and AccessTests",
+      "note": "Server-side leak tests pass, including the asset admission fix (SR-001, TXT-075). Cannot be confirmed end to end without a deployment.",
+      "next": "After B-001/B-002/B-007."
+    },
+    {
+      "id": "TXT-046",
+      "priority": "P0",
+      "category": "security",
+      "status": "verified",
+      "gate": "met",
+      "files": "`examples/helix-note-synthetic`",
+      "evidence": "Fixture is fictional; Pages guard rejects .md/.yaml in site",
+      "note": "All fixtures synthetic; Pages guard rejects source files."
+    },
+    {
+      "id": "TXT-047",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Core/ReportConfig.fs`, fixture `textus.report.yaml`",
+      "evidence": "\"the fixture configuration is valid and ordered\"; S01",
+      "note": "Declarative report definition."
+    },
+    {
+      "id": "TXT-048",
+      "priority": "P0",
+      "category": "usability",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Views.fs` picker, `Route.fs`",
+      "evidence": "browser phone selection test; screenshot 09",
+      "note": "Phone selection workflow."
+    },
+    {
+      "id": "TXT-049",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Views.fs` (individual, combined, print)",
+      "evidence": "S01, S02, S08, S09",
+      "note": "Individual, combined, print from one definition."
+    },
+    {
+      "id": "TXT-050",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Route.fs`, `Views.fs` view switch",
+      "evidence": "S06; route round-trip",
+      "note": "View switching keeps identity and revision."
+    },
+    {
+      "id": "TXT-051",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Composition.fs`, picker reorder",
+      "evidence": "S03/S04 (unit + browser)",
+      "note": "Explicit order; reorder, include, exclude."
+    },
+    {
+      "id": "TXT-052",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Views.fs` cover/contents",
+      "evidence": "S02",
+      "note": "Only configured or source metadata shown."
+    },
+    {
+      "id": "TXT-053",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/Composition.fs`, `Core/ReportConfig.fs` (`qualifyDerived`)",
+      "evidence": "\"combined view namespaces every id uniquely\"; ConfigTests path-qualified ids; IngestionTests",
+      "note": "Ids namespaced per occurrence; same-named files get stable path-qualified ids (see TXT-071)."
+    },
+    {
+      "id": "TXT-054",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Markdown.fs`",
+      "evidence": "footnotes, alerts tests",
+      "note": "GFM, reference links, alerts, footnotes."
+    },
+    {
+      "id": "TXT-055",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Views.fs` coverage",
+      "evidence": "S02, S16; screenshot 03",
+      "note": "Progressive combined view with coverage."
+    },
+    {
+      "id": "TXT-056",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Update.fs`",
+      "evidence": "S05 browser (source change, no redeploy), S20",
+      "note": "Refresh adopts a new revision without redeploy."
+    },
+    {
+      "id": "TXT-057",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "`web/index.html`, `build-site.sh`",
+      "evidence": "screenshots 01–05",
+      "note": "Pinned Forma and Folio."
+    },
+    {
+      "id": "TXT-058",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Core/Brand.fs`, `folio-theme-adapter.css`",
+      "evidence": "S10/S11 (screen + `--ef-print-*` differ)",
+      "note": "One brand definition for screen and print."
+    },
+    {
+      "id": "TXT-059",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`vendor/echelon`",
+      "evidence": "Echelon theme 1.1.3 verified checksum",
+      "note": "No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text.",
+      "next": "Owner approves a mark and brand manifest (B-003)."
+    },
+    {
+      "id": "TXT-060",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Views.fs`",
+      "evidence": "screenshots 01 vs 04",
+      "note": "Report identity distinct from application identity."
+    },
+    {
+      "id": "TXT-061",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Views.fs`, `textus.css`",
+      "evidence": "screenshots 01–03, 06–08",
+      "note": "Cover, measure, navigation, responsive tables."
+    },
+    {
+      "id": "TXT-062",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "browser S10/S11",
+      "evidence": "computed style assertions across screen and print",
+      "note": "Two themes, identical content, computed styles differ on screen and in print."
+    },
+    {
+      "id": "TXT-063",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Render.fs`",
+      "evidence": "no inferred relationships; content rendered as authored",
+      "note": "Presentation only; nothing inferred."
+    },
+    {
+      "id": "TXT-064",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`Render.fs`, `Validation.fs`",
+      "evidence": "S09 (missing asset blocks), screenshot 05",
+      "note": "Public and reader-token reports (TXT-131): images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
+      "next": "Decide the authenticated-asset design (TXT-119); upstream Fides request U-004."
+    },
+    {
+      "id": "TXT-065",
+      "priority": "P0",
+      "category": "print",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Views.printView`, `print.css`",
+      "evidence": "`tests/browser/print.spec.mjs`; [PRINT-VERIFICATION.md](../evidence/PRINT-VERIFICATION.md)",
+      "note": "Cover, identity, ordered sections, contents, tables, figures, source register; one, several and all documents; verified from extracted PDF text. Source references in print are opt-in since TXT-128 (owner direction 2026-12-14)."
+    },
+    {
+      "id": "TXT-066",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`Core/Validation.fs` (`missingRequiredAssetsFor`), `Views.fs`",
+      "evidence": "S09, S08b (partial scopes are gated too); screenshot 05",
+      "note": "Validation summary; formal print blocked for any scope that lacks a required asset."
+    },
+    {
+      "id": "TXT-067",
+      "priority": "P0",
+      "category": "security",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`Update.fs`, `ReportConfig` (private default), `src/Textus.Server`",
+      "evidence": "S18, S19; server ApiTests",
+      "note": "Server routes deny by default. Not usable end to end (B-001, B-002, B-007).",
+      "next": "As TXT-033."
+    },
+    {
+      "id": "TXT-068",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/Discovery.fs`, `App/Route.fs` (`GitHubDirectory`), `App/Update.fs`, `Views.homeView`",
+      "evidence": "DiscoveryTests (engine: default branch, slash refs, pasted addresses); `tests/browser/directory.spec.mjs`; RouteTests",
+      "note": "A pasted GitHub directory address, or owner/repository/ref/directory, opens as a report; the repository root is a directory; a branch name containing slashes is found by trying one more path segment at a time; a phone workflow opens it in one step. Verified against provider doubles in CI and against real GitHub by hand (TXT-088)."
+    },
+    {
+      "id": "TXT-069",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`Core/Discovery.fs` (`configure`), `Core/ReportConfig.fs` (`directory`)",
+      "evidence": "DiscoveryTests \"a directory with no configuration file opens as a complete report\"; directory.spec; screenshot 12",
+      "note": "A directory with no configuration file, front matter or manifest produces a working report; the title comes from the directory or repository name and the cover says it was generated; the chosen trusted brand applies."
+    },
+    {
+      "id": "TXT-070",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Discovery.fs` (`discover`, `exclusionOf`)",
+      "evidence": "DiscoveryTests (extensions, exclusions with reasons, top level)",
+      "note": "Automatic recursive discovery, a top-level-only option, .md/.markdown in any case, and default exclusions (hidden paths, tooling directories, agent and contributor files) with the reason for each shown in report status. Explicit lists exist separately. Missing: hybrid discovery with overrides, glob filters, per-document overrides, and a way to re-include an excluded file.",
+      "next": "Add a `discover:` section to the configuration (globs, depth, overrides)."
+    },
+    {
+      "id": "TXT-071",
+      "priority": "P0",
+      "category": "fidelity",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Discovery.fs` (`naturalCompare`, `comparePaths`), `ReportConfig.derivePathId`",
+      "evidence": "DiscoveryTests (numeric order, README first, total order, identities); ConfigTests path-qualified ids",
+      "note": "Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata.",
+      "next": "Decide which metadata key orders documents; implement and test."
+    },
+    {
+      "id": "TXT-072",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`App/Update.fs`, `App/Views.fs`",
+      "evidence": "DiscoveryTests \"every discovered document opens alone, together, and prints\"; directory.spec",
+      "note": "Discovered documents open individually, combined and in print; navigation, contents, search and validation come from the same collection and revision; non-Markdown files are assets."
+    },
+    {
+      "id": "TXT-073",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`App/Update.fs` (`afterListing`, `isStale`)",
+      "evidence": "DiscoveryTests \"files added to or removed ... join or leave the report on refresh\"; directory.spec; S05c; S20",
+      "note": "Refresh and cache-duration revalidation re-discover the directory: added and removed files join and leave at one revision, atomically. A commit-pinned directory report never follows a branch."
+    },
+    {
+      "id": "TXT-074",
+      "priority": "P0",
+      "category": "usability",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`App/Route.fs`, `ReportConfig.toYaml`, status view",
+      "evidence": "RouteTests round trip; ConfigTests and DiscoveryTests configuration round trip; directory.spec reload",
+      "note": "Public directory reports have shareable, reloadable links, and the derived configuration can be copied and reads back identically. Missing: import of a saved configuration from the device, any remembered list of reports, and opaque identifiers for private reports (needs the protected deployment).",
+      "next": "Download/import through limen.files; remembered reports in registered mode."
+    },
+    {
+      "id": "TXT-075",
+      "priority": "P0",
+      "category": "security",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Server/Access.fs`, `Server/Api.fs`",
+      "evidence": "AccessTests (3), ApiTests \"unrelated files under the report root are not served as assets\"; SECURITY-REVIEW SR-001",
+      "note": "The protected server authorizes every listing, document and asset request and no longer serves a file merely because it is under the report root (SR-001). It still admits any servable file under a declared `assetRoots` directory, which is a declared prefix rather than a resolved reference, and it has no directory discovery at all.",
+      "next": "Server-side directory discovery; admit only assets declared or referenced by an included document."
+    },
+    {
+      "id": "TXT-076",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Discovery.fs`, `App/Views.fs` (`sessionState`)",
+      "evidence": "DiscoveryTests (empty, missing, truncated); directory.spec empty directory; `docs/evidence/performance/scale.md`",
+      "note": "Empty directories, unknown refs, missing directories, truncated listings (warned) and rate limits are handled and tested; work is bounded to four requests in flight. Missing: symbolic links are treated as documents, submodules are silently absent, a truncated listing does not block formal print, and directories beyond about 250 documents load too slowly (see PERFORMANCE.md).",
+      "next": "Carry file mode in the listing; block formal print on a truncated listing; make search and status incremental."
+    },
+    {
+      "id": "TXT-077",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Discovery.fs`",
+      "evidence": "—",
+      "note": "Discovery is a pure function of a listing, independent of GitHub. There is no local directory import and no documented provider contract.",
+      "next": "Local directory selection through limen.files; document the provider contract."
+    },
+    {
+      "id": "TXT-078",
+      "priority": "P0",
+      "category": "deployment",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`docs/MAKING-A-REPORT.md`",
+      "evidence": "directory.spec phone test (local build); real GitHub run on an iPhone viewport",
+      "note": "A one-step quickstart is documented (MAKING-A-REPORT.md), and it works on the deployed site at an iPhone viewport against real GitHub. There is no protected directory example.",
+      "next": "Protected host and sign-in (B-001, B-007)."
+    },
+    {
+      "id": "TXT-079",
+      "priority": "P0",
+      "category": "deployment",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`tools/build-site.sh`, `.github/workflows/pages.yml` guard",
+      "evidence": "Pages guard; not demonstrated against a second repository",
+      "note": "Any public owner/repository/ref/directory is read at runtime and the shell artifact contains no report content (the Pages build rejects Markdown and YAML). Not demonstrated against a repository other than this one, because no separate synthetic content repository exists.",
+      "next": "Owner creates or authorizes a public synthetic content repository (B-011)."
+    },
+    {
+      "id": "TXT-080",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`App/Route.fs`",
+      "evidence": "directory.spec reload and direct link",
+      "note": "A public directory report opens directly from its link, with brand and view preserved, with no deployment in either repository. Opaque identifiers for protected directories do not exist.",
+      "next": "Protected deployment (B-001, B-002, B-007)."
+    },
+    {
+      "id": "TXT-081",
+      "priority": "P0",
+      "category": "usability",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Views.homeView`",
+      "evidence": "directory.spec; DiscoveryTests pasted addresses",
+      "note": "The home form takes an address or repository, branch (default: the provider's default branch) and brand, and opens the report without code or deployment. There is no report key and nothing is saved.",
+      "next": "Registered mode (TXT-089)."
+    },
+    {
+      "id": "TXT-082",
+      "priority": "P0",
+      "category": "functional",
+      "status": "planned",
+      "gate": "blocked",
+      "files": "—",
+      "evidence": "—",
+      "note": "No registry exists. Keys need durable server-side state, which needs the approved host.",
+      "next": "Owner chooses the durable store and host (B-001)."
+    },
+    {
+      "id": "TXT-083",
+      "priority": "P0",
+      "category": "security",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`Server/GitHubPorts.fs`",
+      "evidence": "server tests \"logs never carry tokens\"",
+      "note": "The server reads private repositories only through a GitHub App installation token minted server-side; no token is accepted from or sent to the browser, a URL, a configuration or a log. There is no registry to associate a credential with a report key.",
+      "next": "B-002; registry."
+    },
+    {
+      "id": "TXT-084",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`App/Update.fs` (`startRefresh`, `settleIncoming`)",
+      "evidence": "S05, S05b; browser S05; DiscoveryTests refresh",
+      "note": "\"Get latest\" re-resolves the moving ref regardless of cache age, re-reads the configuration or re-discovers the directory, and switches coherently; unchanged documents are reused from the blob cache; nothing is redeployed or written. It sits in the page footer of every report view, which is not prominent.",
+      "next": "Move the action into the report header."
+    },
+    {
+      "id": "TXT-085",
+      "priority": "P0",
+      "category": "functional",
+      "status": "planned",
+      "gate": "unmet",
+      "files": "—",
+      "evidence": "—",
+      "note": "No per-file \"Get latest file\". \"Try again\" retries failed retrieval at the pinned revision.",
+      "next": "Implement targeted refresh and its result states."
+    },
+    {
+      "id": "TXT-086",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Views.fs` revision panel",
+      "evidence": "S05, S05b notices",
+      "note": "The resolved commit and last-checked time are shown, and a refresh reports changed, unchanged or failed; outdated answers are ignored. Missing: last successful refresh as a separate time, per-file blob information, cancel, and a stale warning that persists after a failed check.",
+      "next": "Extend the revision panel."
+    },
+    {
+      "id": "TXT-087",
+      "priority": "P0",
+      "category": "functional",
+      "status": "tested",
+      "gate": "met",
+      "files": "`App/Update.fs`",
+      "evidence": "S20",
+      "note": "A commit-pinned report never re-resolves its ref (S20); Get latest is not offered on it, and the footer says it is a fixed snapshot. A living report offers a separate fixed-snapshot address instead."
+    },
+    {
+      "id": "TXT-088",
+      "priority": "P0",
+      "category": "deployment",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`tools/verify-real-github.mjs`",
+      "evidence": "`docs/evidence/real-github/result.md` (3 real public directories, run by hand)",
+      "note": "The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). The same checks pass on the deployed site (docs/evidence/live/result.md). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site.",
+      "next": "Owner provides two synthetic content repositories (B-011) and enables Pages (B-004)."
+    },
+    {
+      "id": "TXT-089",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`App/*`",
+      "evidence": "all direct-mode tests",
+      "note": "Direct public mode works with no registry and no database, and no report needs a rebuild. Registered mode does not exist.",
+      "next": "Design and build the registry once a durable store is approved."
+    },
+    {
+      "id": "TXT-090",
+      "priority": "P0",
+      "category": "usability",
+      "status": "planned",
+      "gate": "blocked",
+      "files": "—",
+      "evidence": "—",
+      "note": "No administration interface.",
+      "next": "Registry and host (B-001)."
+    },
+    {
+      "id": "TXT-091",
+      "priority": "P0",
+      "category": "security",
+      "status": "planned",
+      "gate": "blocked",
+      "files": "—",
+      "evidence": "—",
+      "note": "The server policy distinguishes readers per publication and resource kind. There are no manager or administrator roles and no management operations to authorize.",
+      "next": "Registry and host."
+    },
+    {
+      "id": "TXT-092",
+      "priority": "P0",
+      "category": "functional",
+      "status": "planned",
+      "gate": "blocked",
+      "files": "—",
+      "evidence": "—",
+      "note": "No registry record or store.",
+      "next": "Owner chooses the durable store."
+    },
+    {
+      "id": "TXT-093",
+      "priority": "P0",
+      "category": "functional",
+      "status": "planned",
+      "gate": "blocked",
+      "files": "—",
+      "evidence": "—",
+      "note": "The direct-mode equivalent exists (resolve commit, discover, build navigation, load the requested document first). Nothing resolves a key.",
+      "next": "Registry."
+    },
+    {
+      "id": "TXT-094",
+      "priority": "P0",
+      "category": "performance",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`App/State.fs` cache, `Update.cacheKey`",
+      "evidence": "S19",
+      "note": "Parsed documents are cached by blob and parser version in memory (public only), so changing brand or order does not re-fetch unchanged Markdown. Manifest and composition are not cached separately, the cache is unbounded with no eviction, and configuration and content revisions are not tracked separately.",
+      "next": "Bound the cache; separate caches."
+    },
+    {
+      "id": "TXT-095",
+      "priority": "P0",
+      "category": "performance",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`App/Update.fs` (`isStale`)",
+      "evidence": "S05c",
+      "note": "Manual Get latest and revalidation on navigation after 300 seconds (configurable). No periodic check while a report is simply being read, no visibility or backoff handling, no per-file refresh.",
+      "next": "Periodic check through limen.schedule."
+    },
+    {
+      "id": "TXT-096",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Brand.fs`, `App/Route.fs`",
+      "evidence": "S10/S11; directory.spec brand in link",
+      "note": "The same directory opens under different trusted brands by link, with no content copied, and brand does not leak between reports (S10/S11). Independent keys and access policies need the registry.",
+      "next": "Registry."
+    },
+    {
+      "id": "TXT-097",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Snapshot.fs`",
+      "evidence": "S20; snapshot manifest test",
+      "note": "A living report offers \"Open this revision as a fixed snapshot\": a separate address pinned to the commit shown, which keeps its documents and order when the source moves. The manifest records commit, configuration, ordered documents and versions but not asset hashes, and no registry configuration version exists.",
+      "next": "Asset digests in the manifest; registry version when the registry exists."
+    },
+    {
+      "id": "TXT-098",
+      "priority": "P0",
+      "category": "functional",
+      "status": "planned",
+      "gate": "blocked",
+      "files": "[HELIX-NOTE-INTEGRATION.md](../requirements/HELIX-NOTE-INTEGRATION.md) (proposed contract)",
+      "evidence": "—",
+      "note": "No programmatic contract. Helix Note today produces Typst PDFs from its database and no Markdown (see HELIX-NOTE-INTEGRATION.md).",
+      "next": "Registry and host; Helix Note Markdown export."
+    },
+    {
+      "id": "TXT-099",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "`web/vendor/forma`, `web/vendor/folio`, `web/styles/tokens.css`",
+      "evidence": "[TOKEN-CONTRACT.md](../architecture/TOKEN-CONTRACT.md); token hygiene check",
+      "note": "Screen styling is the pinned Forma release and print is the pinned Folio release, consumed as shipped. Textus owns a token layer of 84 publication-specific tokens and layout rules that hold no visual literal. No cloned component library."
+    },
+    {
+      "id": "TXT-100",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "`web/styles/tokens.css`, `textus.css`, `print-preview.css`, `print.css`",
+      "evidence": "`tools/token-hygiene.mjs` (0 findings, no exceptions); screenshots unchanged by the migration",
+      "note": "Every appearance value in Textus-owned rules, print included, resolves through a custom property with no literal fallback; literals exist only in web/styles/tokens.css. The CI check reports 0 findings with an empty exception list. Three breakpoints remain literal because CSS cannot read a custom property in a media query; they are listed in the hygiene configuration."
+    },
+    {
+      "id": "TXT-101",
+      "priority": "P0",
+      "category": "security",
+      "status": "verified",
+      "gate": "met",
+      "files": "`App/Views.fs`, `Core/Render.fs`, `web/tree-adapter.js`",
+      "evidence": "token hygiene (F#, adapter, HTML); theme.spec \"the address cannot supply CSS\"",
+      "note": "F# emits elements, classes, ids, accessibility attributes and brand and theme identifiers. No style attribute, no generated CSS, no decision on a brand's name; the hygiene check scans F# and the adapter. The one place that sets custom properties is the fenced theme capability, which receives validated (token, value, medium) triples."
+    },
+    {
+      "id": "TXT-102",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`docs/architecture/TOKEN-CONTRACT.md`, `tools/token-inventory.mjs`",
+      "evidence": "[TOKEN-INVENTORY.md](../architecture/TOKEN-INVENTORY.md) (generated, checked in CI)",
+      "note": "Token contract version 1 and a generated inventory (name, default, type, medium, owner) exist and CI keeps the inventory current. Cascade order is documented. No brand asset manifest: a brand or theme cannot yet supply a logo or font file.",
+      "next": "Brand and theme asset manifest for logos and fonts (also needs an approved mark, B-003)."
+    },
+    {
+      "id": "TXT-103",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Theme.fs`, `Core/Brand.fs`, `App/Update.fs` (`syncTheme`)",
+      "evidence": "ThemeTests engine scenarios; `tests/browser/theme.spec.mjs`",
+      "note": "A report names an approved theme after its brand (brand@theme-key); the theme is retrieved at run time, validated and applied to screen and print with no build and no change to Markdown or markup. There is no registry in which to register a publication, and a snapshot does not pin its theme.",
+      "next": "Registry (B-012); snapshot theme pinning (TXT-115)."
+    },
+    {
+      "id": "TXT-104",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`web/tree-adapter.js`, `web/styles/tokens.css`, `Core/Brand.fs`",
+      "evidence": "ThemeTests \"does not leak\"; theme.spec fallback test; print.spec page numbers",
+      "note": "Theme and brand tokens are scoped to the report root and mirrored to the document root so page margin boxes resolve them. Unknown brand, unknown theme, invalid theme and unreachable theme each have a tested fallback, and a theme does not leak to the next report. Dark colour scheme under a theme and dialogs are not verified.",
+      "next": "Verify dark scheme and dialogs under both synthetic themes."
+    },
+    {
+      "id": "TXT-105",
+      "priority": "P0",
+      "category": "print",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`web/styles/print.css`, `folio-theme-adapter.css`",
+      "evidence": "theme.spec PDF test; `docs/evidence/theme/print.json`; print.spec",
+      "note": "Print uses Folio's components and tokens; Textus print rules hold no fixed size, margin, gap, rule width or image height. Page size, margins and text position are read back from real PDFs under two themes. Printing with backgrounds disabled and in grayscale is not tested.",
+      "next": "Backgrounds-off and grayscale PDF checks."
+    },
+    {
+      "id": "TXT-106",
+      "priority": "P0",
+      "category": "accessibility",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`web/styles/textus.css`, `tokens.css`",
+      "evidence": "browser axe and viewport tests (built-in brands)",
+      "note": "Reading width, rail dimensions, control sizes and touch targets are tokens; phone, tablet and desktop layouts and axe checks pass under the built-in brands. Nothing yet stops a theme from choosing low-contrast colours, and text zoom, reflow and reduced motion are not tested under a theme.",
+      "next": "Contrast check on theme colour pairs; zoom and reduced-motion tests under a theme."
+    },
+    {
+      "id": "TXT-107",
+      "priority": "P0",
+      "category": "visual",
+      "status": "verified",
+      "gate": "met",
+      "files": "`tools/token-hygiene.mjs`, `tools/token-hygiene.config.json`, `.github/workflows/ci.yml`",
+      "evidence": "CI steps \"Token hygiene\" (self-test and check); evaluation check",
+      "note": "tools/token-hygiene.mjs parses all Textus-owned CSS with PostCSS and scans HTML, the browser adapter and F#. Its self-test injects each kind of literal, inline style and style injection and fails if any is missed. The exception list holds structural properties and values only; the print stylesheet is not excluded. It runs in CI and in the evaluation."
+    },
+    {
+      "id": "TXT-108",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`themes/clinic-warm`, `themes/ledger-cool`, `tests/browser/theme.spec.mjs`",
+      "evidence": "`docs/evidence/theme/screen.json`, `print.json`; screenshots 13, 14",
+      "note": "Two synthetic themes differ in typography, spacing, reading width, colours, borders and print geometry. One unchanged report is asserted under both, on what the browser laid out: reading text size (18px and 15px), rendered reading width, spacing, rule width, colours and typeface on screen; page size (A4 and Letter), margins and printed type size in complete PDFs. Refusal of hostile CSS, switch without content fetch, fallback and isolation are tested. In CI the report and themes come from the GitHub double; snapshot theme pinning is unbuilt; WebKit evidence depends on the non-gating cross-browser job.",
+      "next": "Real-GitHub theme run; snapshot pinning; WebKit result."
+    },
+    {
+      "id": "TXT-109",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`Core/ReportConfig.fs`, `App/Route.fs`",
+      "evidence": "ThemeTests \"a brand reference may name a theme\"",
+      "note": "A report's configuration or address names an approved theme key next to its content source, and changing it needs no build. Choosing a theme repository, ref and path in report settings needs the registry, which does not exist.",
+      "next": "Registry and a protected host (B-012, B-001)."
+    },
+    {
+      "id": "TXT-110",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Theme.fs`, `Core/TokenInventory.fs`, `App/Update.fs`",
+      "evidence": "ThemeTests \"retrieved from the approved source and applied\"",
+      "note": "A standalone variables.css is retrieved at run time at a resolved commit of the approved theme source and checked against the installed Forma and Folio token inventory. A new theme needs no F# change and no rebuild. No manifest form, no separate screen and print files, no theme assets.",
+      "next": "Theme manifest and assets."
+    },
+    {
+      "id": "TXT-111",
+      "priority": "P0",
+      "category": "security",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`Core/Theme.fs` (`parse`), `web/tree-adapter.js` (governed theme capability)",
+      "evidence": "ThemeTests validator tests (11); theme.spec hostile theme and address tests",
+      "note": "The theme is fetched separately from content and parsed in F# as data: only :root blocks of inventory tokens with typed, bounded values; selectors, rules, imports, URLs, unknown tokens and cycles refuse the whole file. Delivery is a constructed stylesheet under the unchanged CSP. A reader can select among approved themes by address for a public directory report; restricting that choice to managers needs the registry.",
+      "next": "Registry-held theme choice (B-012)."
+    },
+    {
+      "id": "TXT-112",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`App/Update.fs` (`refresh-theme`, `refresh-all`), `App/Views.fs` (`stylingSection`)",
+      "evidence": "ThemeTests \"Get latest styling ... without fetching or parsing any document\", \"Get latest all\"; theme.spec",
+      "note": "Get latest (content only), Get latest styling (theme only, no document fetched or parsed, unchanged revision reuses the applied theme) and Get latest all (both, reported separately) exist and are tested. Get latest file does not exist.",
+      "next": "Get latest file (TXT-085)."
+    },
+    {
+      "id": "TXT-113",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`App/State.fs` (`ThemeStatus`), `App/Views.fs`",
+      "evidence": "ThemeTests unchanged, invalid, missing; theme.spec invalid theme",
+      "note": "Styling revision, check time and status are shown separately from content. Changed, unchanged, invalid and unavailable are distinguished; the last valid theme is kept on failure; a theme is never applied in part. Print waits for the first theme check and states when it prints without the named theme or with the last valid one. Unauthorized is not distinguished (public sources only), and there are no theme fonts or assets to wait for.",
+      "next": "Unauthorized status with protected mode; theme assets (TXT-110)."
+    },
+    {
+      "id": "TXT-114",
+      "priority": "P0",
+      "category": "functional",
+      "status": "planned",
+      "gate": "blocked",
+      "files": "—",
+      "evidence": "—",
+      "note": "No persisted configuration. Theme state is held per session and keyed by theme key and revision.",
+      "next": "Registry (B-012)."
+    },
+    {
+      "id": "TXT-115",
+      "priority": "P0",
+      "category": "functional",
+      "status": "planned",
+      "gate": "unmet",
+      "files": "—",
+      "evidence": "—",
+      "note": "A fixed snapshot pins content. Its theme still follows the theme source, and Get latest styling is offered on a snapshot.",
+      "next": "Pin theme commit and file hash in the snapshot address and manifest, verifying that the commit belongs to the approved source (fork commits are reachable through the parent repository)."
+    },
+    {
+      "id": "TXT-116",
+      "priority": "P0",
+      "category": "deployment",
+      "status": "partial",
+      "gate": "blocked",
+      "files": "`tests/browser/theme.spec.mjs`",
+      "evidence": "theme.spec (provider double only)",
+      "note": "On the deployed shell, against real GitHub, one unchanged report takes two themes from the theme source at a resolved commit; reading text, page size and margins follow the theme, and Get latest styling asks only for the theme revision. Not demonstrated: a separate theme repository, editing through mobile settings, theme assets.",
+      "next": "Registry (B-012); approved theme repository (B-013)."
+    },
+    {
+      "id": "TXT-117",
+      "priority": "P0",
+      "category": "print",
+      "status": "verified",
+      "gate": "met",
+      "files": "`tests/browser/print.spec.mjs`, `tests/browser/support/pdf.mjs`",
+      "evidence": "6 print tests reading PDFs with poppler; `docs/evidence/print/`; [PRINT-VERIFICATION.md](../evidence/PRINT-VERIFICATION.md)",
+      "note": "A complete report prints, and the PDF is read back: every document once and in order, cover, contents, 80 table rows, captions, footnotes, source register, page numbers, no clipped words, no blank pages; reports of 51, 104 and 205 pages. Source references in print are opt-in since TXT-128 (owner direction 2026-12-14)."
+    },
+    {
+      "id": "TXT-118",
+      "priority": "P0",
+      "category": "functional",
+      "status": "verified",
+      "gate": "met",
+      "files": "`tools/evaluate.mjs`, `tools/register.mjs`, `docs/implementation/readiness.json`",
+      "evidence": "`docs/evidence/evaluation/report.md`",
+      "note": "Evaluation reports nine category results and a readiness verdict that cannot be 'ready' while any P0 requirement is unmet or blocked."
+    },
+    {
+      "id": "TXT-119",
+      "priority": "P0",
+      "category": "security",
+      "status": "planned",
+      "gate": "blocked",
+      "files": "—",
+      "evidence": "—",
+      "note": "Authenticated retrieval of images and attachments in protected reports.",
+      "next": "Design decision plus Fides resource session (U-004, B-008)."
+    },
+    {
+      "id": "TXT-120",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`src/Textus.App/Views.fs`, `web/styles/textus.css`, `web/tree-adapter.js`, `tools/forma-conformance.config.json`",
+      "evidence": "`docs/architecture/FORMA-CONFORMANCE.md` (generated inventory); `tests/browser/professional-report.spec.mjs`; CI all three browsers",
+      "note": "Inventory done: 46 Forma classes in use, 76 local appearance classes of which 48 have a Forma equivalent and are not yet migrated and 28 are recorded gaps; 6 reviewed restyles. The report header is migrated to Forma's site header with its collapsible navigation and the local masthead and view-switch rules are removed. Upstream issues for the gaps have not been filed (needs access to the Forma repository).",
+      "next": "Migrate the 48 listed components (root to forma-site, disclosures, index, pagination, footer, code); file upstream issues for the gaps."
+    },
+    {
+      "id": "TXT-121",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`web/styles/tokens.css`, `docs/architecture/TOKEN-INVENTORY.md`, `tools/forma-conformance.config.json`",
+      "evidence": "Governed list of 81 local tokens enforced by `tools/forma-conformance.mjs`; three masthead/view-switch tokens removed",
+      "note": "Local tokens are now a closed, checked list, so none can be added unreviewed. The token-by-token comparison against upstream Forma/Folio equivalents has not been done.",
+      "next": "Audit each of the 81 tokens against upstream; replace equivalents; propose upstream additions for the rest."
+    },
+    {
+      "id": "TXT-122",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`themes/professional-report/variables.css`, `web/styles/textus.css`, `tests/browser/professional-report.spec.mjs`",
+      "evidence": "`docs/evidence/professional-report/screen.json`, `print.json`: 17px body at 1.65 leading, 46rem measure, Letter 612x792pt with 54pt margins, against a provider double; live: `docs/evidence/live/professional-report.json` (`tools/verify-live-professional-report.mjs`, deployed site reading real GitHub, 2026-12-14)",
+      "note": "Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Separately, on the deployed site reading real GitHub, the screen values (17px, 1.65 leading, serif headings) and the one-row phone header were confirmed. The live PDF and live Get latest styling were not exercised.",
+      "next": "Exercise the live PDF and live refresh; then review for acceptance."
+    },
+    {
+      "id": "TXT-123",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`tests/browser/professional-report.spec.mjs`, `src/Textus.App/Views.fs`",
+      "evidence": "`docs/evidence/professional-report/*.png` and `layout-*.json` (desktop, tablet, iPhone, 320px); axe on six views; keyboard, 200% zoom, table containment; PDF text and geometry readback",
+      "note": "Phone header reduced from about 316px to 69px through Forma's collapsible navigation. Reviewed: cover, document, complete report, search, status, print preview. Not yet reviewed with this theme: error and loading states, source selection and settings; cover title size and narrow table columns not yet addressed; no before/after pairs kept beyond the header measurement. Browsers: Chromium, Firefox and WebKit engines in CI only; real Safari, iOS and Edge untested.",
+      "next": "Review remaining views, address cover title and cramped columns through Forma patterns, keep before/after pairs."
+    },
+    {
+      "id": "TXT-124",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`tools/forma-conformance.mjs`, `tools/forma-conformance.config.json`, `.github/workflows/ci.yml`",
+      "evidence": "CI step runs 16 negative self-tests and the generated-document check; `tests/browser/professional-report.spec.mjs` in CI",
+      "note": "Conformance check in CI detects unknown Forma classes, competing frameworks, restyled Forma components, unregistered local components, unapproved tokens and stale register entries. It passes only because 48 outstanding migrations are registered; strict mode fails by design until they are done. Theme acceptance so far uses a provider double; live retrieval pending.",
+      "next": "Complete migrations so strict mode passes; record live retrieval."
+    },
+    {
+      "id": "TXT-125",
+      "priority": "P0",
+      "category": "functional",
+      "status": "implemented",
+      "gate": "unmet",
+      "files": "`src/Textus.App/Update.fs` (`projectFileIn`, `pinToDirectory`, `afterListing`)",
+      "evidence": "DiscoveryTests (order from the project file, pinned source, subdirectory file ignored); `tests/browser/directory.spec.mjs` in Chromium, Firefox and WebKit; live: `docs/evidence/live/project-file.json` (deployed site reading real GitHub, 2026-12-14)",
+      "note": "Opening a directory that has `textus.report.yaml` directly in it reads that file for the documents and their order. Verified in the engine tests, in the browser suite on three engines, and once on the deployed site against real GitHub (title and order from the file). Unlisted Markdown files are left out and are not yet named as such in report status.",
+      "next": "List unlisted files in report status; then review for acceptance."
+    },
+    {
+      "id": "TXT-126",
+      "priority": "P0",
+      "category": "functional",
+      "status": "implemented",
+      "gate": "unmet",
+      "files": "`src/Textus.Core/Paths.fs` (`resolve`), `src/Textus.Core/Composition.fs` (`listed`), `src/Textus.App/Views.fs` (`assetUrl`)",
+      "evidence": "PathTests (file above the report directory resolves; above the repository is refused); DiscoveryTests (image two directories above the opened directory is shown); `docs/evidence/live/outside-directory.json` (deployed site, Chromium: two images two directories above the opened directory load)",
+      "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite.",
+      "next": "Add a browser test; owner decision on the protected server (SR-012)."
+    },
+    {
+      "id": "TXT-127",
+      "priority": "P0",
+      "category": "functional",
+      "status": "implemented",
+      "gate": "unmet",
+      "files": "`src/Textus.Core/ReportConfig.fs` (`report.theme`), `src/Textus.Core/Theme.fs` (`isProjectFile`, `Location`), `src/Textus.App/Update.fs` (`themeKeyOf`, `themeLocation`), `src/Textus.App/Views.fs` (`stylingSection`), `examples/own-styling-synthetic`",
+      "evidence": "DiscoveryTests (styling file applied; file above the report directory; hostile file refused whole; path leaving the repository refused without a request; missing file; approved theme in the address takes precedence); ConfigTests (`report.theme` accepts only a relative .css path); TokenTests (private report's styling read with the reader's token, from the one repository); ThemeTests (the example is valid); `tests/browser/theme.spec.mjs` (TXT-127); `docs/evidence/live/project-styling.json` (deployed site, Chromium)",
+      "note": "A project file can name a styling file for its report, read from the report's own repository and held to the approved-theme rules (SR-013). Not built: project styling for reports served by the protected server; a contrast check on project styling; styling-supplied logos or fonts. Checked on the deployed site in Chromium on 2026-12-14 (applied on load); Get latest styling and print were not exercised there.",
+      "next": "Owner decision on project styling for the protected server."
+    },
+    {
+      "id": "TXT-128",
+      "priority": "P0",
+      "category": "functional",
+      "status": "implemented",
+      "gate": "unmet",
+      "files": "`src/Textus.Core/ReportConfig.fs` (`defaultPrint`, `print.preserveSourceReferences`), `src/Textus.App/Views.fs` (print document)",
+      "evidence": "DiscoveryTests (print leaves source details out by default; carries them when asked); `tests/browser/print.spec.mjs` (the PDF of the complete report has no source register, revision, versions or source file lines); `tests/browser/reader.spec.mjs` S08 (a report that asks for them still prints the register)",
+      "note": "Owner direction changes the default of TXT-065 and TXT-117: source file names, the source register, the revision and versions print only when the project file asks. A project file that already says `preserveSourceReferences: true` (for example one made with Copy configuration before this change) keeps printing them. The \"Document n of N\" counter is not printed either (owner direction); a document whose source has no title then prints with no title line. Source details were checked absent on the deployed print view in Chromium on 2026-12-14.",
+      "next": "Decide whether a document without a title of its own should print its file-name title."
+    },
+    {
+      "id": "TXT-129",
+      "priority": "P0",
+      "category": "functional",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`src/Textus.Core/ReportConfig.fs` (`report.logo`, `print.footer`), `src/Textus.App/Views.fs` (`outputIdentity`, `outputLabel`, print cover, report footer), `web/styles/print.css`, `examples/own-styling-synthetic`",
+      "evidence": "DiscoveryTests (no application name in a printed or on-screen report with no brand; logo and footer from the project file; logo path leaving the repository gives none); ConfigTests (`report.logo`, `print.footer`); `tests/browser/print.spec.mjs` (TXT-129: PDF read back has the footer line and no application name; the logo is loaded on the cover)",
+      "note": "White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Checked on the deployed site in Chromium on 2026-12-15 with `examples/own-styling-synthetic` (`docs/evidence/live/white-label.json`): logo loaded, footer line present, no application name in the PDF text. Not built: fonts loaded from a file, a running header, a logo through the protected server, SVG logos. The browser tab title still says Textus on screen.",
+      "next": "Decide on font files and a running header."
+    },
+    {
+      "id": "TXT-130",
+      "priority": "P0",
+      "category": "functional",
+      "status": "implemented",
+      "gate": "unmet",
+      "files": "`src/Textus.Core/ReportConfig.fs` (`print.footerOnCover`), `src/Textus.App/Views.fs` (`withRunningFooter`, print cover), `web/tree-adapter.js` (`applyRunningFooter`), `web/styles/print.css`",
+      "evidence": "DiscoveryTests (footer line handed over for the pages and absent from the cover; on the cover when asked; a brand's footer follows the same rule); ConfigTests (`print.footerOnCover`); `tests/browser/print.spec.mjs` (TXT-129/130: no footer on the cover, footer line in the PDF after the contents page)",
+      "note": "The footer line prints in the page margin of every page after the cover, left of the page number, and on the cover only with `print.footerOnCover: true`. Page-margin text prints in Chromium-based browsers only; Firefox and WebKit print neither it nor page numbers. Not yet checked on the deployed site.",
+      "next": "Live check with `examples/own-styling-synthetic`."
+    },
+    {
+      "id": "TXT-131",
+      "priority": "P0",
+      "category": "functional",
+      "status": "implemented",
+      "gate": "unmet",
+      "files": "`src/Textus.Core/Provider.fs` (`wantsBytes`, `isBase64`), `src/Textus.Core/Paths.fs` (`imageDataUrl`), `src/Textus.App/Update.fs` (`scheduleImages`), `src/Textus.App/Views.fs` (`assetUrl`), `src/Textus.Engine/Bridge.fs`, `web/tree-adapter.js` (`IMAGE_DATA`)",
+      "evidence": "TokenTests (images and logo of a private repository read through the API with the token and shown from memory; dropped with the token; none requested without a token; only base64 accepted); `tests/browser/token.spec.mjs` (a private figure is displayed from memory and the raw host receives no request)",
+      "note": "With a reader's token, a private repository's raster images and logo are read through the GitHub API and held in memory (SR-015). One image may be at most 8 MB. Images travel with each rendered tree, so many large photographs make this mode slow. SVG and attachments stay out. Checked only against a test double: no real token or private repository was used.",
+      "next": "Owner check with a real private repository; if slow with many photographs, hand images to the adapter once rather than with every tree."
+    },
+    {
+      "id": "TXT-132",
+      "priority": "P0",
+      "category": "functional",
+      "status": "planned",
+      "gate": "unmet",
+      "files": "`docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md`",
+      "evidence": "—",
+      "note": "Authoritative report index: Read an explicitly selected Markdown index containing an ordered document list. Resolve paths against the index directory at the same source revision, validate duplicate, missing, out-of-scope and unsafe paths, and preserve the exact inclusion and order. Do not silently include the index, excluded exhibit pages or retired drafts. Ordinary directory discovery remains available when no authoritative index is selected.",
+      "next": "Synthetic fixture with non-natural ordering, omitted files, duplicates, missing links and refresh at a new commit; exact order and inclusion in individual, combined and print views."
+    },
+    {
+      "id": "TXT-133",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md`",
+      "evidence": "—",
+      "note": "Authored page templates: Honor validated page_type, section, title, branding and show_title metadata without filename inference. Provide distinct cover, section divider, narrative, photographic exhibit, document exhibit, exhibit register, contents and back-page templates. Preserve source text, heading anchors and evidence; never print front matter or repeat a section heading on the following page when suppression is requested.",
+      "next": "Synthetic report exercises every template, heading suppression, invalid metadata diagnostics, no duplicate authored/generated cover or contents, and unchanged ordinary Markdown rendering."
+    },
+    {
+      "id": "TXT-134",
+      "priority": "P0",
+      "category": "visual",
+      "status": "partial",
+      "gate": "unmet",
+      "files": "`docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md`",
+      "evidence": "—",
+      "note": "HelixNote reference fidelity: Use pool-litigation-v2/branding as the approved identity reference and the original evidence-packet divider and cover HTML/CSS as layout references. Match centered cover and logo, vertically centered divider group, section identifiers, typography, attribution and following content-page layout using approved CSS variables. Preserve report-specific wording; use Forma for screen and Folio for print. Do not copy private case material into public fixtures.",
+      "next": "Compare actual rendered Letter PDFs and screen views using synthetic content against approved reference geometry, typography, logo and spacing; retain measurements and review evidence. No claim of parity from source inspection alone."
+    },
+    {
+      "id": "TXT-135",
+      "priority": "P0",
+      "category": "print",
+      "status": "planned",
+      "gate": "unmet",
+      "files": "`docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md`",
+      "evidence": "—",
+      "note": "Exhibit and table fidelity: Implement page-safe photographic exhibits, original document/PDF exhibits, captions and standardized exhibit registers. Keep original evidence accessible at the pinned revision. Repeat table headers across pages, align headers left, wrap long text, and support report-defined column widths via variables, including 25/50/25 documented-condition tables and 20/52/28 exhibit registers. Do not silently omit or duplicate evidence.",
+      "next": "PDF readback confirms all selected evidence, captions, rows and pages once, no clipped tables, unintended blank pages or unreadable images; verify missing assets and incomplete-output policy."
+    },
+    {
+      "id": "TXT-136",
+      "priority": "P0",
+      "category": "usability",
+      "status": "planned",
+      "gate": "unmet",
+      "files": "`docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md`",
+      "evidence": "—",
+      "note": "Runtime report and branding refresh: Open reports from repository, ref, directory and optional index or configuration, using existing authorized access. Refresh documents, individual files, and approved variable/branding sources at runtime without app rebuild. Maintain revision coherence, report navigation and explicit loading/error states. Render whole report and individual sections/documents without generating a separate static site.",
+      "next": "Refresh source and styling independently, verify exact revision and document order, no stale output, stable section navigation and private access controls on actual deployment."
+    },
+    {
+      "id": "TXT-137",
+      "priority": "P0",
+      "category": "deployment",
+      "status": "planned",
+      "gate": "unmet",
+      "files": "`docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md`",
+      "evidence": "—",
+      "note": "Replacement acceptance gate: Keep existing Python-generated HelixNote reports operational independently of Textus. Do not migrate an active report or retire its generator until owner explicitly approves after verified Textus acceptance. For Mister Quik, continue current Python/Markdown/CSS process and finish delivery independently; Textus is a separate development workstream.",
+      "next": "Green CI, deployment smoke tests, actual screen and PDF comparison, evidence completeness and protected-source verification; explicit owner approval before any migration. No private report content in public deployment."
+    }
+  ]
 }
