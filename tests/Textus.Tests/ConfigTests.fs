@@ -33,7 +33,7 @@ let ``report.theme is a relative path to a css file and nothing else`` () =
             Assert.DoesNotContain(diagnostics, fun d -> d.Code = "config-theme")
         | Error diagnostics, _ -> failwithf "'%s' should be accepted: %A" accepted diagnostics
 
-    for refused in [ "https://example.invalid/x.css"; "//example.invalid/x.css?y"; "branding/variables.scss"; "x.css#frag"; "C:\\\\brand.css"; "javascript:alert(1).css" ] do
+    for refused in [ "https://example.invalid/x.css"; "//example.invalid/x.css?y"; "branding/variables.scss"; "x.css#frag"; "//example.invalid/x.css"; "/branding/variables.css"; "C:\\\\brand.css"; "javascript:alert(1).css" ] do
         match parse refused with
         | Ok config, diagnostics ->
             Assert.True config.Theme.IsNone
@@ -43,6 +43,35 @@ let ``report.theme is a relative path to a css file and nothing else`` () =
     // A project file's styling reference survives being written out again.
     match parse "branding/variables.css" with
     | Ok config, _ -> Assert.Contains("theme: ", ReportConfig.toYaml config)
+    | Error diagnostics, _ -> failwithf "%A" diagnostics
+
+[<Fact>]
+let ``report.logo is a relative path to a raster image, and print.footer is a short line`` () =
+    let parse (logo: string) (footer: string) =
+        ReportConfig.parse $"version: 1\nreport:\n  title: x\n  logo: \"{logo}\"\nsource:\n  provider: github\n  owner: o\n  repository: r\n  ref: main\ndocuments:\n  - path: a.md\nprint:\n  footer: \"{footer}\"\n"
+
+    for accepted in [ "branding/logo.png"; "../shared/Logo.JPG"; "client logo.webp" ] do
+        match parse accepted "Confidential" with
+        | Ok config, diagnostics ->
+            Assert.Equal(Some accepted, config.Logo)
+            Assert.Equal(Some "Confidential", config.Print.Footer)
+            Assert.DoesNotContain(diagnostics, fun d -> d.Code = "config-logo" || d.Code = "config-print-footer")
+            Assert.Contains("logo: ", ReportConfig.toYaml config)
+            Assert.Contains("footer: ", ReportConfig.toYaml config)
+        | Error diagnostics, _ -> failwithf "'%s' should be accepted: %A" accepted diagnostics
+
+    // SVG can carry script, so it is not accepted as a logo; nor is anything outside the repository.
+    for refused in [ "branding/logo.svg"; "https://example.invalid/logo.png"; "//example.invalid/logo.png"; "/branding/logo.png"; "logo.png?x=1"; "data:image/png;base64,AAAA.png" ] do
+        match parse refused "Confidential" with
+        | Ok config, diagnostics ->
+            Assert.True config.Logo.IsNone
+            Assert.Contains(diagnostics, fun d -> d.Code = "config-logo")
+        | Error diagnostics, _ -> failwithf "'%s' should be ignored with a warning: %A" refused diagnostics
+
+    match parse "branding/logo.png" (String.replicate 201 "x") with
+    | Ok config, diagnostics ->
+        Assert.True config.Print.Footer.IsNone
+        Assert.Contains(diagnostics, fun d -> d.Code = "config-print-footer")
     | Error diagnostics, _ -> failwithf "%A" diagnostics
 
 [<Fact>]

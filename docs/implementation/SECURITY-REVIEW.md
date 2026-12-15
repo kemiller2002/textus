@@ -19,6 +19,7 @@ Severity: **high** exposes protected content or makes a protected function unusa
 | SR-011 | Medium | A reader's own GitHub token can be held in the browser (owner-directed stopgap, D-024) | Accepted by the owner; limits below |
 | SR-012 | Low | The report directory no longer limits what a document may reference in its repository (owner direction, TXT-126) | Accepted by the owner for public and reader-token reading; protected server unchanged |
 | SR-013 | Low | A report's own repository can supply its styling (owner direction, TXT-127) | Accepted by design; variables only, limits below |
+| SR-014 | Low | A report's own repository can supply the cover logo and footer line (owner direction, TXT-129) | Accepted by design; limits below |
 
 ## SR-001 Unrelated files under the report root were served (fixed)
 
@@ -121,3 +122,12 @@ The owner directed that a project file can name a styling file so each report ca
 - **Token.** In reader-token mode the styling file is read with the reader's token, because it is in the same private repository as the documents the reader asked for. The approved theme source is still read without it. Covered by TokenTests.
 - **Residual risk.** A report author can make their own report hard to read (for example low-contrast colours within the permitted value forms), as they can with an approved theme that an approver accepted. It affects only that report, and the reader can see the cause on the Status page. No contrast check is made on project styling.
 - **Not changed: the protected server.** A report served through it does not read a project styling file; the Status page says so.
+
+## SR-014 A report's repository can supply its logo and footer line
+
+The owner directed white-label PDF output (TXT-129): a project file may name a logo and a footer line.
+
+- **Logo.** `report.logo` is a path, never an address: the configuration refuses a scheme, query, fragment or backslash, and only PNG, JPEG, GIF, WebP and AVIF names are accepted (SVG is refused, as for images in documents). The path is resolved inside the report's repository; one that climbs above it yields no logo. The image is shown with an `img` element from the same raw GitHub host and revision as the report's other images, which the existing content security policy already allows; nothing new is fetched by Textus itself and no credential is sent.
+- **Footer.** `print.footer` is plain text of at most 200 characters, written as a text node.
+- **Identity.** A report author can now make the cover carry any logo. That is the purpose of white-labelling; it means a printed report's cover is not evidence of who published it. The application header still says Textus on screen.
+- **Not available.** In reader-token mode and through the protected server the logo is not shown (images are not served there yet).

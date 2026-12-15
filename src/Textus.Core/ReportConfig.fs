@@ -85,7 +85,10 @@ type Print =
       /// (TXT-128); the printed report is then the report alone.
       PreserveSourceReferences: bool
       Incomplete: IncompletePolicy
-      PageSize: string }
+      PageSize: string
+      /// A line printed at the foot of the cover, for example the client's
+      /// name or a confidentiality notice (TXT-129). Plain text.
+      Footer: string option }
 
 type ReportConfig =
     { Version: int
@@ -101,6 +104,9 @@ type ReportConfig =
       /// CSS custom-property definitions, relative to the source root. It is
       /// read from the report's repository and validated like any theme.
       Theme: string option
+      /// The report's own logo for the printed cover (TXT-129): a path to a
+      /// raster image, relative to the source root, in the report's repository.
+      Logo: string option
       Visibility: Visibility
       Source: SourceConfig
       Documents: DocumentEntry list
@@ -155,7 +161,8 @@ let defaultPrint =
       TableOfContents = true
       PreserveSourceReferences = false
       Incomplete = IncompletePolicy.Block
-      PageSize = "Letter" }
+      PageSize = "Letter"
+      Footer = None }
 
 let defaultRefreshSeconds = 300
 
@@ -373,10 +380,18 @@ let private readAssetRoots value =
 let private section name (root: (string * YamlValue) list) =
     Yaml.field name root |> Option.map (mappingOf name) |> Option.defaultValue ([], [])
 
-// A report's own styling file: a relative path to a .css file. No scheme,
+// A report's own logo (TXT-129): a relative path to a raster image. No
+// leading slash, scheme, query, fragment or backslash, so it can only name a file in the
+// report's repository. SVG is not accepted, as for images in documents.
+let private logoPattern = Regex(@"^[^:\\?#\s/][^:\\?#]{0,254}\.(?i:png|jpe?g|gif|webp|avif)$")
+
+let maxFooterLength = 200
+
+// A report's own styling file: a relative path to a .css file. No leading
+// slash (so nothing that reads as a host or a root), no scheme,
 // query, fragment or backslash, so it can only ever name a file in the
 // report's repository.
-let private themePattern = Regex(@"^[^:\\?#\s][^:\\?#]{0,254}\.css$")
+let private themePattern = Regex(@"^[^:\\?#\s/][^:\\?#]{0,254}\.css$")
 
 // A trusted brand identifier, optionally followed by '@' and the key of an
 // approved runtime theme (see Theme.fs).
@@ -396,7 +411,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             else [ err "config-version" $"Configuration version {version} is not supported (supported: 1)." ]
 
         let report, rDiags = section "report" root
-        let reportUnknown = unknownKeys "report." [ "id"; "title"; "subtitle"; "description"; "author"; "organization"; "date"; "brand"; "theme"; "visibility" ] report
+        let reportUnknown = unknownKeys "report." [ "id"; "title"; "subtitle"; "description"; "author"; "organization"; "date"; "brand"; "theme"; "logo"; "visibility" ] report
         let source, sDiags = section "source" root
         let sourceConfig, sourceDiags = readSource source
         let documents, dDiags = readDocuments (Yaml.field "documents" root)
@@ -434,13 +449,24 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             | Some other -> [ warn "config-choice" $"refresh.mode '{other}' is not supported; on-demand refresh is used." ]
 
         let print, prDiags = section "print" root
-        let printUnknown = unknownKeys "print." [ "enabled"; "coverPage"; "tableOfContents"; "preserveSourceReferences"; "incomplete"; "pageSize" ] print
+        let printUnknown = unknownKeys "print." [ "enabled"; "coverPage"; "tableOfContents"; "preserveSourceReferences"; "incomplete"; "pageSize"; "footer" ] print
         let pEnabled, p1 = flag "enabled" true print
         let pCover, p2 = flag "coverPage" true print
         let pToc, p3 = flag "tableOfContents" true print
         let pRefs, p4 = flag "preserveSourceReferences" false print
         let pIncomplete, p5 = choice "incomplete" [ "block", IncompletePolicy.Block; "allow-labelled", IncompletePolicy.AllowLabelled; "allow-labeled", IncompletePolicy.AllowLabelled ] IncompletePolicy.Block print
         let pSize, p6 = choice "pageSize" [ "letter", "Letter"; "a4", "A4"; "legal", "Legal" ] "Letter" print
+
+        let pFooter, p7 =
+            match text "footer" print with
+            | Some line when line.Length > maxFooterLength -> None, [ warn "config-print-footer" $"print.footer is not used: it is longer than {maxFooterLength} characters." ]
+            | line -> line, []
+
+        let logo, logoDiags =
+            match text "logo" report with
+            | None -> None, []
+            | Some path when logoPattern.IsMatch path -> Some path, []
+            | Some path -> None, [ warn "config-logo" $"report.logo '{path}' is not used: it must be the path of a PNG, JPEG, GIF, WebP or AVIF image in the report's repository, relative to the report directory." ]
 
         let title = text "title" report
 
@@ -472,7 +498,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
         let diagnostics =
             topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ dDiags @ aDiags @ arDiags
             @ pDiags @ presentationUnknown @ dv @ cv @ tv @ sv @ nv @ fDiags @ refreshUnknown @ cs @ pv @ modeDiags
-            @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ idDiags @ brandDiags @ themeDiags @ visDiags @ titleDiags
+            @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ p7 @ logoDiags @ idDiags @ brandDiags @ themeDiags @ visDiags @ titleDiags
 
         let errors = diagnostics |> List.filter (fun d -> d.Severity = Severity.Error)
 
@@ -487,6 +513,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
               Date = text "date" report
               Brand = brand
               Theme = theme
+              Logo = logo
               Visibility = visibility
               Source = sourceConfig
               Documents = documents
@@ -505,7 +532,8 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
                   TableOfContents = pToc
                   PreserveSourceReferences = pRefs
                   Incomplete = pIncomplete
-                  PageSize = pSize } }
+                  PageSize = pSize
+                  Footer = pFooter } }
 
         (if errors.IsEmpty then Ok config else Error errors), diagnostics
     | _ ->
@@ -541,6 +569,7 @@ let adhoc (source: GitHubSource) (title: string) (paths: string list) (brand: st
       Date = None
       Brand = brand
       Theme = None
+      Logo = None
       Visibility = Visibility.Public
       Source = SourceConfig.GitHub source
       Documents = entries
@@ -608,6 +637,7 @@ let toYaml (config: ReportConfig) : string =
       optional "date" config.Date
       [ $"  brand: {quoted config.Brand}" ]
       optional "theme" config.Theme
+      optional "logo" config.Logo
       [ (match config.Visibility with
          | Visibility.Public -> "  visibility: public"
          | Visibility.Private -> "  visibility: private") ]
@@ -638,7 +668,8 @@ let toYaml (config: ReportConfig) : string =
         (match config.Print.Incomplete with
          | IncompletePolicy.Block -> "  incomplete: block"
          | IncompletePolicy.AllowLabelled -> "  incomplete: allow-labelled")
-        $"  pageSize: {config.Print.PageSize.ToLowerInvariant()}" ] ]
+        $"  pageSize: {config.Print.PageSize.ToLowerInvariant()}" ]
+      (config.Print.Footer |> Option.map (fun line -> $"  footer: {quoted line}") |> Option.toList) ]
     |> List.concat
     |> String.concat "\n"
     |> fun text -> text + "\n"

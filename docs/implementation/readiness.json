@@ -1382,6 +1382,17 @@
    "evidence": "DiscoveryTests (print leaves source details out by default; carries them when asked); `tests/browser/print.spec.mjs` (the PDF of the complete report has no source register, revision, versions or source file lines); `tests/browser/reader.spec.mjs` S08 (a report that asks for them still prints the register)",
    "note": "Owner direction changes the default of TXT-065 and TXT-117: source file names, the source register, the revision and versions print only when the project file asks. A project file that already says `preserveSourceReferences: true` (for example one made with Copy configuration before this change) keeps printing them. The \"Document n of N\" counter is not printed either (owner direction); a document whose source has no title then prints with no title line. Source details were checked absent on the deployed print view in Chromium on 2026-12-14.",
    "next": "Decide whether a document without a title of its own should print its file-name title."
+  },
+  {
+   "id": "TXT-129",
+   "priority": "P0",
+   "category": "functional",
+   "status": "partial",
+   "gate": "unmet",
+   "files": "`src/Textus.Core/ReportConfig.fs` (`report.logo`, `print.footer`), `src/Textus.App/Views.fs` (`outputIdentity`, `outputLabel`, print cover, report footer), `web/styles/print.css`, `examples/own-styling-synthetic`",
+   "evidence": "DiscoveryTests (no application name in a printed or on-screen report with no brand; logo and footer from the project file; logo path leaving the repository gives none); ConfigTests (`report.logo`, `print.footer`); `tests/browser/print.spec.mjs` (TXT-129: PDF read back has the footer line and no application name; the logo is loaded on the cover)",
+   "note": "White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Not built: fonts loaded from a file, a custom running header or footer on every page (the footer line is on the cover only; inner pages carry only the page number), a logo in reader-token mode or through the protected server, SVG logos. The browser address bar and tab title still say Textus on screen. Not yet checked on the deployed site.",
+   "next": "Live check with `examples/own-styling-synthetic`; decide on running header/footer and font files."
   }
  ]
 }

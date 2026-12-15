@@ -84,6 +84,45 @@ let private assetUrl (ctx: ReportCtx) (repoPath: string) =
     | _, Some (Origin.GitHub (g, sha)) -> Provider.GitHub.rawUrl g.Owner g.Repository sha repoPath
     | _ -> "#"
 
+/// How a report presents itself in its own output: the cover, the running
+/// labels and the footers (TXT-129). The application's own name is not part
+/// of a report. A report with the neutral brand, or with a logo of its own,
+/// shows only what its project file gives; a report under a named brand
+/// shows that brand.
+type private OutputIdentity =
+    { LogoUrl: string option
+      /// Whether the logo is the report's own, shown at logo size, rather
+      /// than a brand's square mark.
+      OwnLogo: bool
+      Heading: string option
+      Tagline: string option
+      FootLine: string option }
+
+let private outputIdentity (ctx: ReportCtx) : OutputIdentity =
+    let config = ctx.Publication.Config
+    let brand = ctx.Publication.Brand
+
+    let logo =
+        match config.Logo, config.Source with
+        | Some path, SourceConfig.GitHub g ->
+            Paths.combine g.Root path |> Paths.normalize |> Result.toOption |> Option.map (assetUrl ctx) |> Option.filter ((<>) "#")
+        | _ -> None
+
+    match logo, brand.Id = Brand.textus.Id with
+    | Some _, _ -> { LogoUrl = logo; OwnLogo = true; Heading = None; Tagline = None; FootLine = config.Print.Footer }
+    | None, true -> { LogoUrl = None; OwnLogo = false; Heading = config.Organization; Tagline = None; FootLine = config.Print.Footer }
+    | None, false ->
+        { LogoUrl = brand.Mark
+          OwnLogo = false
+          Heading = Some brand.Name
+          Tagline = Some brand.Descriptor
+          FootLine = config.Print.Footer |> Option.orElse brand.FooterText }
+
+/// The small label above a report's title: who it is from and what it is.
+let private outputLabel (ctx: ReportCtx) (kind: string option) =
+    let own = outputIdentity ctx
+    [ own.Heading; kind |> Option.orElse own.Tagline ] |> List.choose id |> String.concat " · "
+
 let private sourceUrl (ctx: ReportCtx) (repoPath: string) =
     match ctx.Source, ctx.Publication.Origin with
     | Source.Protected _, _ -> None
@@ -279,11 +318,11 @@ let private footer (ctx: ReportCtx) =
                 else
                     // A fixed snapshot is never refreshed (TXT-087).
                     text " · fixed snapshot: it does not follow later changes" ]
-          yield! ctx.Publication.Brand.FooterText |> Option.map (fun t -> [ el "p" [ cls "tx-footer__brand" ] [ text t ] ]) |> Option.defaultValue []
+          yield! (outputIdentity ctx).FootLine |> Option.map (fun t -> [ el "p" [ cls "tx-footer__brand" ] [ text t ] ]) |> Option.defaultValue []
           el
               "p"
               [ cls "tx-footer__engine" ]
-              [ text "Presented by Textus. Source documents are shown as authored; navigation and numbering are generated. "
+              [ text "Source documents are shown as authored; navigation and numbering are generated. "
                 el "a" [ attr "href" (Route.toHash Route.Route.Home) ] [ text "Open another report" ] ] ]
 
 let private noticeBar (model: Model) =
@@ -410,7 +449,8 @@ let private coverView (ctx: ReportCtx) =
         [ el
               "section"
               [ cls "tx-cover"; attr "aria-labelledby" "tx-cover-title" ]
-              [ el "p" [ cls "forma-eyebrow tx-cover__kicker" ] [ text $"{ctx.Publication.Brand.Name} · {ctx.Publication.Brand.Descriptor}" ]
+              [ if outputLabel ctx None <> "" then
+                    el "p" [ cls "forma-eyebrow tx-cover__kicker" ] [ text (outputLabel ctx None) ]
                 el "h1" [ attr "id" "tx-cover-title" ] [ text config.Title ]
                 yield! config.Subtitle |> Option.map (fun s -> [ el "p" [ cls "tx-cover__subtitle" ] [ text s ] ]) |> Option.defaultValue []
                 yield! config.Description |> Option.map (fun s -> [ el "p" [ cls "tx-cover__description" ] [ text s ] ]) |> Option.defaultValue []
@@ -508,7 +548,7 @@ let private combinedView (ctx: ReportCtx) =
         [ el
               "header"
               [ cls "tx-combined-head" ]
-              [ el "p" [ cls "forma-eyebrow" ] [ text $"{ctx.Publication.Brand.Name} · Complete report" ]
+              [ el "p" [ cls "forma-eyebrow" ] [ text (outputLabel ctx (Some "Complete report")) ]
                 el "h1" [] [ text config.Title ]
                 yield! config.Subtitle |> Option.map (fun s -> [ el "p" [ cls "tx-cover__subtitle" ] [ text s ] ]) |> Option.defaultValue []
                 el "p" [ cls "tx-cover__revision" ] (revisionLink ctx)
@@ -522,8 +562,9 @@ let private combinedView (ctx: ReportCtx) =
 
 let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel: string) (incomplete: bool) =
     let config = ctx.Publication.Config
-    let brand = ctx.Publication.Brand
     let printHref id anchor = "#" + (match anchor with Some a -> Ids.heading id a | None -> Ids.document id)
+
+    let own = outputIdentity ctx
 
     let incompleteWords =
         "INCOMPLETE OUTPUT: one or more selected documents or required assets could not be loaded. "
@@ -533,12 +574,13 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
         el
             "ef-print-title-page"
             [ cls "tx-print-cover" ]
-            [ el
-                  "div"
-                  [ cls "tx-print-cover__identity" ]
-                  [ yield! brand.Mark |> Option.map (fun m -> [ el "img" [ cls "tx-identity__mark"; attr "src" m; attr "alt" "" ] [] ]) |> Option.defaultValue []
-                    el "span" [ cls "tx-identity__name" ] [ text brand.Name ]
-                    el "span" [ cls "tx-identity__descriptor" ] [ text brand.Descriptor ] ]
+            [ if own.LogoUrl.IsSome || own.Heading.IsSome then
+                  el
+                      "div"
+                      [ cls "tx-print-cover__identity" ]
+                      [ yield! own.LogoUrl |> Option.map (fun m -> [ el "img" [ cls (if own.OwnLogo then "tx-print-cover__logo" else "tx-identity__mark"); attr "src" m; attr "alt" "" ] [] ]) |> Option.defaultValue []
+                        yield! own.Heading |> Option.map (fun name -> [ el "span" [ cls "tx-identity__name" ] [ text name ] ]) |> Option.defaultValue []
+                        yield! own.Tagline |> Option.map (fun words -> [ el "span" [ cls "tx-identity__descriptor" ] [ text words ] ]) |> Option.defaultValue [] ]
               el "h1" [] [ text config.Title ]
               yield! config.Subtitle |> Option.map (fun s -> [ el "p" [ cls "tx-print-cover__subtitle" ] [ text s ] ]) |> Option.defaultValue []
               el
@@ -553,7 +595,7 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
                    |> List.collect (fun (k, v) -> [ el "dt" [] [ text k ]; el "dd" [] [ text v ] ]))
               if incomplete then
                   el "p" [ cls "tx-print-incomplete" ] [ text incompleteWords ]
-              yield! brand.FooterText |> Option.map (fun t -> [ el "ef-print-footer" [] [ el "span" [ attr "slot" "left" ] [ text t ] ] ]) |> Option.defaultValue [] ]
+              yield! own.FootLine |> Option.map (fun t -> [ el "ef-print-footer" [] [ el "span" [ attr "slot" "left" ] [ text t ] ] ]) |> Option.defaultValue [] ]
 
     let toc =
         el

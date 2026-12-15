@@ -40,6 +40,7 @@
   .tx-print-stage .tx-print-cover__subtitle { color: var(--ef-print-muted); font-size: var(--forma-type-size-lead); }
   .tx-print-stage .tx-print-cover__identity { display: flex; align-items: center; gap: var(--forma-space-2); }
   .tx-print-stage .tx-print-cover__identity .tx-identity__mark { inline-size: var(--tx-preview-mark-size); block-size: var(--tx-preview-mark-size); }
+  .tx-print-stage .tx-print-cover__logo { block-size: var(--tx-preview-logo-height); inline-size: auto; max-inline-size: 100%; }
   .tx-print-stage .tx-print-cover__identity .tx-identity__name { font-family: var(--tx-print-display-font); font-size: var(--forma-type-size-lead); }
   .tx-print-stage .tx-print-cover__identity .tx-identity__descriptor { color: var(--ef-print-muted); text-transform: uppercase; letter-spacing: var(--forma-type-tracking-label); font-size: var(--forma-type-size-label); }
   .tx-print-stage .tx-print-cover__meta { display: grid; grid-template-columns: max-content 1fr; gap: var(--forma-space-1) var(--forma-space-4); padding-block-start: var(--forma-space-3); border-block-start: var(--tx-preview-rule-accent) solid var(--ef-print-accent); }
