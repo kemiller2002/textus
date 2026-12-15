@@ -42,3 +42,15 @@ Use synthetic Helix Note-shaped material: at least six independently authored Ma
 - Protected mode must prove deny-by-default on direct file, combined report, search and asset/print routes; synthetic preview may precede it. Do not call private Helix Note report production-ready until protected access is verified.
 
 Deferred for this initial vertical slice: multi-repository aggregation, complex editorial CMS, advanced search ranking, backlinks, alternate publication profiles, arbitrary theme editors, deterministic server PDF. These remain in the wider product baseline; they must not become prerequisites to seeing a usable branded report.
+
+
+## Authored page presentation (owner direction, 2026-12-15)
+
+- Markdown YAML front matter declares page_type, section, title, branding, and show_title. Ordinary Markdown needs no metadata. Recognized page types are cover, section_divider, narrative, photographic_exhibit, document_exhibit, exhibit_register, back_page and table_of_contents. Cover and divider have specialized templates; other types retain normal source rendering pending dedicated templates. A divider requires a section identifier and title.
+- The authored cover replaces the generated Folio cover when first selected. In a complete sectioned report the generated printed contents lists section dividers and conclusion, not every exhibit. Every selected source occurrence is retained in its original order.
+- Branded divider rendering follows the original pool evidence-packet header, title, description and credit structure. Typography and spacing are tokenized. The same projection serves screen and print. The following narrative may explicitly set show_title: false; the original heading and anchor remain in the source model.
+- Embedded raster image data is accepted only as an image source with allowlisted base64 MIME forms and bounded size; never as a navigable link or active SVG/HTML. No remote CSS or arbitrary markup is enabled by front matter.
+- Section-level presentation must work with pinned GitHub revisions, supplied content, existing Forma/Folio rendering and runtime report-variable refresh; no per-report site generator or filename-based layout switches.
+- Acceptance: test a synthetic cover, divider, following narrative and evidence figure, individually and as a complete report. Compare PDF section pages against the approved HelixNote reference before declaring visual parity. Private evidence must never enter a public shell deployment.
+
+Implementation checkpoint: metadata interpretation, render projection, print-cover selection and section contents, CSS tokens and raster image position restrictions have been added. Full visual comparison, deployment and private case acceptance remain unverified. Report-level index selection still uses configured document order; directory discovery is not an authoritative index parser.

@@ -188,6 +188,7 @@ let rec private inlineTargets (inlines: Inline list) : (Target * bool) list =
     inlines
     |> List.collect (function
         | Inline.Link (target, _, content) -> (target, false) :: inlineTargets content
+        | Inline.Image (Target.Unsafe raw, _, _) when Paths.isEmbeddedRaster raw -> []
         | Inline.Image (target, _, _) -> [ target, true ]
         | Inline.Emphasis xs
         | Inline.Strong xs

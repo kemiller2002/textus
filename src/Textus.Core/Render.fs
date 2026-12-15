@@ -111,10 +111,16 @@ and image (ctx: Context) (target: Target) (alt: string) (title: string option) (
         else
             nodes
 
-    match resolveLink ctx.Publication ctx.Occurrence.Entry.Id target with
-    | LinkResolution.Asset (path, AssetState.Missing) ->
+    let embedded =
+        match target with
+        | Target.Unsafe raw when Paths.isEmbeddedRaster raw -> Some raw
+        | _ -> None
+    match embedded, resolveLink ctx.Publication ctx.Occurrence.Entry.Id target with
+    | Some raw, _ ->
+        wrap [ el "img" [ attr "src" raw; attr "alt" alt; attr "loading" (if ctx.Mode = Mode.Print then "eager" else "lazy"); attr "decoding" "async" ] [] ]
+    | None, LinkResolution.Asset (path, AssetState.Missing) ->
         wrap [ el "span" [ cls "tx-missing-asset"; attr "role" "img"; attr "aria-label" $"Missing image: {altText}" ] [ el "strong" [] [ text "Image missing at this revision" ]; text $" - {path}"; el "br" [] []; text $"Source description: {altText}" ] ]
-    | LinkResolution.Asset (path, state) when Paths.isImage path ->
+    | None, LinkResolution.Asset (path, state) when Paths.isImage path ->
         let url = ctx.AssetUrl path
 
         let img =
@@ -127,9 +133,9 @@ and image (ctx: Context) (target: Target) (alt: string) (title: string option) (
             | Mode.Print -> []
 
         if asFigure then wrap (img :: original) else [ img ]
-    | LinkResolution.Asset (path, _) ->
+    | None, LinkResolution.Asset (path, _) ->
         wrap [ el "span" [ cls "tx-unsupported-asset" ] [ text $"Image format not displayed inline ({fileKind path}). "; yield! link ctx target None [ text $"Open original: {altText}" ] ] ]
-    | LinkResolution.External url ->
+    | None, LinkResolution.External url ->
         wrap [ el "span" [ cls "tx-unsupported-asset" ] [ text $"External image not loaded ({altText}). "; el "a" [ attr "href" url; attr "rel" "noopener noreferrer external" ] [ text url ] ] ]
     | _ -> wrap (link ctx target title [ text altText ])
 
@@ -255,17 +261,50 @@ let footnotes (ctx: Context) (notes: Footnote list) : Node list =
             [ el "section" [ cls "tx-footnotes"; attr "aria-label" $"Notes to {title}" ] [ heading; list ] ]
         | Mode.Print -> [ el "ef-print-note" [ cls "tx-footnotes" ] [ heading; list ] ]
 
-/// The source content of one document. A generated title heading is added
-/// only when the source has no level-1 heading, and is marked as generated.
+/// Source presentation intent is a projection, never a change to the parsed document.
 let documentBody (ctx: Context) (doc: Document) : Node list =
-    let hasH1 = doc.Blocks |> List.exists (fun b -> match b.Block with Block.Heading (1, _, _) -> true | _ -> false)
+    let meta = Markdown.pagePresentation doc
     let title, _ = displayTitle ctx.Occurrence
+    let firstH1 = doc.Blocks |> List.tryFind (fun b -> match b.Block with Block.Heading (1, _, _) -> true | _ -> false)
+    let omitTitle = not meta.ShowTitle || meta.PageType = "section_divider"
+    let titleAnchor =
+        firstH1 |> Option.bind (fun b -> match b.Block with Block.Heading (_, anchor, _) -> Some anchor | _ -> None)
+    let remaining =
+        doc.Blocks
+        |> List.filter (fun b -> not (omitTitle && (firstH1 |> Option.exists (fun h -> h.Line = b.Line))))
+        |> List.collect (fun b -> block ctx b.Block)
+    let notes = footnotes ctx doc.Footnotes
 
-    let generatedTitle =
-        if hasH1 then []
-        else [ el (headingTag (1 + ctx.Shift)) [ attr "id" (headingId ctx "title"); attr "data-tx-generated" "title" ] [ text title ] ]
-
-    generatedTitle @ (doc.Blocks |> List.collect (fun b -> block ctx b.Block)) @ footnotes ctx doc.Footnotes
+    match meta.PageType, meta.Section, meta.Title with
+    | "section_divider", Some section, Some subtitle ->
+        let headingAttrs =
+            titleAnchor |> Option.map (fun a -> [ attr "id" (headingId ctx a) ]) |> Option.defaultValue []
+        let brand =
+            if meta.Branding = Some "helixnote" then
+                [ el "div" [ cls "tx-divider-brand"; attr "data-tx-generated" "branding" ] [ text "HelixNote • Echelon Foundry" ] ]
+            else []
+        let credit =
+            if meta.Branding = Some "helixnote" then
+                [ el "footer" [ cls "tx-divider-credit"; attr "data-tx-generated" "branding" ] [ text "Created by HelixNote, an Echelon Foundry initiative." ] ]
+            else []
+        [ el "div" [ cls "tx-page-divider"; attr "data-tx-page-type" "section_divider" ]
+              ([ el "div" [ cls "tx-divider-header" ]
+                    (brand @ [ el "div" [ cls "tx-divider-code" ] [ text ("Section " + section) ]
+                               el (headingTag (1 + ctx.Shift)) (cls "tx-divider-title" :: headingAttrs) [ text subtitle ]
+                               el "div" [ cls "tx-divider-description" ] remaining ]) ]
+               @ credit @ notes) ]
+    | _ ->
+        let generatedTitle =
+            if firstH1.IsSome || not meta.ShowTitle then []
+            else [ el (headingTag (1 + ctx.Shift)) [ attr "id" (headingId ctx "title"); attr "data-tx-generated" "title" ] [ text title ] ]
+        let hiddenAnchor =
+            if omitTitle then
+                titleAnchor |> Option.map (fun a -> [ el "span" [ attr "id" (headingId ctx a); cls "forma-visually-hidden" ] [ text title ] ]) |> Option.defaultValue []
+            else []
+        let body = hiddenAnchor @ generatedTitle @ remaining @ notes
+        if meta.PageType = "cover" then
+            [ el "div" [ cls "tx-authored-cover"; attr "data-tx-page-type" "cover" ] body ]
+        else body
 
 /// The heading outline of a document as table-of-contents entries.
 let outline (ctx: Context) (doc: Document) (maxLevel: int) =

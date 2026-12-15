@@ -576,6 +576,22 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
         "INCOMPLETE OUTPUT: one or more selected documents or required assets could not be loaded. "
         + (if config.Print.PreserveSourceReferences then "See the source register at the end of this document." else "Each one is marked where it would have appeared.")
 
+    let pageType (o: Occurrence) =
+        loadedDocument o |> Option.map (fun d -> (Markdown.pagePresentation d).PageType)
+    let authoredCover = chosen |> List.tryHead |> Option.filter (fun o -> pageType o = Some "cover")
+    let contentDocuments = chosen |> List.filter (fun o -> authoredCover |> Option.forall (fun cover -> cover.Entry.Id <> o.Entry.Id))
+    let dividerContents = contentDocuments |> List.filter (fun o -> List.contains (pageType o) [ Some "section_divider"; Some "back_page" ])
+    let tocDocuments =
+        if incomplete || dividerContents.IsEmpty then contentDocuments else dividerContents
+
+    let authoredTitlePage (o: Occurrence) =
+        let rctx = renderContext ctx o Render.Mode.Print 0 printHref
+        el "ef-print-title-page" [ cls "tx-print-authored-cover"; attr "id" (Ids.document o.Entry.Id); attr "data-tx-occurrence" o.Entry.Id ]
+            [ match o.State with
+              | DocState.Loaded doc -> yield! Render.documentBody rctx doc
+              | _ -> ()
+              if incomplete then el "p" [ cls "tx-print-incomplete" ] [ text incompleteWords ] ]
+
     let titlePage =
         el
             "ef-print-title-page"
@@ -614,7 +630,7 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
               el
                   "ol"
                   []
-                  (chosen
+                  (tocDocuments
                    |> List.map (fun o ->
                        let title, _ = displayTitle o
                        el "li" [] [ el "a" [ attr "href" (printHref o.Entry.Id None) ] [ text title ] ])) ]
@@ -625,10 +641,11 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
 
         el
             "ef-print-section"
-            [ attr "break-before" "page"; attr "id" (Ids.document o.Entry.Id); attr "data-tx-occurrence" o.Entry.Id ]
+            ([ attr "break-before" "page"; attr "id" (Ids.document o.Entry.Id); attr "data-tx-occurrence" o.Entry.Id ]
+             @ (if pageType o = Some "section_divider" then [ cls "tx-print-divider-page" ] else []))
             [ // A printed document starts with its own title. The "Document n
               // of N" counter is a screen aid and is not printed (TXT-128).
-              if config.Print.PreserveSourceReferences then
+              if config.Print.PreserveSourceReferences && pageType o <> Some "section_divider" then
                   el "header" [ cls "tx-boundary" ] [ el "p" [ cls "tx-source-line" ] [ text $"Source: {o.Entry.Path}" ] ]
               match o.State with
               | DocState.Loaded doc -> el "div" [ cls "tx-article" ] (Render.documentBody rctx doc)
@@ -661,9 +678,12 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
     el
         "ef-print-document"
         ([ cls "tx-print"; attr "data-tx-print-scope" scopeLabel ] @ (if incomplete then [ attr "data-tx-incomplete" "true" ] else []))
-        [ if config.Print.CoverPage then titlePage
-          if config.Print.TableOfContents && chosen.Length > 1 then toc
-          yield! chosen |> List.map section
+        [ match authoredCover with
+          | Some o -> authoredTitlePage o
+          | None when config.Print.CoverPage -> titlePage
+          | None -> ()
+          if config.Print.TableOfContents && contentDocuments.Length > 1 then toc
+          yield! contentDocuments |> List.map section
           if config.Print.PreserveSourceReferences then register ]
 
 let private printView (ctx: ReportCtx) (scope: PrintScope) =

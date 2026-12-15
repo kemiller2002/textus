@@ -71,6 +71,12 @@ let isImage path =
     // SVG is deliberately not treated as an inline image: it can carry script.
     | _ -> false
 
+/// Embedded raster images are admitted only in image positions, never links.
+let isEmbeddedRaster (value: string) =
+    not (isNull value)
+    && value.Length <= 2 * 1024 * 1024
+    && System.Text.RegularExpressions.Regex.IsMatch(value, @"\Adata:image/(png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}\z")
+
 /// Is the path inside the root (or equal to it)? Root "" admits everything.
 let isWithin (root: string) (path: string) =
     root = "" || path = root || path.StartsWith(root + "/", StringComparison.Ordinal)

@@ -111,3 +111,35 @@
   --tx-print-rule-block: 1pt;
   --tx-print-block-padding: 0.1in;
 }
+
+/* HelixNote authored page templates, sourced from pool-litigation-v2's
+   evidence-packet/css/packet.css. Report themes may override these tokens. */
+:root {
+  --tx-divider-font: var(--forma-type-family-body);
+  --tx-divider-leading: 1.45;
+  --tx-divider-min-height: 8.9in;
+  --tx-divider-preview-min-height: min(9in, 110vw);
+  --tx-divider-brand-size: 11pt;
+  --tx-divider-brand-weight: 600;
+  --tx-divider-brand-color: #999;
+  --tx-divider-code-size: 10pt;
+  --tx-divider-code-color: #777;
+  --tx-divider-tracking: .16em;
+  --tx-divider-brand-gap: .35in;
+  --tx-divider-code-gap: .15in;
+  --tx-divider-title-size: 22pt;
+  --tx-divider-title-weight: 600;
+  --tx-divider-title-color: #111;
+  --tx-divider-title-gap: .4in;
+  --tx-divider-description-size: 14pt;
+  --tx-divider-description-weight: 500;
+  --tx-divider-description-color: #444;
+  --tx-divider-description-gap: .45in;
+  --tx-divider-footer-gap: .3in;
+  --tx-divider-footer-inset: .08in;
+  --tx-divider-footer-size: 8.5pt;
+  --tx-divider-footer-color: #666;
+  --tx-divider-rule: .5px;
+  --tx-divider-rule-color: #ccc;
+  --tx-authored-cover-logo-size: 2.2in;
+}

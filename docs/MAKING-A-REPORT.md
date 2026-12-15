@@ -169,3 +169,19 @@ This was tested against a stand-in for GitHub (`tests/browser/token.spec.mjs`), 
 - **About 250 documents** is the practical ceiling today. A 60-document report is fully loaded in about six seconds; 250 takes about 46 seconds; 1,000 does not finish (see [performance](evidence/PERFORMANCE.md)).
 - **Mermaid diagrams and mathematics** are shown as their source text, not drawn.
 - **Page numbers in the PDF** appear in Chromium-based browsers. Safari and Firefox print the same content without the running page number, and the print view says so.
+
+
+### Authored page layouts
+
+Optional front matter:
+
+```yaml
+---
+page_type: section_divider
+section: "B"
+title: Executive Summary
+branding: helixnote
+---
+```
+
+For a narrative immediately after that divider, use page_type: narrative and show_title: false. Mark the first authored cover as page_type: cover. Textus reads metadata separately from document content, retains the original heading and uses metadata in its screen and Folio print projections. Set the ordered document list explicitly in the report configuration to avoid including indexes, retired drafts and unrelated files. Presentation variables use the normal Textus token contract.

@@ -19,7 +19,7 @@ type private Block = Textus.Core.Block
 type private Inline = Textus.Core.Inline
 
 let parserName = "markdig"
-let parserVersion = "markdig-1.6.0+textus-3"
+let parserVersion = "markdig-1.6.0+textus-4"
 
 /// The largest Markdown document Textus will parse (bytes of UTF-16 text).
 let maxDocumentChars = 2 * 1024 * 1024
@@ -231,6 +231,7 @@ let rec private convertInline (ctx: Context) (node: Markdig.Syntax.Inlines.Inlin
         let title = if String.IsNullOrEmpty link.Title then None else Some link.Title
 
         match target with
+        | Target.Unsafe raw when link.IsImage && Paths.isEmbeddedRaster raw -> ()
         | Target.Unsafe raw ->
             note ctx Severity.Warning "unsafe-link" (Some(link.Line + 1)) $"Link scheme refused: {raw}"
         | Target.Invalid (raw, reason) ->
@@ -419,6 +420,48 @@ let rec private headingsOf (blocks: Block list) =
         | Block.List (_, _, items) -> items |> List.collect (fun i -> headingsOf i.Blocks)
         | _ -> [])
 
+/// Explicit source presentation intent. Other front-matter fields remain available
+/// to ordinary Markdown documents, and absent page_type means ordinary narrative.
+type PagePresentation =
+    { PageType: string
+      Section: string option
+      Title: string option
+      Branding: string option
+      ShowTitle: bool }
+
+let private presentationFields (frontMatter: FrontMatter option) =
+    frontMatter |> Option.map _.Fields |> Option.defaultValue []
+
+let private presentationValue key fields =
+    Yaml.field key fields |> Option.bind Yaml.scalar
+
+let private validPageTypes =
+    set [ "cover"; "section_divider"; "narrative"; "photographic_exhibit"; "document_exhibit"; "exhibit_register"; "back_page"; "table_of_contents" ]
+
+let private readPresentation frontMatter =
+    let fields = presentationFields frontMatter
+    let value key = presentationValue key fields
+    let pageType = value "page_type" |> Option.defaultValue "narrative"
+    { PageType = pageType
+      Section = value "section"
+      Title = value "title"
+      Branding = value "branding"
+      ShowTitle = value "show_title" <> Some "false" }
+
+let pagePresentation (doc: Document) = readPresentation doc.FrontMatter
+
+let private presentationErrors frontMatter =
+    let fields = presentationFields frontMatter
+    let meta = readPresentation frontMatter
+    let has key = Yaml.field key fields |> Option.isSome
+    [ if has "page_type" && ((presentationValue "page_type" fields |> Option.isNone) || not (validPageTypes.Contains meta.PageType)) then
+          yield "Unknown or invalid page_type."
+      if has "show_title" && not (List.contains (presentationValue "show_title" fields) [ Some "true"; Some "false" ]) then
+          yield "show_title must be true or false."
+      if meta.PageType = "section_divider" then
+          if meta.Section |> Option.forall System.String.IsNullOrWhiteSpace then yield "section_divider requires section."
+          if meta.Title |> Option.forall System.String.IsNullOrWhiteSpace then yield "section_divider requires title." ]
+
 /// Parses Markdown source text into a Document. Never throws: a parser
 /// failure yields a document with a visible Unsupported block and an error.
 let parse (root: string) (identity: DocumentIdentity) (source: string) : Document =
@@ -454,6 +497,8 @@ let parse (root: string) (identity: DocumentIdentity) (source: string) : Documen
             let ctx = { ctx with Source = prepared; AddedLines = addedLines }
             let document = Markdown.Parse(prepared, pipeline)
             let frontMatter = frontMatterOf ctx document
+            for message in presentationErrors frontMatter do
+                note ctx Severity.Error "page-metadata-invalid" (Some 1) message
 
             let footnoteGroup =
                 document

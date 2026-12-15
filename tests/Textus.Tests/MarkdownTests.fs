@@ -169,3 +169,38 @@ let ``a note after an added blank line still names the line the author wrote`` (
     let doc = parseDoc "a.md" source
     let html = doc.Diagnostics |> List.find (fun d -> d.Code = "raw-html-inline")
     Assert.Equal(Some 6, html.Line)
+
+
+[<Fact>]
+let pageFrontMatterDescribesDivider () =
+    let doc = parseDoc "divider.md" "---\npage_type: section_divider\nsection: B\ntitle: Executive Summary\nbranding: helixnote\n---\n# Section B: Executive Summary\n\nEvidence overview.\n"
+    let meta = Markdown.pagePresentation doc
+    Assert.Equal("section_divider", meta.PageType)
+    Assert.Equal(Some "B", meta.Section)
+    Assert.Equal(Some "Executive Summary", meta.Title)
+    Assert.Equal(Some "helixnote", meta.Branding)
+    Assert.Equal(2, doc.Blocks.Length)
+
+[<Fact>]
+let pageMetadataSuppressesTitle () =
+    let doc = parseDoc "body.md" "---\npage_type: narrative\nshow_title: false\n---\n# Summary\n\n## Scope\n"
+    Assert.False((Markdown.pagePresentation doc).ShowTitle)
+    Assert.Equal(2, doc.Headings.Length)
+    Assert.True((Markdown.pagePresentation (parseDoc "ordinary.md" "# Ordinary\n")).ShowTitle)
+
+[<Fact>]
+let invalidSectionMetadataIsDiagnosed () =
+    let doc = parseDoc "divider.md" "---\npage_type: section_divider\n---\n# Divider\n"
+    Assert.Contains(doc.Diagnostics, fun d -> d.Code = "page-metadata-invalid")
+
+[<Fact>]
+let embeddedRasterRestrictedToImagePositions () =
+    let uri = "data:image/png;base64,iVBORw0KGgo="
+    let doc = parseDoc "image.md" ("![Evidence](" + uri + ")\n")
+    Assert.Empty(Composition.documentTargets doc)
+    Assert.DoesNotContain(doc.Diagnostics, fun d -> d.Code = "unsafe-link")
+    let link = parseDoc "link.md" ("[Not an image](" + uri + ")\n")
+    Assert.NotEmpty(Composition.documentTargets link)
+    Assert.Contains(link.Diagnostics, fun d -> d.Code = "unsafe-link")
+    Assert.False(Paths.isEmbeddedRaster "data:image/svg+xml;base64,AAAA")
+    Assert.False(Paths.isEmbeddedRaster "data:text/html;base64,AAAA")
