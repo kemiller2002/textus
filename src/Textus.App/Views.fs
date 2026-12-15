@@ -81,6 +81,12 @@ let private assetUrl (ctx: ReportCtx) (repoPath: string) =
         else
             "#"
     | Source.Protected _, _ -> "#"
+    | _, Some (Origin.GitHub (g, sha)) when ctx.Model.Token.IsSome && Paths.isImage repoPath ->
+        // With a reader's token an image is shown from memory, once it has
+        // been read with that token; the address alone would be refused.
+        match ctx.Model.Images.TryFind(imageKey g sha repoPath) with
+        | Some (Remote.Ready data) -> Paths.imageDataUrl repoPath data
+        | _ -> "#"
     | _, Some (Origin.GitHub (g, sha)) -> Provider.GitHub.rawUrl g.Owner g.Repository sha repoPath
     | _ -> "#"
 
@@ -595,7 +601,10 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
                    |> List.collect (fun (k, v) -> [ el "dt" [] [ text k ]; el "dd" [] [ text v ] ]))
               if incomplete then
                   el "p" [ cls "tx-print-incomplete" ] [ text incompleteWords ]
-              yield! own.FootLine |> Option.map (fun t -> [ el "ef-print-footer" [] [ el "span" [ attr "slot" "left" ] [ text t ] ] ]) |> Option.defaultValue [] ]
+              // The footer line belongs to the pages after the cover; the
+              // cover carries it only when the project file asks (TXT-130).
+              if config.Print.FooterOnCover then
+                  yield! own.FootLine |> Option.map (fun t -> [ el "ef-print-footer" [] [ el "span" [ attr "slot" "left" ] [ text t ] ] ]) |> Option.defaultValue [] ]
 
     let toc =
         el
@@ -1113,7 +1122,7 @@ let private tokenSection (model: Model) =
       el
           "p"
           [ cls "tx-fine-print" ]
-          [ text "The token stays in this tab's memory only. It is never stored, never placed in an address and never sent anywhere but api.github.com. Addresses you share do not carry it, so other readers cannot open a private report with your link. Images and attachments in a private repository are not shown in this mode." ] ]
+          [ text "The token stays in this tab's memory only. It is never stored, never placed in an address and never sent anywhere but api.github.com. Addresses you share do not carry it, so other readers cannot open a private report with your link. Images in a private repository are read with the token and shown from memory; attachments are not offered in this mode." ] ]
 
 let private homeView (model: Model) (baseHref: string) =
     let demo = Route.report (Source.GitHubConfig("kemiller2002", "textus", "main", "examples/helix-note-synthetic/textus.report.yaml")) View.Cover
@@ -1256,6 +1265,26 @@ let private withTheme (model: Model) (node: Node) : Node =
         | None -> node
     | _ -> node
 
+/// Hands the footer line of a printed report to the adapter as data on the
+/// report root (TXT-130). The browser prints it at the foot of every page
+/// after the cover, beside the page number; it is plain text and is never
+/// part of the page's own content.
+let private withRunningFooter (model: Model) (node: Node) : Node =
+    match node, model.Route, model.Session |> Option.bind publicationOf with
+    | Element (tag, attributes, children), Route.Route.Report (_, View.Print _), Some publication ->
+        let config = publication.Config
+
+        let line =
+            match config.Print.Footer with
+            | Some line -> Some line
+            | None when publication.Brand.Id <> Brand.textus.Id && config.Logo.IsNone -> publication.Brand.FooterText
+            | None -> None
+
+        match line with
+        | Some line -> Element(tag, attributes @ [ "data-tx-print-footer", line ], children)
+        | None -> node
+    | _ -> node
+
 let private viewOf (model: Model) : Node =
     match model.Route, model.Session with
     | Route.Route.Report (source, view), Some session ->
@@ -1286,5 +1315,5 @@ let private viewOf (model: Model) : Node =
 
 let view (model: Model) : Node =
     match model.Route with
-    | Route.Route.Report _ -> withTheme model (viewOf model)
+    | Route.Route.Report _ -> viewOf model |> withTheme model |> withRunningFooter model
     | _ -> viewOf model

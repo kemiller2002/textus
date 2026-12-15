@@ -17,8 +17,21 @@
   }
 }
 
+/* The report's footer line (TXT-130), on every page after the cover. The
+ * adapter sets the token from the project file's print.footer; without one
+ * it is `none` and nothing prints. */
+@page {
+  @bottom-left {
+    content: var(--tx-print-running-footer);
+    font-family: var(--tx-print-page-number-font);
+    font-size: var(--tx-print-page-number-size);
+    color: var(--tx-print-page-number-color);
+  }
+}
+
 @page :first {
   @bottom-right { content: none; }
+  @bottom-left { content: none; }
 }
 
 .tx-chrome,

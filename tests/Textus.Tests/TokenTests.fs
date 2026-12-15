@@ -188,3 +188,67 @@ let ``the bearer header is sent only on a request marked for it, and never with 
         Assert.Equal(Some HttpCredentials.Omit, withToken.Credentials)
         Assert.True((without.Headers |> Option.bind (Map.tryFind "Authorization")).IsNone)
     | other -> failwithf "unexpected %A" other
+
+// Images of a private repository (TXT-131): the browser cannot ask for them
+// by address, so they are read with the token and shown from memory.
+
+[<Fact>]
+let ``a private repository's images are read with the token and shown from memory`` () =
+    let gh = privateRepository ()
+    let model, opening = navigate gh privateHash (withToken (home ()))
+    let model, reading = navigate gh (privateHash + "&view=combined") model
+
+    let images = httpRequests (opening @ reading) |> List.filter (fun r -> wantsBytes r)
+    Assert.NotEmpty images
+    Assert.All(images, fun r -> Assert.StartsWith("https://api.github.com/repos/acme/casework/contents/", r.Url))
+    Assert.All(images, fun r -> Assert.Equal(Some token, r.Bearer))
+
+    let html = rendered model
+    Assert.Contains("src=\"data:image/png;base64,", html)
+    Assert.DoesNotContain(token, html)
+
+[<Fact>]
+let ``a private repository's logo is read with the token`` () =
+    let project = ordinaryRoot + "/textus.report.yaml"
+    let files = filesUnder ordinaryRoot
+    let text = (Text.Encoding.UTF8.GetString files.[project]).Replace("  brand: example-harbor\n", "  logo: figures/site-plan.png\n")
+
+    let gh =
+        { FakeGitHub.create (files.Add(project, Text.Encoding.UTF8.GetBytes text)) with
+            Owner = "acme"
+            Repository = "casework"
+            Token = Some token }
+
+    let model, _ = navigate gh privateHash (withToken (home ()))
+    let model, _ = navigate gh (privateHash + "&view=print&print=all") model
+    let html = rendered model
+    Assert.Contains("tx-print-cover__logo", html)
+    let cover = html.Substring(html.IndexOf "<ef-print-title-page", html.IndexOf "</ef-print-title-page>" - html.IndexOf "<ef-print-title-page")
+    Assert.Contains("data:image/png;base64,", cover)
+
+[<Fact>]
+let ``images read with a token leave memory with it, and a public report asks for none`` () =
+    let gh = privateRepository ()
+    let model, _ = navigate gh (privateHash + "&view=combined") (withToken (home ()))
+    Assert.NotEmpty model.Images
+    let forgotten, _ = Update.update now (Msg.Activated("token-forget", "", None, Map.empty)) model
+    Assert.Empty forgotten.Images
+
+    // Without a token an image is loaded by the browser from its address.
+    let open', effects = openRoute (FakeGitHub.create (filesUnder ordinaryRoot)) "#/report?gh=kemiller2002/textus&ref=main&dir=examples/ordinary-markdown-synthetic&view=combined"
+    Assert.Empty open'.Images
+    Assert.DoesNotContain(httpRequests effects, fun r -> wantsBytes r)
+    Assert.Contains("src=\"https://raw.githubusercontent.com/kemiller2002/textus/", rendered open')
+
+[<Fact>]
+let ``only an image address is read as bytes, and only base64 becomes an image`` () =
+    Assert.True(wantsBytes (plain "https://api.github.com/repos/o/r/contents/a/b.PNG?ref=abc"))
+    Assert.False(wantsBytes (plain "https://api.github.com/repos/o/r/contents/a/b.md?ref=x.png"))
+    Assert.False(wantsBytes (plain "https://api.github.com/repos/o/r/contents/a/b.svg?ref=abc"))
+    Assert.True(isBase64 "iVBORw0KGgo=")
+    Assert.False(isBase64 "\" onerror=\"x")
+    Assert.False(isBase64 "")
+    Assert.Equal("data:image/jpeg;base64,AAAA", Textus.Core.Paths.imageDataUrl "a/photo.JPG" "AAAA")
+    Assert.True(Textus.Core.Html.isImageData "data:image/png;base64,iVBOR+/w0KGgo=")
+    Assert.False(Textus.Core.Html.isImageData "data:image/svg+xml;base64,AAAA")
+    Assert.False(Textus.Core.Html.isImageData "data:text/html;base64,AAAA")

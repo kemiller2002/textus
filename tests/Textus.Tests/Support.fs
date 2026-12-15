@@ -154,7 +154,8 @@ module FakeGitHub =
             if gh.Failing.Contains path then HttpAnswer.Response(500L, "error", Map.empty)
             else
                 match gh.Commits.TryFind sha |> Option.bind (Map.tryFind path) with
-                | Some bytes -> HttpAnswer.Response(200L, Encoding.UTF8.GetString bytes, Map.empty)
+                // The host hands an image over as base64 (see Provider.wantsBytes).
+                | Some bytes -> HttpAnswer.Response(200L, (if Paths.isImage path then Convert.ToBase64String bytes else Encoding.UTF8.GetString bytes), Map.empty)
                 | None -> notFound
         else
             notFound

@@ -54,10 +54,12 @@ test("a private repository is refused without a token and opens with one", async
     expect(authorization).toBe(`Bearer ${TOKEN}`);
   }
   expect(open.credentialed).toEqual([]);
-  // Nothing is fetched from the raw host. The only requests it sees are the page's own
-  // image elements, which cannot carry the token and are refused (a stated limit).
-  const raw = secret.requests.filter((url) => url.startsWith("https://raw.githubusercontent.com/"));
-  expect(raw.filter((url) => !/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(url))).toEqual([]);
+  // Images are read with the token too and shown from memory (TXT-131): the page's own
+  // image elements never ask the raw host, which would refuse them.
+  const figure = page.locator("main figure img").first();
+  await figure.scrollIntoViewIfNeeded();
+  await expect.poll(() => figure.evaluate((img) => img.src.startsWith("data:image/png;base64,") && img.naturalWidth > 0)).toBe(true);
+  expect(secret.requests.filter((url) => url.startsWith("https://raw.githubusercontent.com/"))).toEqual([]);
 
   // It is in no address, no storage, no markup and no console output.
   expect(page.url()).not.toContain(TOKEN);

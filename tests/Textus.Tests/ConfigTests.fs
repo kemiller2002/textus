@@ -55,6 +55,7 @@ let ``report.logo is a relative path to a raster image, and print.footer is a sh
         | Ok config, diagnostics ->
             Assert.Equal(Some accepted, config.Logo)
             Assert.Equal(Some "Confidential", config.Print.Footer)
+            Assert.False config.Print.FooterOnCover
             Assert.DoesNotContain(diagnostics, fun d -> d.Code = "config-logo" || d.Code = "config-print-footer")
             Assert.Contains("logo: ", ReportConfig.toYaml config)
             Assert.Contains("footer: ", ReportConfig.toYaml config)
@@ -168,3 +169,14 @@ let ``excluded and optional entries keep their flags when written`` () =
     let original =
         ok "version: 1\nreport:\n  title: T\n  visibility: private\nsource:\n  provider: github\n  owner: o\n  repository: r\n  ref: main\ndocuments:\n  - path: a.md\n  - path: b.md\n    include: false\n  - path: c.md\n    required: false\nassets:\n  - path: x.png\n    required: false\nprint:\n  incomplete: allow-labelled\n  pageSize: a4\n"
     Assert.Equal(Ok original, fst (ReportConfig.parse (toYaml original)))
+
+[<Fact>]
+let ``print.footerOnCover is off unless the project file asks`` () =
+    let yaml = "version: 1\nreport:\n  title: x\nsource:\n  provider: github\n  owner: o\n  repository: r\n  ref: main\ndocuments:\n  - path: a.md\nprint:\n  footer: Confidential\n  footerOnCover: true\n"
+
+    match ReportConfig.parse yaml with
+    | Ok config, diagnostics ->
+        Assert.True config.Print.FooterOnCover
+        Assert.DoesNotContain(diagnostics, fun d -> d.Code.StartsWith "config-unknown")
+        Assert.Contains("footerOnCover: true", ReportConfig.toYaml config)
+    | Error diagnostics, _ -> failwithf "%A" diagnostics

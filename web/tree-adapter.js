@@ -42,9 +42,16 @@ const safeUrl = (value) => {
   return ["http", "https", "mailto"].includes(scheme[1].toLowerCase());
 };
 
+// An image held in memory by the engine: a raster image as base64 and
+// nothing else. Accepted for an image's source only, never for a link.
+const IMAGE_DATA = /^data:image\/(png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+const safeAttribute = (name, value) =>
+  (name !== "href" && name !== "src") || safeUrl(value) || (name === "src" && IMAGE_DATA.test(value));
+
 const safeAttributes = (attributes) =>
   Object.entries(attributes ?? {}).filter(([name, value]) =>
-    typeof value === "string" && allowedAttribute(name) && ((name !== "href" && name !== "src") || safeUrl(value)));
+    typeof value === "string" && allowedAttribute(name) && safeAttribute(name, value));
 
 const isElement = (node) => Array.isArray(node) && typeof node[0] === "string";
 
@@ -101,6 +108,40 @@ const applyTheme = (encoded) => {
   }
   appliedTheme = next;
   document.documentElement.toggleAttribute("data-tx-themed", triples.length > 0);
+};
+
+// The footer line of a printed report (TXT-130). The engine gives the line
+// as plain text; it is written here as one CSS string in one custom
+// property, which the print stylesheet places at the foot of each page after
+// the cover. Every character that is not a letter, digit or space is written
+// as a CSS escape, so the line cannot end the string or add a declaration.
+const FOOTER_TOKEN = "--tx-print-running-footer";
+const FOOTER_MAX = 200;
+
+const cssString = (line) =>
+  `"${Array.from(line, (char) => (/[A-Za-z0-9 ]/.test(char) ? char : `\\${char.codePointAt(0).toString(16)} `)).join("")}"`;
+
+const footerSheet = (() => {
+  try {
+    const sheet = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    return sheet;
+  } catch {
+    return null; // no constructable stylesheets: no footer line is printed
+  }
+})();
+
+let appliedFooter = "";
+
+const applyRunningFooter = (line) => {
+  const next = typeof line === "string" ? line.slice(0, FOOTER_MAX) : "";
+  if (footerSheet === null || next === appliedFooter) return;
+  while (footerSheet.cssRules.length > 0) footerSheet.deleteRule(0);
+  if (next !== "") {
+    const index = footerSheet.insertRule(":root {}", 0);
+    footerSheet.cssRules[index].style.setProperty(FOOTER_TOKEN, cssString(next));
+  }
+  appliedFooter = next;
 };
 // token-hygiene: governed-theme-capability end
 
@@ -283,6 +324,7 @@ export const textusDocumentAdapter = defineAdapter({
       if (typeof brand === "string") document.documentElement.setAttribute("data-forma-brand", brand);
       else document.documentElement.removeAttribute("data-forma-brand");
       applyTheme(props.tree[1]?.["data-tx-theme"]);
+      applyRunningFooter(props.tree[1]?.["data-tx-print-footer"]);
       syncRails(slot);
       if (props.reveal && typeof props.reveal.seq === "number" && props.reveal.seq !== lastReveal) {
         lastReveal = props.reveal.seq;

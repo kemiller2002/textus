@@ -373,6 +373,73 @@ let schedule (model: Model) : Model * Effect list =
         | _ -> model, []
 
 // ---------------------------------------------------------------------------
+// Images of a report read with a reader's token
+
+let maxImagesInFlight = 4
+
+let imageKey (g: GitHubSource) (sha: string) (path: string) = $"{g.Owner}/{g.Repository}:{sha}:{path}"
+
+/// Every image the displayed report shows: its logo and the figures of its
+/// loaded documents, as paths in the repository.
+let private reportImages (session: Session) : (string * Request) list =
+    match session.Source, publicationOf session with
+    | Source.Protected _, _
+    | _, None -> []
+    | _, Some publication ->
+        match publication.Origin with
+        | Some (Origin.GitHub (g, sha)) ->
+            let logo =
+                publication.Config.Logo
+                |> Option.bind (fun path -> Paths.combine g.Root path |> Paths.normalize |> Result.toOption)
+                |> Option.toList
+
+            let figures =
+                publication.Occurrences
+                |> List.collect (fun occurrence ->
+                    loadedDocument occurrence
+                    |> Option.map documentTargets
+                    |> Option.defaultValue []
+                    |> List.choose (fun (_, (target, isImage)) ->
+                        match isImage, resolveLink publication occurrence.Entry.Id target with
+                        | true, LinkResolution.Asset (path, state) when state <> AssetState.Missing && Paths.isImage path -> Some path
+                        | _ -> None))
+
+            logo @ figures
+            |> List.distinct
+            |> List.map (fun path -> imageKey g sha path, GitHub.rawRequest g.Owner g.Repository sha path)
+        | _ -> []
+
+/// With a reader's token, the browser cannot load a private repository's
+/// images by address: the raw host takes no token from a page. They are
+/// read through the GitHub API like the documents, a few at a time, and
+/// kept in memory. Without a token nothing is requested here and images
+/// load by address as before.
+let private scheduleImages (model: Model) : Model * Effect list =
+    match model.Token, model.Session with
+    | Some _, Some session ->
+        let inFlight =
+            model.Pending
+            |> Map.toList
+            |> List.choose (fun (_, purpose) ->
+                match purpose with
+                | Purpose.Image key -> Some key
+                | _ -> None)
+
+        reportImages session
+        |> List.filter (fun (key, _) ->
+            match model.Images.TryFind key with
+            | Some (Remote.Ready _)
+            | Some (Remote.Failed _) -> false
+            | _ -> not (List.contains key inFlight))
+        |> List.truncate (max 0 (maxImagesInFlight - inFlight.Length))
+        |> List.fold
+            (fun (m: Model, effects) (key, req) ->
+                let m, effect = request { m with Images = m.Images.Add(key, Remote.Pending) } (Purpose.Image key) req false
+                m, effects @ [ effect ])
+            (model, [])
+    | _ -> model, []
+
+// ---------------------------------------------------------------------------
 // Reveal targets
 
 let private revealFor (route: Route) =
@@ -614,6 +681,14 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
                 Session = Some { session with Documents = session.Documents.Add(id, state) } },
             []
         | _ -> model, [] // stale: an older session's answer is ignored
+    | Purpose.Image key ->
+        let state =
+            match decodeFailure result with
+            | Ok body when isBase64 body -> Remote.Ready body
+            | Ok _ -> Remote.Failed(FetchFailure.Unavailable "the image could not be read")
+            | Error failure -> Remote.Failed failure
+
+        { model with Images = model.Images.Add(key, state) }, []
     | Purpose.ThemeSha key ->
         match model.Theme with
         | Some theme when theme.Key = key ->
@@ -791,12 +866,12 @@ let private activate (model: Model) name (key: string) (value: string option) (f
         match GitHub.parseToken (fields.TryFind "token" |> Option.defaultValue "") with
         // What was read, or failed to be read, without the token is dropped,
         // so the next address is asked of GitHub afresh.
-        | Ok token -> let model, cancelled = withoutSource model in { model with Token = Some token; TokenError = None }, cancelled
+        | Ok token -> let model, cancelled = withoutSource model in { model with Token = Some token; TokenError = None; Images = Map.empty }, cancelled
         | Error message -> { model with TokenError = Some message }, []
     | "token-forget" ->
         // Everything read with the token leaves memory with it.
         let model, cancelled = withoutSource model
-        { model with Token = None; TokenError = None; Cache = Map.empty }, cancelled
+        { model with Token = None; TokenError = None; Cache = Map.empty; Images = Map.empty }, cancelled
     | "home-repo" -> { model with HomeInput = value |> Option.defaultValue model.HomeInput }, []
     | "home-ref" -> { model with HomeRef = value |> Option.defaultValue model.HomeRef }, []
     | "home-choose" ->
@@ -925,6 +1000,7 @@ let update (now: string) (msg: Msg) (model: Model) : Model * Effect list =
 
     let model, settled = settleIncoming model
     let model, scheduled = schedule model
+    let model, images = scheduleImages model
     let model, styling = syncTheme model
 
     // The search index follows the loaded documents of the displayed session.
@@ -935,4 +1011,4 @@ let update (now: string) (msg: Msg) (model: Model) : Model * Effect list =
             if obj.ReferenceEquals(index, session.Index) then model else { model with Session = Some { session with Index = index } }
         | None -> model
 
-    model, effects @ settled @ scheduled @ styling
+    model, effects @ settled @ scheduled @ images @ styling

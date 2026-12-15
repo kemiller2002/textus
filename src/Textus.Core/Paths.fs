@@ -50,6 +50,16 @@ let isMarkdown path =
     | "mdown" -> true
     | _ -> false
 
+/// A raster image held in memory as a `data:` address the browser can show
+/// without a request. The bytes arrive from the host as base64.
+let imageDataUrl (path: string) (base64: string) =
+    let kind =
+        match extensionOf path with
+        | "jpg" -> "jpeg"
+        | other -> other
+
+    $"data:image/{kind};base64,{base64}"
+
 let isImage path =
     match extensionOf path with
     | "png"

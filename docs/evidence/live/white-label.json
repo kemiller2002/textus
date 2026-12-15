@@ -1,0 +1,21 @@
+{
+  "requirement": "TXT-129",
+  "checkedAt": "2026-12-15T02:48:30Z",
+  "site": "https://textus.echelonfoundry.com/",
+  "address": "#/report?gh=kemiller2002/textus&ref=main&dir=examples/own-styling-synthetic&view=print&print=all",
+  "browser": "Chromium (Playwright), desktop",
+  "result": "pass",
+  "observed": {
+    "deployedCommit": "c73690f",
+    "logoNaturalWidth": 720,
+    "footerLinePresent": true,
+    "applicationNameInPrintedDocument": false,
+    "pdfPages": 4,
+    "rateLimitedResponses": 0
+  },
+  "notChecked": [
+    "Firefox and WebKit on the live site",
+    "reader-token mode",
+    "footer placement after TXT-130 (this check predates it: the line was on the cover)"
+  ]
+}

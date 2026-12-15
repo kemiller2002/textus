@@ -52,6 +52,8 @@ type Purpose =
     | Config of generation: int
     | Document of generation: int * occurrenceId: string * path: string
     | BrowseSha of key: string
+    /// Reading one image of a report opened with a reader's token.
+    | Image of key: string
     | BrowseListing of key: string
     /// Resolving the approved theme source to a commit (TXT-110).
     | ThemeSha of key: string
@@ -123,6 +125,11 @@ type Model =
       Cache: Map<string, Document>
       Browse: Browse option
       Theme: ThemeState option
+      /// Images of a report opened with the reader's token, as base64, by
+      /// repository, commit and path. A private repository's images cannot
+      /// be requested by the browser itself, so they are read with the
+      /// token and held here: in memory only, and dropped with the token.
+      Images: Map<string, Remote<string>>
       HomeInput: string
       HomeRef: string
       HomeError: string option
@@ -150,6 +157,7 @@ let initial location route now =
       Cache = Map.empty
       Browse = None
       Theme = None
+      Images = Map.empty
       HomeInput = ""
       HomeRef = ""
       HomeError = None

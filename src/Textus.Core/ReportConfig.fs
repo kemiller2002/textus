@@ -86,9 +86,13 @@ type Print =
       PreserveSourceReferences: bool
       Incomplete: IncompletePolicy
       PageSize: string
-      /// A line printed at the foot of the cover, for example the client's
-      /// name or a confidentiality notice (TXT-129). Plain text.
-      Footer: string option }
+      /// A line printed at the foot of every page after the cover, for
+      /// example the client's name or a confidentiality notice (TXT-129).
+      /// Plain text.
+      Footer: string option
+      /// Whether that line is also printed on the cover. Off unless the
+      /// project file asks for it (TXT-130).
+      FooterOnCover: bool }
 
 type ReportConfig =
     { Version: int
@@ -162,7 +166,8 @@ let defaultPrint =
       PreserveSourceReferences = false
       Incomplete = IncompletePolicy.Block
       PageSize = "Letter"
-      Footer = None }
+      Footer = None
+      FooterOnCover = false }
 
 let defaultRefreshSeconds = 300
 
@@ -449,7 +454,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             | Some other -> [ warn "config-choice" $"refresh.mode '{other}' is not supported; on-demand refresh is used." ]
 
         let print, prDiags = section "print" root
-        let printUnknown = unknownKeys "print." [ "enabled"; "coverPage"; "tableOfContents"; "preserveSourceReferences"; "incomplete"; "pageSize"; "footer" ] print
+        let printUnknown = unknownKeys "print." [ "enabled"; "coverPage"; "tableOfContents"; "preserveSourceReferences"; "incomplete"; "pageSize"; "footer"; "footerOnCover" ] print
         let pEnabled, p1 = flag "enabled" true print
         let pCover, p2 = flag "coverPage" true print
         let pToc, p3 = flag "tableOfContents" true print
@@ -461,6 +466,8 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             match text "footer" print with
             | Some line when line.Length > maxFooterLength -> None, [ warn "config-print-footer" $"print.footer is not used: it is longer than {maxFooterLength} characters." ]
             | line -> line, []
+
+        let pFooterOnCover, p8 = flag "footerOnCover" false print
 
         let logo, logoDiags =
             match text "logo" report with
@@ -498,7 +505,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
         let diagnostics =
             topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ dDiags @ aDiags @ arDiags
             @ pDiags @ presentationUnknown @ dv @ cv @ tv @ sv @ nv @ fDiags @ refreshUnknown @ cs @ pv @ modeDiags
-            @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ p7 @ logoDiags @ idDiags @ brandDiags @ themeDiags @ visDiags @ titleDiags
+            @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ p7 @ p8 @ logoDiags @ idDiags @ brandDiags @ themeDiags @ visDiags @ titleDiags
 
         let errors = diagnostics |> List.filter (fun d -> d.Severity = Severity.Error)
 
@@ -533,7 +540,8 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
                   PreserveSourceReferences = pRefs
                   Incomplete = pIncomplete
                   PageSize = pSize
-                  Footer = pFooter } }
+                  Footer = pFooter
+                  FooterOnCover = pFooterOnCover } }
 
         (if errors.IsEmpty then Ok config else Error errors), diagnostics
     | _ ->
@@ -669,7 +677,8 @@ let toYaml (config: ReportConfig) : string =
          | IncompletePolicy.Block -> "  incomplete: block"
          | IncompletePolicy.AllowLabelled -> "  incomplete: allow-labelled")
         $"  pageSize: {config.Print.PageSize.ToLowerInvariant()}" ]
-      (config.Print.Footer |> Option.map (fun line -> $"  footer: {quoted line}") |> Option.toList) ]
+      (config.Print.Footer |> Option.map (fun line -> $"  footer: {quoted line}") |> Option.toList)
+      (if config.Print.FooterOnCover then [ "  footerOnCover: true" ] else []) ]
     |> List.concat
     |> String.concat "\n"
     |> fun text -> text + "\n"

@@ -59,9 +59,18 @@ let isSafeUrl (url: string) =
 
 let private isUrlAttribute name = name = "href" || name = "src"
 
+let private imageData =
+    RegularExpressions.Regex("^data:image/(png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$")
+
+/// An image held in memory: a raster image as base64 and nothing else.
+/// Accepted as an image's source only, never as a link.
+let isImageData (url: string) = imageData.IsMatch url
+
 let private safeAttributes (attributes: (string * string) list) =
     attributes
-    |> List.filter (fun (name, value) -> isAllowedAttribute name && (not (isUrlAttribute name) || isSafeUrl value))
+    |> List.filter (fun (name, value) ->
+        isAllowedAttribute name
+        && (not (isUrlAttribute name) || isSafeUrl value || (name = "src" && isImageData value)))
 
 // ---------------------------------------------------------------------------
 // Construction helpers (a tiny combinator vocabulary).

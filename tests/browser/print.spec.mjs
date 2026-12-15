@@ -186,7 +186,7 @@ test("one document prints alone with its figures and footnotes, without source d
   record("one-document", { documents: 1, pages: pdf.pageCount });
 });
 
-test("a white-label report prints its own logo and footer and never the application's name (TXT-129)", async ({ page, open, github }) => {
+test("a white-label report prints its own logo and footer and never the application's name (TXT-129)", async ({ page, open, github, browserName }) => {
   const project = `${ORDINARY_ROOT}/textus.report.yaml`;
   const original = repositoryFiles()[project].toString("utf8");
   github.change({
@@ -205,7 +205,15 @@ test("a white-label report prints its own logo and footer and never the applicat
 
   const text = flat(pdf.text);
   expect(text).toContain("Damp Investigation, Lot 14");
-  expect(text).toContain("Prepared for the client. Confidential.");
+  // The footer line runs at the foot of the pages after the cover (TXT-130), where the
+  // browser prints page-margin text; the cover itself carries it only when asked.
+  await expect(page.locator("ef-print-title-page ef-print-footer")).toHaveCount(0);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--tx-print-running-footer")))
+    .toContain("Prepared for the client");
+  if (browserName === "chromium") {
+    const first = flat(pdf.text).indexOf("Prepared for the client. Confidential.");
+    expect(first).toBeGreaterThan(flat(pdf.text).indexOf("Contents"));
+  }
   expect(text).not.toContain("Textus");
   expect(text).not.toContain("Example Harbor");
   expect(defects(pdf)).toEqual({ clipped: [], blankPages: [] });

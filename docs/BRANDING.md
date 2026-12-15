@@ -61,7 +61,7 @@ After editing the file, open the report's **Status** page and press **Get latest
 
 ## White-label output
 
-Textus is the application; it is not part of a report. Its name and mark appear in the application header and nowhere in a report's cover, pages, footers or PDF. A report with no `brand` shows only what its project file gives: `report.logo` (or the `organization` name), its own styling file and `print.footer`. A report under a built-in brand shows that brand, unless it names a logo of its own, which then replaces the brand's mark, name and footer. See [Making a report](MAKING-A-REPORT.md#white-label-reports-your-logo-and-footer-no-textus-name).
+Textus is the application; it is not part of a report. Its name and mark appear in the application header and nowhere in a report's cover, pages, footers or PDF. A report with no `brand` shows only what its project file gives: `report.logo` (or the `organization` name), its own styling file and `print.footer` (printed at the foot of the pages after the cover; on the cover too with `print.footerOnCover: true`). A report under a built-in brand shows that brand, unless it names a logo of its own, which then replaces the brand's mark, name and footer. See [Making a report](MAKING-A-REPORT.md#white-label-reports-your-logo-and-footer-no-textus-name).
 
 ## A report with its own styling file
 

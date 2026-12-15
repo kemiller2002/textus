@@ -542,6 +542,7 @@
   "--tx-print-page-number-color",
   "--tx-print-page-number-font",
   "--tx-print-page-number-size",
+  "--tx-print-running-footer",
   "--tx-print-rule-accent",
   "--tx-print-rule-block",
   "--tx-print-rule-hairline",
