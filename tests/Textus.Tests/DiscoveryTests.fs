@@ -244,6 +244,69 @@ let ``print carries the source details when the project file asks for them`` () 
     // The document counter is a screen aid and is never printed.
     Assert.DoesNotContain("Document 1 of 9", html)
 
+// White-label output (TXT-129): a report shows its own logo and footer line,
+// and the application's name is not part of the report.
+
+/// The example directory with its project file rewritten.
+let private withProject (rewrite: string -> string) =
+    let project = ordinaryRoot + "/textus.report.yaml"
+    let files = filesUnder ordinaryRoot
+    FakeGitHub.create (files.Add(project, Encoding.UTF8.GetBytes(rewrite (Encoding.UTF8.GetString files.[project]))))
+
+let private neutralHash = "#/report?gh=kemiller2002/textus&ref=main&dir=examples/ordinary-markdown-synthetic&brand=textus"
+
+let private printed (gh: FakeGitHub) (hash: string) =
+    let model, _ = openRoute gh hash
+    let print, _ = navigate gh (hash + "&view=print&print=all") model
+    rendered print
+
+/// The printed document alone, without the application's own toolbar.
+let private printedDocument (html: string) =
+    let start = html.IndexOf "<ef-print-document"
+    Assert.True(start >= 0, "no printed document was rendered")
+    html.Substring(start, html.IndexOf("</ef-print-document>") - start)
+
+[<Fact>]
+let ``a report with no brand prints without the application's name`` () =
+    let gh = withProject (fun text -> text.Replace("  brand: example-harbor\n", ""))
+    let document = printedDocument (printed gh neutralHash)
+    Assert.Contains("Damp Investigation, Lot 14", document)
+    Assert.DoesNotContain("Textus", document)
+    Assert.DoesNotContain("ef-print-footer", document)
+    // Who the report is from is what its project file says.
+    Assert.Contains("Example Surveying Co-operative (fictional)", document)
+
+    // The same holds for the report on screen: the name stays in the application header only.
+    let model, _ = openRoute gh neutralHash
+    let cover = rendered model
+    Assert.DoesNotContain("Presented by Textus", cover)
+    Assert.DoesNotContain("Published with Textus", cover)
+    Assert.DoesNotContain("tx-cover__kicker\">Textus", cover)
+
+[<Fact>]
+let ``a project file gives the printed cover its own logo and footer line`` () =
+    let gh =
+        withProject (fun text ->
+            text
+                .Replace("  brand: example-harbor\n", "  brand: example-harbor\n  logo: figures/site-plan.png\n")
+                .Replace("print:\n", "print:\n  footer: Prepared for the client. Confidential.\n"))
+
+    let document = printedDocument (printed gh directoryHash)
+    Assert.Contains("tx-print-cover__logo", document)
+    Assert.Contains("/examples/ordinary-markdown-synthetic/figures/site-plan.png", document)
+    Assert.Contains("raw.githubusercontent.com/kemiller2002/textus/", document)
+    Assert.Contains("Prepared for the client. Confidential.", document)
+    // The report's own logo takes the place of the brand's name and footer.
+    Assert.DoesNotContain("Example Harbor", document)
+    Assert.DoesNotContain("Textus", document)
+
+[<Fact>]
+let ``a logo path that leaves the repository gives no logo`` () =
+    let gh = withProject (fun text -> text.Replace("  brand: example-harbor\n", "  logo: ../../../outside.png\n"))
+    let document = printedDocument (printed gh neutralHash)
+    Assert.DoesNotContain("tx-print-cover__logo", document)
+    Assert.DoesNotContain("outside.png", document)
+
 // A project file may name a styling file of the report's own (TXT-127).
 
 /// The example directory with `theme:` added to its project file, and the

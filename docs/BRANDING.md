@@ -59,6 +59,10 @@ or add `&brand=helix-note@clinic-warm` to a directory report's address. The name
 
 After editing the file, open the report's **Status** page and press **Get latest styling**. The new values apply to reading, the combined report and print at once; no document is fetched again. If the file has a mistake (an unknown token, a selector, a URL), none of it is applied, the previous styling stays, and the Status page lists what is wrong.
 
+## White-label output
+
+Textus is the application; it is not part of a report. Its name and mark appear in the application header and nowhere in a report's cover, pages, footers or PDF. A report with no `brand` shows only what its project file gives: `report.logo` (or the `organization` name), its own styling file and `print.footer`. A report under a built-in brand shows that brand, unless it names a logo of its own, which then replaces the brand's mark, name and footer. See [Making a report](MAKING-A-REPORT.md#white-label-reports-your-logo-and-footer-no-textus-name).
+
 ## A report with its own styling file
 
 A report does not have to use an approved theme. Its project file, `textus.report.yaml`, can name a styling file kept with the report:

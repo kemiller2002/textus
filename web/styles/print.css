@@ -55,6 +55,7 @@ html, body, .tx-app { background: none !important; }
 .tx-print-cover__subtitle { font-size: var(--tx-print-cover-subtitle-size); color: var(--ef-print-muted); margin: 0 0 var(--tx-print-cover-subtitle-space-after); }
 .tx-print-cover__identity { display: flex; align-items: center; gap: var(--tx-print-identity-gap); font-size: var(--tx-print-identity-size); }
 .tx-print-cover__identity .tx-identity__mark { inline-size: var(--tx-print-mark-size); block-size: var(--tx-print-mark-size); }
+.tx-print-cover__logo { block-size: var(--tx-print-logo-height); inline-size: auto; max-inline-size: 100%; }
 .tx-print-cover__identity .tx-identity__name { font-family: var(--tx-print-display-font); font-size: var(--tx-print-identity-name-size); }
 .tx-print-cover__identity .tx-identity__descriptor { color: var(--ef-print-muted); text-transform: uppercase; letter-spacing: var(--tx-print-label-tracking); font-size: var(--tx-print-label-size); border-inline-start: var(--tx-print-rule-identity) solid var(--ef-print-rule); padding-inline-start: var(--tx-print-identity-descriptor-inset); }
 .tx-print-cover__meta { display: grid; grid-template-columns: max-content 1fr; gap: var(--tx-print-meta-row-gap) var(--tx-print-meta-column-gap); margin: 0 0 var(--tx-print-meta-space-after); padding-block-start: var(--tx-print-meta-inset); border-block-start: var(--tx-print-rule-accent) solid var(--ef-print-accent); }

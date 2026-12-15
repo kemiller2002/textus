@@ -8,9 +8,9 @@ Installed Forma release: **1.6.0** (614 component and element classes). Folio is
 
 - Forma classes used by Textus: **46**, every one defined by the installed release.
 - Textus classes that set appearance: **75**. Of these **48** have a Forma equivalent and must move to it; **27** have none and are recorded as gaps.
-- Textus classes that only lay content out (no colour, type, border or background): **24**.
+- Textus classes that only lay content out (no colour, type, border or background): **25**.
 - Textus rules that style a Forma component: **6**, each reviewed below.
-- Governed `--tx-*` tokens: **81**, all defined in the token layer.
+- Governed `--tx-*` tokens: **83**, all defined in the token layer.
 
 TXT-120 is not met while the first count of outstanding migrations is above zero (`node tools/forma-conformance.mjs --strict`).
 
@@ -122,7 +122,7 @@ Report-specific presentation that the installed Forma release does not provide. 
 
 ## Layout-only classes
 
-`.tx-body`, `.tx-combined-section`, `.tx-cover__actions`, `.tx-demo-list`, `.tx-home-actions`, `.tx-identity__mark`, `.tx-layout`, `.tx-link-button`, `.tx-nav`, `.tx-outline`, `.tx-pager__next`, `.tx-print-blocked-note`, `.tx-print-cover__identity`, `.tx-print-toolbar`, `.tx-print-toolbar__actions`, `.tx-search__form`, `.tx-search__results`, `.tx-selected__actions`, `.tx-selected__path`, `.tx-slot`, `.tx-status-group`, `.tx-task`, `.tx-task-list`, `.tx-token`
+`.tx-body`, `.tx-combined-section`, `.tx-cover__actions`, `.tx-demo-list`, `.tx-home-actions`, `.tx-identity__mark`, `.tx-layout`, `.tx-link-button`, `.tx-nav`, `.tx-outline`, `.tx-pager__next`, `.tx-print-blocked-note`, `.tx-print-cover__identity`, `.tx-print-cover__logo`, `.tx-print-toolbar`, `.tx-print-toolbar__actions`, `.tx-search__form`, `.tx-search__results`, `.tx-selected__actions`, `.tx-selected__path`, `.tx-slot`, `.tx-status-group`, `.tx-task`, `.tx-task-list`, `.tx-token`
 
 ## Dependencies
 

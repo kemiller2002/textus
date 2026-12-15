@@ -8,7 +8,7 @@
 // the source; nothing here trusts the DOM alone.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { test, expect, reportHash, ORDINARY, ORDINARY_ROOT } from "./support/fixtures.mjs";
+import { test, expect, reportHash, ORDINARY, ORDINARY_ROOT, repositoryFiles } from "./support/fixtures.mjs";
 import { GitHubDouble } from "./support/github-double.mjs";
 
 // Only Chromium can write a PDF from a test. In other engines these tests are
@@ -184,6 +184,32 @@ test("one document prints alone with its figures and footnotes, without source d
   expect(text).not.toContain("stepped crack");
   expect(defects(pdf)).toEqual({ clipped: [], blankPages: [] });
   record("one-document", { documents: 1, pages: pdf.pageCount });
+});
+
+test("a white-label report prints its own logo and footer and never the application's name (TXT-129)", async ({ page, open, github }) => {
+  const project = `${ORDINARY_ROOT}/textus.report.yaml`;
+  const original = repositoryFiles()[project].toString("utf8");
+  github.change({
+    [project]: original
+      .replace("  brand: example-harbor\n", "  logo: figures/site-plan.png\n")
+      .replace("print:\n", "print:\n  footer: Prepared for the client. Confidential.\n"),
+  });
+  const hash = `#/report?gh=kemiller2002/textus&ref=main&dir=${encodeURIComponent(ORDINARY_ROOT)}&view=print&print=all`;
+  const { pdf } = await printToPdf(page, open, hash, "white-label", 9);
+
+  // The logo is the report's own file, loaded and laid out on the cover at logo size.
+  const logo = page.locator("ef-print-title-page img.tx-print-cover__logo");
+  await expect(logo).toHaveCount(1);
+  expect(await logo.evaluate((img) => ({ loaded: img.naturalWidth > 0, own: img.src.includes("/figures/site-plan.png"), height: img.getBoundingClientRect().height > 20 })))
+    .toEqual({ loaded: true, own: true, height: true });
+
+  const text = flat(pdf.text);
+  expect(text).toContain("Damp Investigation, Lot 14");
+  expect(text).toContain("Prepared for the client. Confidential.");
+  expect(text).not.toContain("Textus");
+  expect(text).not.toContain("Example Harbor");
+  expect(defects(pdf)).toEqual({ clipped: [], blankPages: [] });
+  record("white-label", { pages: pdf.pageCount, logo: "figures/site-plan.png", footer: true, applicationNameInPdf: false });
 });
 
 // Long reports: 25, 50 and 100 pages and more. Each generated document

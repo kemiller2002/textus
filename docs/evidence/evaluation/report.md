@@ -1,16 +1,16 @@
 # Textus evaluation
 
-Generated 2026-12-14T22:00:25.289Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-15T01:22:18.476Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
-59 of 122 P0 requirements are met. 41 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-035, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124, TXT-125, TXT-126, TXT-127, TXT-128); 22 wait on an owner action or an upstream release (TXT-002, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
+59 of 123 P0 requirements are met. 42 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-035, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124, TXT-125, TXT-126, TXT-127, TXT-128, TXT-129); 22 wait on an owner action or an upstream release (TXT-002, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
 
 A category's score is the lower of what was measured and the share of its P0 requirements that are met (a requirement that is partly built and tested but not accepted counts half; a planned or wholly blocked one counts nothing). Requirement status comes from [`readiness.json`](../../implementation/readiness.json).
 
 | Category | Status | Score | Measured | P0 met | Open |
 |---|---|---:|---:|---:|---|
-| Functional completeness | incomplete | 63 | 100 | 25/52 | TXT-004, TXT-029, TXT-037, TXT-038, TXT-070, TXT-076, TXT-077, TXT-080, TXT-082, TXT-084, TXT-085, TXT-086, TXT-089, TXT-092, TXT-093, TXT-097, TXT-098, TXT-109, TXT-110, TXT-112, TXT-113, TXT-114, TXT-115, TXT-125, TXT-126, TXT-127, TXT-128 |
+| Functional completeness | incomplete | 63 | 100 | 25/53 | TXT-004, TXT-029, TXT-037, TXT-038, TXT-070, TXT-076, TXT-077, TXT-080, TXT-082, TXT-084, TXT-085, TXT-086, TXT-089, TXT-092, TXT-093, TXT-097, TXT-098, TXT-109, TXT-110, TXT-112, TXT-113, TXT-114, TXT-115, TXT-125, TXT-126, TXT-127, TXT-128, TXT-129 |
 | Document fidelity | incomplete | 91 | 100 | 9/11 | TXT-064, TXT-071 |
 | Visual presentation | incomplete | 74 | 100 | 10/21 | TXT-059, TXT-096, TXT-102, TXT-103, TXT-104, TXT-108, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124 |
 | Print quality | incomplete | 90 | 100 | 4/5 | TXT-105 |
@@ -51,6 +51,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-126 | unmet | In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite. | Add a browser test; owner decision on the protected server (SR-012). |
 | TXT-127 | unmet | A project file can name a styling file for its report, read from the report's own repository and held to the approved-theme rules (SR-013). Not built: project styling for reports served by the protected server; a contrast check on project styling; styling-supplied logos or fonts. Checked on the deployed site in Chromium on 2026-12-14 (applied on load); Get latest styling and print were not exercised there. | Owner decision on project styling for the protected server. |
 | TXT-128 | unmet | Owner direction changes the default of TXT-065 and TXT-117: source file names, the source register, the revision and versions print only when the project file asks. A project file that already says `preserveSourceReferences: true` (for example one made with Copy configuration before this change) keeps printing them. The "Document n of N" counter is not printed either (owner direction); a document whose source has no title then prints with no title line. Source details were checked absent on the deployed print view in Chromium on 2026-12-14. | Decide whether a document without a title of its own should print its file-name title. |
+| TXT-129 | unmet | White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Not built: fonts loaded from a file, a custom running header or footer on every page (the footer line is on the cover only; inner pages carry only the page number), a logo in reader-token mode or through the protected server, SVG logos. The browser address bar and tab title still say Textus on screen. Not yet checked on the deployed site. | Live check with `examples/own-styling-synthetic`; decide on running header/footer and font files. |
 | TXT-064 | blocked | Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-119); upstream Fides request U-004. |
 | TXT-071 | unmet | Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata. | Decide which metadata key orders documents; implement and test. |
 | TXT-059 | blocked | No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text. | Owner approves a mark and brand manifest (B-003). |
@@ -117,13 +118,13 @@ Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 264 |
-| engineReadyMs | 2419 |
-| coverMs | 2561 |
-| allDocumentsMs | 3447 |
-| uncompressedCoverMs | 5677 |
-| highLatencyCoverMs | 2219 |
-| unthrottledEngineMs | 440 |
+| firstContentfulPaintMs | 224 |
+| engineReadyMs | 2521 |
+| coverMs | 2763 |
+| allDocumentsMs | 3791 |
+| uncompressedCoverMs | 5793 |
+| highLatencyCoverMs | 2395 |
+| unthrottledEngineMs | 701 |
 | startupPlaceholderShown | true |
 
 No findings.
@@ -190,10 +191,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 30 |
-| documentSwitchMaxMs | 34 |
-| combinedSwitchMs | 51 |
-| samples | `[30,24,34,30,28,32]` |
+| documentSwitchP50Ms | 32 |
+| documentSwitchMaxMs | 49 |
+| combinedSwitchMs | 95 |
+| samples | `[49,27,45,32,28,31]` |
 
 No findings.
 
@@ -204,13 +205,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 924 |
-| allDocumentsMs | 3238 |
-| documentSwitchMedianMs | 40 |
-| documentSwitchSamples | `[50,39,40,37]` |
-| combinedViewMs | 796 |
+| coverMs | 1439 |
+| allDocumentsMs | 4979 |
+| documentSwitchMedianMs | 61 |
+| documentSwitchSamples | `[98,61,56,50]` |
+| combinedViewMs | 1229 |
 | combinedDomNodes | 14802 |
-| combinedToDocumentMs | 55 |
+| combinedToDocumentMs | 77 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -221,8 +222,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 966 |
-| queryMs | 56 |
+| allDocumentsSearchedMs | 1875 |
+| queryMs | 80 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -286,7 +287,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 298 |
-| pdfMs | 40 |
+| pdfMs | 57 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -300,7 +301,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 19 |
 | pdfKiB | 293 |
-| pdfMs | 118 |
+| pdfMs | 247 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |

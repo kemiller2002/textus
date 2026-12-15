@@ -13,6 +13,9 @@ report:
   # in the repository, for example ../shared/brand.css, so that several
   # reports share one file.
   theme: branding/variables.css
+  # The logo printed on the cover: a PNG, JPEG, GIF, WebP or AVIF image in
+  # this repository, relative to this directory.
+  logo: branding/logo.png
   visibility: public
 source:
   provider: github
@@ -27,3 +30,5 @@ refresh:
   policy: living
 print:
   incomplete: block
+  # A line printed at the foot of the cover.
+  footer: Example Fieldworks (fictional) · Prepared for the Orchard Lane residents' group · Confidential

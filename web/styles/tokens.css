@@ -61,6 +61,7 @@
   --tx-preview-cover-title-size: clamp(1.75rem, 5vw, 2.6rem);
   --tx-preview-cover-title-leading: 1.1;
   --tx-preview-mark-size: 2rem;
+  --tx-preview-logo-height: 3.5rem;
   --tx-preview-rule-accent: 3px;
   --tx-weight-emphasis: 700;
   --tx-preview-callout-rule: 4px;
@@ -83,6 +84,7 @@
   --tx-print-identity-gap: 0.12in;
   --tx-print-identity-size: 11pt;
   --tx-print-mark-size: 0.35in;
+  --tx-print-logo-height: 0.75in;
   --tx-print-identity-name-size: 14pt;
   --tx-print-label-tracking: 0.06em;
   --tx-print-label-size: 8pt;
