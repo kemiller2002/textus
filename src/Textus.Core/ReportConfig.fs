@@ -381,16 +381,17 @@ let private section name (root: (string * YamlValue) list) =
     Yaml.field name root |> Option.map (mappingOf name) |> Option.defaultValue ([], [])
 
 // A report's own logo (TXT-129): a relative path to a raster image. No
-// scheme, query, fragment or backslash, so it can only name a file in the
+// leading slash, scheme, query, fragment or backslash, so it can only name a file in the
 // report's repository. SVG is not accepted, as for images in documents.
-let private logoPattern = Regex(@"^[^:\\?#\s][^:\\?#]{0,254}\.(?i:png|jpe?g|gif|webp|avif)$")
+let private logoPattern = Regex(@"^[^:\\?#\s/][^:\\?#]{0,254}\.(?i:png|jpe?g|gif|webp|avif)$")
 
 let maxFooterLength = 200
 
-// A report's own styling file: a relative path to a .css file. No scheme,
+// A report's own styling file: a relative path to a .css file. No leading
+// slash (so nothing that reads as a host or a root), no scheme,
 // query, fragment or backslash, so it can only ever name a file in the
 // report's repository.
-let private themePattern = Regex(@"^[^:\\?#\s][^:\\?#]{0,254}\.css$")
+let private themePattern = Regex(@"^[^:\\?#\s/][^:\\?#]{0,254}\.css$")
 
 // A trusted brand identifier, optionally followed by '@' and the key of an
 // approved runtime theme (see Theme.fs).
