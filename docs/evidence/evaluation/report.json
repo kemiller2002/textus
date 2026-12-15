@@ -1,6 +1,6 @@
 {
   "meta": {
-    "at": "2026-12-15T01:22:18.476Z",
+    "at": "2026-12-15T14:02:03.252Z",
     "site": "site-dist",
     "browser": "158.0.8127.88"
   },
@@ -16,10 +16,10 @@
       "id": "functional",
       "title": "Functional completeness",
       "status": "incomplete",
-      "score": 63,
+      "score": 61,
       "measured": 100,
       "p0Met": 25,
-      "p0Total": 53,
+      "p0Total": 55,
       "open": [
         {
           "id": "TXT-004",
@@ -168,7 +168,7 @@
         {
           "id": "TXT-126",
           "gate": "unmet",
-          "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite.",
+          "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite.",
           "next": "Add a browser test; owner decision on the protected server (SR-012)."
         },
         {
@@ -186,8 +186,20 @@
         {
           "id": "TXT-129",
           "gate": "unmet",
-          "note": "White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Not built: fonts loaded from a file, a custom running header or footer on every page (the footer line is on the cover only; inner pages carry only the page number), a logo in reader-token mode or through the protected server, SVG logos. The browser address bar and tab title still say Textus on screen. Not yet checked on the deployed site.",
-          "next": "Live check with `examples/own-styling-synthetic`; decide on running header/footer and font files."
+          "note": "White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Checked on the deployed site in Chromium on 2026-12-15 with `examples/own-styling-synthetic` (`docs/evidence/live/white-label.json`): logo loaded, footer line present, no application name in the PDF text. Not built: fonts loaded from a file, a running header, a logo through the protected server, SVG logos. The browser tab title still says Textus on screen.",
+          "next": "Decide on font files and a running header."
+        },
+        {
+          "id": "TXT-130",
+          "gate": "unmet",
+          "note": "The footer line prints in the page margin of every page after the cover, left of the page number, and on the cover only with `print.footerOnCover: true`. Page-margin text prints in Chromium-based browsers only; Firefox and WebKit print neither it nor page numbers. Not yet checked on the deployed site.",
+          "next": "Live check with `examples/own-styling-synthetic`."
+        },
+        {
+          "id": "TXT-131",
+          "gate": "unmet",
+          "note": "With a reader's token, a private repository's raster images and logo are read through the GitHub API and held in memory (SR-015). One image may be at most 8 MB. Images travel with each rendered tree, so many large photographs make this mode slow. SVG and attachments stay out. Checked only against a test double: no real token or private repository was used.",
+          "next": "Owner check with a real private repository; if slow with many photographs, hand images to the adapter once rather than with every tree."
         }
       ],
       "checks": [
@@ -206,7 +218,7 @@
         {
           "id": "TXT-064",
           "gate": "blocked",
-          "note": "Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
+          "note": "Public and reader-token reports (TXT-131): images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
           "next": "Decide the authenticated-asset design (TXT-119); upstream Fides request U-004."
         },
         {
@@ -536,17 +548,17 @@
       "title": "Startup and loading",
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
-        "firstContentfulPaintMs": 224,
-        "engineReadyMs": 2521,
-        "coverMs": 2763,
-        "allDocumentsMs": 3791,
-        "uncompressedCoverMs": 5793,
-        "highLatencyCoverMs": 2395,
-        "unthrottledEngineMs": 701,
+        "firstContentfulPaintMs": 228,
+        "engineReadyMs": 2484,
+        "coverMs": 2681,
+        "allDocumentsMs": 3639,
+        "uncompressedCoverMs": 5526,
+        "highLatencyCoverMs": 2393,
+        "unthrottledEngineMs": 569,
         "startupPlaceholderShown": true
       },
       "findings": [],
-      "ms": 15917,
+      "ms": 15283,
       "score": 100
     },
     {
@@ -576,7 +588,7 @@
           "message": "62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 2169,
+      "ms": 1609,
       "score": 100
     },
     {
@@ -606,7 +618,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3995,
+      "ms": 3329,
       "score": 100
     },
     {
@@ -620,7 +632,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 22718,
+      "ms": 20814,
       "score": 100
     },
     {
@@ -634,7 +646,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 23858,
+      "ms": 23069,
       "score": 100
     },
     {
@@ -644,19 +656,19 @@
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
         "documentSwitchP50Ms": 32,
-        "documentSwitchMaxMs": 49,
-        "combinedSwitchMs": 95,
+        "documentSwitchMaxMs": 37,
+        "combinedSwitchMs": 64,
         "samples": [
-          49,
-          27,
-          45,
+          37,
+          30,
+          37,
+          25,
           32,
-          28,
-          31
+          32
         ]
       },
       "findings": [],
-      "ms": 2023,
+      "ms": 1689,
       "score": 100
     },
     {
@@ -666,22 +678,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1439,
-        "allDocumentsMs": 4979,
-        "documentSwitchMedianMs": 61,
+        "coverMs": 1010,
+        "allDocumentsMs": 4345,
+        "documentSwitchMedianMs": 54,
         "documentSwitchSamples": [
-          98,
-          61,
-          56,
-          50
+          68,
+          52,
+          54,
+          45
         ],
-        "combinedViewMs": 1229,
+        "combinedViewMs": 994,
         "combinedDomNodes": 14802,
-        "combinedToDocumentMs": 77,
+        "combinedToDocumentMs": 65,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 6640,
+      "ms": 5702,
       "score": 100
     },
     {
@@ -690,8 +702,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 1875,
-        "queryMs": 80,
+        "allDocumentsSearchedMs": 1440,
+        "queryMs": 59,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -699,7 +711,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 2119,
+      "ms": 1623,
       "score": 100
     },
     {
@@ -714,7 +726,7 @@
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 2293,
+      "ms": 1836,
       "score": 100
     },
     {
@@ -732,7 +744,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 3025,
+      "ms": 2225,
       "score": 100
     },
     {
@@ -748,7 +760,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 7802,
+      "ms": 7229,
       "score": 100
     },
     {
@@ -763,11 +775,11 @@
         "leftMarginPt": 50,
         "rightMarginPt": 50,
         "pdfKiB": 298,
-        "pdfMs": 57,
+        "pdfMs": 49,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2664,
+      "ms": 2520,
       "score": 100
     },
     {
@@ -779,13 +791,13 @@
         "documents": 9,
         "pdfPages": 19,
         "pdfKiB": 293,
-        "pdfMs": 247,
+        "pdfMs": 174,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 2642,
+      "ms": 2371,
       "score": 100
     },
     {
@@ -799,7 +811,7 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1823,
+      "ms": 1628,
       "score": 100
     },
     {
@@ -830,7 +842,7 @@
         "servesTextusShell": true
       },
       "findings": [],
-      "ms": 256,
+      "ms": 144,
       "score": 100
     }
   ],
@@ -838,7 +850,7 @@
     "ready": false,
     "verdict": "NOT READY FOR PRODUCTION",
     "p0Met": 59,
-    "p0Total": 123,
+    "p0Total": 125,
     "unmet": [
       "TXT-004",
       "TXT-020",
@@ -881,7 +893,9 @@
       "TXT-126",
       "TXT-127",
       "TXT-128",
-      "TXT-129"
+      "TXT-129",
+      "TXT-130",
+      "TXT-131"
     ],
     "blocked": [
       "TXT-002",

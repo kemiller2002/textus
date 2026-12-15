@@ -109,7 +109,7 @@ print:
 
 ### White-label reports: your logo and footer, no Textus name
 
-The PDF is the client's document. To put a logo on the cover and a line at its foot, add to the project file:
+The PDF is the client's document. To put a logo on the cover and a line at the foot of the pages, add to the project file:
 
 ```yaml
 report:
@@ -122,10 +122,11 @@ print:
 ```
 
 - `logo` is a PNG, JPEG, GIF, WebP or AVIF image in the same repository, relative to the report's directory (`../shared/logo.png` works). SVG is not accepted. Use an image at least 300 pixels tall so it prints sharply; it is printed 0.75 inch high.
-- `footer` is one line of plain text, up to 200 characters.
+- `footer` is one line of plain text, up to 200 characters. It is printed at the foot of every page after the cover, on the left, opposite the page number. The cover does not carry it unless you add `footerOnCover: true` under `print`. Page-margin text is printed by Chromium-based browsers (Chrome, Edge); Firefox and Safari print neither the footer line nor page numbers.
 - Leave `brand` out. With no brand, the cover shows your logo (or, without a logo, the `organization` name) and nothing else identifies the software. The word "Textus" does not appear in the PDF or in the report's pages; it stays only in the application's header.
 - With a logo, the logo stands alone on the cover, so the image should include the organization's name if you want it shown there.
-- Not yet available: a logo for a report read from a private repository with a token (images are not shown in that mode), fonts loaded from a file, and a custom running header on every page.
+- A report read from a private repository with a token shows its logo and images too: they are read with the token and kept in the tab's memory. Each image may be up to 8 MB; large reports with many photographs use correspondingly more memory.
+- Not yet available: fonts loaded from a file, a running header at the top of every page, and SVG logos.
 - [`examples/own-styling-synthetic`](../examples/own-styling-synthetic) has all three: logo, styling file and footer.
 
 ### Giving a report its own styling

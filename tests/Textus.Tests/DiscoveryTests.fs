@@ -291,14 +291,37 @@ let ``a project file gives the printed cover its own logo and footer line`` () =
                 .Replace("  brand: example-harbor\n", "  brand: example-harbor\n  logo: figures/site-plan.png\n")
                 .Replace("print:\n", "print:\n  footer: Prepared for the client. Confidential.\n"))
 
-    let document = printedDocument (printed gh directoryHash)
+    let html = printed gh directoryHash
+    let document = printedDocument html
     Assert.Contains("tx-print-cover__logo", document)
     Assert.Contains("/examples/ordinary-markdown-synthetic/figures/site-plan.png", document)
     Assert.Contains("raw.githubusercontent.com/kemiller2002/textus/", document)
-    Assert.Contains("Prepared for the client. Confidential.", document)
+    // The footer line is handed over for the foot of the pages after the
+    // cover; the cover itself does not carry it unless asked (TXT-130).
+    Assert.Contains("data-tx-print-footer=\"Prepared for the client. Confidential.\"", html)
+    Assert.DoesNotContain("Prepared for the client. Confidential.", document)
+    Assert.DoesNotContain("ef-print-footer", document)
     // The report's own logo takes the place of the brand's name and footer.
     Assert.DoesNotContain("Example Harbor", document)
     Assert.DoesNotContain("Textus", document)
+
+[<Fact>]
+let ``the footer line is on the cover only when the project file asks`` () =
+    let asked =
+        withProject (fun text -> text.Replace("print:\n", "print:\n  footer: Prepared for the client.\n  footerOnCover: true\n"))
+
+    let document = printedDocument (printed asked neutralHash)
+    Assert.Contains("ef-print-footer", document)
+    Assert.Contains("Prepared for the client.", document)
+
+    // A named brand's own footer line follows the same rule.
+    let branded = printed (withProject id) directoryHash
+    Assert.DoesNotContain("ef-print-footer", printedDocument branded)
+    Assert.Contains("data-tx-print-footer=", branded)
+
+    // A report with no footer line hands none over.
+    let plain = printed (withProject (fun text -> text.Replace("  brand: example-harbor\n", ""))) neutralHash
+    Assert.DoesNotContain("data-tx-print-footer", plain)
 
 [<Fact>]
 let ``a logo path that leaves the repository gives no logo`` () =

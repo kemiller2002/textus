@@ -84,7 +84,7 @@ Evidence: `tests/Textus.Tests/TokenTests.fs` (13 tests) and `tests/browser/token
 - Script running in the page could read the token. The defences are the ones the shell already has (no inline script, an allowlisted node tree, Markdown rendered inert), but a compromised deployment of the shell, or a browser extension with page access, could capture it. This is the reason to use a fine-grained token limited to one repository, read-only Contents, with a short expiry.
 - The address of a report names the repository and path. With a private repository that identity is in the address bar and browser history. It is in the fragment, so it is not sent to the Textus host, but anyone the address is shared with sees it.
 - Private documents are rendered by the public shell and held in memory until the tab closes or the token is forgotten. Printing produces a PDF like any other report.
-- Images and attachments in a private repository do not load: an image request cannot carry the token.
+- Attachments in a private repository are not offered. Images are read with the token (SR-015).
 - Textus cannot check what the token permits. A broader token than recommended works, and exposes more if it leaks.
 - Checked only against a double. Use with a real token and a real private repository has not been exercised by this project.
 
@@ -130,4 +130,19 @@ The owner directed white-label PDF output (TXT-129): a project file may name a l
 - **Logo.** `report.logo` is a path, never an address: the configuration refuses a scheme, query, fragment or backslash, and only PNG, JPEG, GIF, WebP and AVIF names are accepted (SVG is refused, as for images in documents). The path is resolved inside the report's repository; one that climbs above it yields no logo. The image is shown with an `img` element from the same raw GitHub host and revision as the report's other images, which the existing content security policy already allows; nothing new is fetched by Textus itself and no credential is sent.
 - **Footer.** `print.footer` is plain text of at most 200 characters, written as a text node.
 - **Identity.** A report author can now make the cover carry any logo. That is the purpose of white-labelling; it means a printed report's cover is not evidence of who published it. The application header still says Textus on screen.
-- **Not available.** In reader-token mode and through the protected server the logo is not shown (images are not served there yet).
+- **Footer placement (TXT-130).** The line is printed in the page margin of every page after the cover; the cover carries it only with `print.footerOnCover: true`. The adapter writes the line as one CSS string in one custom property of a constructed stylesheet; every character other than a letter, digit or space is written as a CSS escape, so the line cannot close the string or add a declaration. No style attribute or style element is written.
+- **Not available.** Through the protected server the logo is not shown (images are not served there yet). For reader-token mode see SR-015.
+
+## SR-015 Images of a private repository are read with the reader's token
+
+The owner directed that logos and images work for a private repository opened with a token (TXT-131). An `img` element cannot send the token, so the engine reads each image itself.
+
+- **Where the token goes.** Unchanged: only to `api.github.com`, as a bearer header, for the repository the reader opened. An image is read from the same contents endpoint as a document, at the same commit.
+- **What is read.** Only the report's logo and the raster images its loaded documents reference (PNG, JPEG, GIF, WebP, AVIF) that resolve inside the repository. SVG and external images are still never fetched.
+- **How it is shown.** The host returns the bytes as base64; the engine accepts a body only if it is base64 and nothing else, and places it in a `data:image/...;base64,` address. The adapter accepts such an address for an image's `src` only, with one of the five raster types, never for a link. The content security policy already allowed `data:` for images and nothing else.
+- **Where it is kept.** In the application state, in memory, by repository, commit and path. It is dropped when the token is forgotten or replaced and when the tab is reloaded. Nothing is written to storage.
+- **What is exposed.** A private image is now in the page, as private text already was. Printing puts it in the PDF. Script running in the page could read it, as it could read the documents.
+- **Limits.** One image may be at most 8 MB (the host's limit for one response); a larger one is not shown. Images travel with every rendered tree, so a report with many large photographs is slower in this mode than a public one.
+- **Not changed.** Without a token nothing is read this way: the browser loads images by address as before. The protected server still serves no images.
+- **Checked only against a double.** No real token was created or used.
+

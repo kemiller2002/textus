@@ -138,7 +138,7 @@ let names: Set<string> =
           "--tx-print-mark-size"; "--tx-print-marker-padding"; "--tx-print-meta-column-gap"; "--tx-print-meta-inset"; "--tx-print-meta-row-gap"
           "--tx-print-meta-space-after"; "--tx-print-notice-size"; "--tx-print-page-number-color"; "--tx-print-page-number-font"; "--tx-print-page-number-size"
           "--tx-print-rule-accent"; "--tx-print-rule-block"; "--tx-print-rule-hairline"; "--tx-print-rule-identity"; "--tx-print-rule-marker"
-          "--tx-print-small-size"; "--tx-print-source-line-space"; "--tx-print-table-cell-padding"; "--tx-print-table-size"; "--tx-print-warning-padding"
-          "--tx-print-weight-emphasis"; "--tx-progress-max"; "--tx-rail-clearance"; "--tx-rail-nav-max"; "--tx-rail-nav-min"; "--tx-rail-offset"
-          "--tx-rail-outline-max"; "--tx-rail-outline-min"; "--tx-search-measure"; "--tx-selected-path-basis"; "--tx-status-rule-width"; "--tx-underline-offset"
-          "--tx-weight-emphasis" ]
+          "--tx-print-running-footer"; "--tx-print-small-size"; "--tx-print-source-line-space"; "--tx-print-table-cell-padding"; "--tx-print-table-size"
+          "--tx-print-warning-padding"; "--tx-print-weight-emphasis"; "--tx-progress-max"; "--tx-rail-clearance"; "--tx-rail-nav-max"; "--tx-rail-nav-min"
+          "--tx-rail-offset"; "--tx-rail-outline-max"; "--tx-rail-outline-min"; "--tx-search-measure"; "--tx-selected-path-basis"; "--tx-status-rule-width"
+          "--tx-underline-offset"; "--tx-weight-emphasis" ]

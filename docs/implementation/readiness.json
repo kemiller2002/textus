@@ -689,7 +689,7 @@
    "gate": "blocked",
    "files": "`Render.fs`, `Validation.fs`",
    "evidence": "S09 (missing asset blocks), screenshot 05",
-   "note": "Public reports: images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
+   "note": "Public and reader-token reports (TXT-131): images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load.",
    "next": "Decide the authenticated-asset design (TXT-119); upstream Fides request U-004."
   },
   {
@@ -1358,7 +1358,7 @@
    "gate": "unmet",
    "files": "`src/Textus.Core/Paths.fs` (`resolve`), `src/Textus.Core/Composition.fs` (`listed`), `src/Textus.App/Views.fs` (`assetUrl`)",
    "evidence": "PathTests (file above the report directory resolves; above the repository is refused); DiscoveryTests (image two directories above the opened directory is shown); `docs/evidence/live/outside-directory.json` (deployed site, Chromium: two images two directories above the opened directory load)",
-   "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. In reader-token mode images are not shown at all (D-024), inside or outside the directory. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite.",
+   "note": "In the public and reader-token modes a document may reference files anywhere in its repository. Not changed: the protected server still serves only assets a publication declares (SR-012), so there a file outside the report directory is not shown. Checked on the deployed site in Chromium on 2026-12-14; not in Firefox or WebKit, and there is no browser test of it in the suite.",
    "next": "Add a browser test; owner decision on the protected server (SR-012)."
   },
   {
@@ -1391,8 +1391,30 @@
    "gate": "unmet",
    "files": "`src/Textus.Core/ReportConfig.fs` (`report.logo`, `print.footer`), `src/Textus.App/Views.fs` (`outputIdentity`, `outputLabel`, print cover, report footer), `web/styles/print.css`, `examples/own-styling-synthetic`",
    "evidence": "DiscoveryTests (no application name in a printed or on-screen report with no brand; logo and footer from the project file; logo path leaving the repository gives none); ConfigTests (`report.logo`, `print.footer`); `tests/browser/print.spec.mjs` (TXT-129: PDF read back has the footer line and no application name; the logo is loaded on the cover)",
-   "note": "White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Not built: fonts loaded from a file, a custom running header or footer on every page (the footer line is on the cover only; inner pages carry only the page number), a logo in reader-token mode or through the protected server, SVG logos. The browser address bar and tab title still say Textus on screen. Not yet checked on the deployed site.",
-   "next": "Live check with `examples/own-styling-synthetic`; decide on running header/footer and font files."
+   "note": "White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Checked on the deployed site in Chromium on 2026-12-15 with `examples/own-styling-synthetic` (`docs/evidence/live/white-label.json`): logo loaded, footer line present, no application name in the PDF text. Not built: fonts loaded from a file, a running header, a logo through the protected server, SVG logos. The browser tab title still says Textus on screen.",
+   "next": "Decide on font files and a running header."
+  },
+  {
+   "id": "TXT-130",
+   "priority": "P0",
+   "category": "functional",
+   "status": "implemented",
+   "gate": "unmet",
+   "files": "`src/Textus.Core/ReportConfig.fs` (`print.footerOnCover`), `src/Textus.App/Views.fs` (`withRunningFooter`, print cover), `web/tree-adapter.js` (`applyRunningFooter`), `web/styles/print.css`",
+   "evidence": "DiscoveryTests (footer line handed over for the pages and absent from the cover; on the cover when asked; a brand's footer follows the same rule); ConfigTests (`print.footerOnCover`); `tests/browser/print.spec.mjs` (TXT-129/130: no footer on the cover, footer line in the PDF after the contents page)",
+   "note": "The footer line prints in the page margin of every page after the cover, left of the page number, and on the cover only with `print.footerOnCover: true`. Page-margin text prints in Chromium-based browsers only; Firefox and WebKit print neither it nor page numbers. Not yet checked on the deployed site.",
+   "next": "Live check with `examples/own-styling-synthetic`."
+  },
+  {
+   "id": "TXT-131",
+   "priority": "P0",
+   "category": "functional",
+   "status": "implemented",
+   "gate": "unmet",
+   "files": "`src/Textus.Core/Provider.fs` (`wantsBytes`, `isBase64`), `src/Textus.Core/Paths.fs` (`imageDataUrl`), `src/Textus.App/Update.fs` (`scheduleImages`), `src/Textus.App/Views.fs` (`assetUrl`), `src/Textus.Engine/Bridge.fs`, `web/tree-adapter.js` (`IMAGE_DATA`)",
+   "evidence": "TokenTests (images and logo of a private repository read through the API with the token and shown from memory; dropped with the token; none requested without a token; only base64 accepted); `tests/browser/token.spec.mjs` (a private figure is displayed from memory and the raw host receives no request)",
+   "note": "With a reader's token, a private repository's raster images and logo are read through the GitHub API and held in memory (SR-015). One image may be at most 8 MB. Images travel with each rendered tree, so many large photographs make this mode slow. SVG and attachments stay out. Checked only against a test double: no real token or private repository was used.",
+   "next": "Owner check with a real private repository; if slow with many photographs, hand images to the adapter once rather than with every tree."
   }
  ]
 }

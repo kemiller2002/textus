@@ -73,6 +73,7 @@
   --tx-print-page-number-font: var(--forma-type-family-body);
   --tx-print-page-number-color: var(--forma-color-text-secondary);
   --tx-print-page-number-size: 8pt;
+  --tx-print-running-footer: none;
   --tx-print-notice-size: 14pt;
   --tx-print-cover-min: 9in;
   --tx-print-cover-title-size: 30pt;

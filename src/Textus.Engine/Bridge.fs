@@ -50,7 +50,7 @@ let private httpEffect (correlation: string) (request: Request) (sameOrigin: boo
           Headers = headersOf request
           Body = None
           TimeoutMs = requestTimeoutMs
-          Response = Some HttpResponseKind.Text
+          Response = Some(if wantsBytes request then HttpResponseKind.Base64 else HttpResponseKind.Text)
           ResponseHeaders = Some observedHeaders
           // Public sources never carry cookies; the protected backend is
           // same-origin and authenticated by its own session cookie.

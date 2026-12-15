@@ -56,6 +56,20 @@ type Request =
       /// Text body expected (vs JSON).
       Text: bool }
 
+/// Whether a request reads an image. The host hands an image's bytes over
+/// as base64 rather than as text, which would corrupt them.
+let wantsBytes (request: Request) =
+    (match request.Url.IndexOf '?' with
+     | -1 -> request.Url
+     | i -> request.Url.Substring(0, i))
+    |> Paths.isImage
+
+let private base64Shape = System.Text.RegularExpressions.Regex("^[A-Za-z0-9+/]+={0,2}$")
+
+/// Whether a response body is base64 and nothing else, so that it can be
+/// placed in a `data:` address unchanged.
+let isBase64 (body: string) = not (isNull body) && base64Shape.IsMatch body
+
 /// The browser-visible location of report content. Public reports read
 /// GitHub directly; protected reports read only the Textus server's
 /// authorized routes and never see repository credentials.

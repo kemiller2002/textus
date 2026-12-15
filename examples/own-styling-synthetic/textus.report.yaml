@@ -30,5 +30,6 @@ refresh:
   policy: living
 print:
   incomplete: block
-  # A line printed at the foot of the cover.
+  # A line printed at the foot of every page after the cover. Add
+  # `footerOnCover: true` to print it on the cover as well.
   footer: Example Fieldworks (fictional) · Prepared for the Orchard Lane residents' group · Confidential
