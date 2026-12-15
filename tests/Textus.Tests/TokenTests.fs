@@ -195,10 +195,10 @@ let ``the bearer header is sent only on a request marked for it, and never with 
 [<Fact>]
 let ``a private repository's images are read with the token and shown from memory`` () =
     let gh = privateRepository ()
-    let model, _ = navigate gh privateHash (withToken (home ()))
-    let model, effects = navigate gh (privateHash + "&view=combined") model
+    let model, opening = navigate gh privateHash (withToken (home ()))
+    let model, reading = navigate gh (privateHash + "&view=combined") model
 
-    let images = httpRequests effects |> List.filter (fun r -> wantsBytes r)
+    let images = httpRequests (opening @ reading) |> List.filter (fun r -> wantsBytes r)
     Assert.NotEmpty images
     Assert.All(images, fun r -> Assert.StartsWith("https://api.github.com/repos/acme/casework/contents/", r.Url))
     Assert.All(images, fun r -> Assert.Equal(Some token, r.Bearer))
@@ -249,3 +249,6 @@ let ``only an image address is read as bytes, and only base64 becomes an image``
     Assert.False(isBase64 "\" onerror=\"x")
     Assert.False(isBase64 "")
     Assert.Equal("data:image/jpeg;base64,AAAA", Textus.Core.Paths.imageDataUrl "a/photo.JPG" "AAAA")
+    Assert.True(Textus.Core.Html.isImageData "data:image/png;base64,iVBOR+/w0KGgo=")
+    Assert.False(Textus.Core.Html.isImageData "data:image/svg+xml;base64,AAAA")
+    Assert.False(Textus.Core.Html.isImageData "data:text/html;base64,AAAA")
