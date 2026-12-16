@@ -656,3 +656,38 @@ let ``page metadata that is not valid is reported, and ordinary Markdown is unch
     let ordinary = parseDoc "y.md" "# Y\n\nText.\n"
     Assert.DoesNotContain(ordinary.Diagnostics, fun d -> d.Code = "page-metadata-invalid")
     Assert.Equal("narrative", (Markdown.pagePresentation ordinary).PageType)
+
+[<Fact>]
+let ``a project file may name the index, keeping its own title and footer line`` () =
+    let gh = FakeGitHub.create (filesUnder indexedRoot)
+    let hash = "#/report?gh=kemiller2002/textus&ref=main&dir=examples/indexed-report-synthetic"
+    let model, _ = openRoute gh hash
+    Assert.Equal<string list>(indexedOrder, pathsOf model)
+    Assert.Equal("Harbour Wall Inspection", (publication model).Config.Title)
+
+    let html = printed gh hash
+    Assert.Contains("data-tx-print-footer=\"Example Fieldworks (fictional)", html)
+    Assert.DoesNotContain("RETIRED-DRAFT-MARKER", html)
+    Assert.Contains("tx-print-authored-cover", html)
+
+[<Fact>]
+let ``an index in a subdirectory names documents from the report directory, and a missing index is an error`` () =
+    let project = indexedRoot + "/textus.report.yaml"
+    let files = filesUnder indexedRoot
+    let text = Encoding.UTF8.GetString files.[project]
+
+    let moved =
+        files
+            .Add(project, Encoding.UTF8.GetBytes(text.Replace("index: INDEX.md", "index: exhibits/LIST.md")))
+            .Add(indexedRoot + "/exhibits/LIST.md", Encoding.UTF8.GetBytes "# List\n\n- [Exhibit](b-1.md)\n- [Outside](../1-findings.md)\n")
+
+    let hash = "#/report?gh=kemiller2002/textus&ref=main&dir=examples/indexed-report-synthetic"
+    let model, _ = openRoute (FakeGitHub.create moved) hash
+    Assert.Equal<string list>([ "exhibits/b-1.md" ], pathsOf model)
+
+    let lost = files.Add(project, Encoding.UTF8.GetBytes(text.Replace("index: INDEX.md", "index: NOWHERE.md")))
+    let model, _ = openRoute (FakeGitHub.create lost) hash
+
+    match model.Session |> Option.map (fun s -> s.Config) with
+    | Some (Remote.Ready (Error problems, _)) -> Assert.Contains(problems, fun d -> d.Code = "index-unavailable")
+    | other -> failwithf "a project file whose index cannot be read has no report: %A" other

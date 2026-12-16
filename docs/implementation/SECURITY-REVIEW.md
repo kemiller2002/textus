@@ -133,6 +133,10 @@ The owner directed white-label PDF output (TXT-129): a project file may name a l
 - **Footer placement (TXT-130).** The line is printed in the page margin of every page after the cover; the cover carries it only with `print.footerOnCover: true`. The adapter writes the line as one CSS string in one custom property of a constructed stylesheet; every character other than a letter, digit or space is written as a CSS escape, so the line cannot close the string or add a declaration. No style attribute or style element is written.
 - **Not available.** Through the protected server the logo is not shown (images are not served there yet). For reader-token mode see SR-015.
 
+## SR-016 A report's index is a file in its own repository
+
+An index (TXT-132) is Markdown read from the report's repository at the session's revision, with the reader's existing access. Its links are data: only links to Markdown files inside the index's directory become documents; a link outside it, one with a refused scheme and one that cannot be decoded are left out and reported. A project file's `index` is a relative path, refused if it has a scheme, query, fragment, backslash or leading slash, and must resolve inside the report's directory. The index cannot point the report at another repository or revision.
+
 ## SR-015 Images of a private repository are read with the reader's token
 
 The owner directed that logos and images work for a private repository opened with a token (TXT-131). An `img` element cannot send the token, so the engine reads each image itself.

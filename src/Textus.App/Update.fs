@@ -575,6 +575,13 @@ let private settleIncoming (model: Model) =
         | _ -> model, []
     | _ -> model, []
 
+/// A session's configuration has arrived (or failed): carry on from it.
+let private settleConfig (model: Model) (generation: int) (session: Session) (config: Remote<ConfigOutcome>) : Model * Effect list =
+    let session, model, effects = advance model { session with Config = config }
+    // A directory's listing is already here when its project file arrives.
+    let session = if model.Session |> Option.exists (fun s -> s.Generation = generation) then seedDocuments model session else session
+    updateSession model generation (fun _ -> session), effects
+
 let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Model * Effect list =
     match purpose with
     | Purpose.ResolveSha generation ->
@@ -625,20 +632,40 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
         match sessionByGeneration model generation with
         | None -> model, []
         | Some session ->
-            let config =
-                match decodeFailure result with
-                | Ok body ->
-                    match session.Source with
-                    // A Markdown file in the configuration's place is an
-                    // authoritative index of the report (TXT-132).
-                    | Source.GitHubConfig (o, r, gitRef, path) when Paths.isMarkdown path -> Remote.Ready(reportFromIndex o r gitRef path body)
-                    | _ -> Remote.Ready(ReportConfig.parse body |> pinToDirectory session.Source |> noteUnlisted session.Source (Remote.toOption session.Listing))
-                | Error failure -> Remote.Failed failure
+            match decodeFailure result, session.Source with
+            | Error failure, _ -> settleConfig model generation session (Remote.Failed failure)
+            // A Markdown file in the configuration's place is an
+            // authoritative index of the report (TXT-132).
+            | Ok body, Source.GitHubConfig (o, r, gitRef, path) when Paths.isMarkdown path ->
+                settleConfig model generation session (Remote.Ready(reportFromIndex o r gitRef path body))
+            | Ok body, _ ->
+                let parsed = ReportConfig.parse body |> pinToDirectory session.Source
 
-            let session, model, effects = advance model { session with Config = config }
-            // A directory's listing is already here when its project file arrives.
-            let session = if model.Session |> Option.exists (fun s -> s.Generation = generation) then seedDocuments model session else session
-            updateSession model generation (fun _ -> session), effects
+                match parsed, effectiveSha { session with Config = Remote.Ready parsed } with
+                | (Ok ({ ReportConfig.Index = Some index; Source = SourceConfig.GitHub g }), diagnostics), Some sha ->
+                    // The project file names an index: the documents come
+                    // from it, so the configuration waits until it is read.
+                    match Paths.combine g.Root index |> Paths.normalize with
+                    | Ok path when Paths.isWithin g.Root path ->
+                        let model, effect = request model (Purpose.Index(generation, path, parsed)) (GitHub.rawRequest g.Owner g.Repository sha path) false
+                        model, [ effect ]
+                    | _ ->
+                        let problem = Diagnostic.error "index-unavailable" None $"The index '{index}' named by the project file is not inside the report's directory."
+                        settleConfig model generation session (Remote.Ready(Error [ problem ], diagnostics @ [ problem ]))
+                | _ -> settleConfig model generation session (Remote.Ready(parsed |> noteUnlisted session.Source (Remote.toOption session.Listing)))
+    | Purpose.Index (generation, path, pending) ->
+        match sessionByGeneration model generation with
+        | None -> model, []
+        | Some session ->
+            let outcome: ConfigOutcome =
+                match decodeFailure result, pending with
+                | Ok body, (Ok ({ ReportConfig.Source = SourceConfig.GitHub g } as config), diagnostics) -> withIndex config diagnostics g path body
+                | Ok _, _ -> pending
+                | Error failure, (_, diagnostics) ->
+                    let problem = Diagnostic.error "index-unavailable" (Some path) $"The index '{path}' named by the project file is {describe failure}."
+                    Error [ problem ], diagnostics @ [ problem ]
+
+            settleConfig model generation session (Remote.Ready outcome)
     | Purpose.Listing generation ->
         match sessionByGeneration model generation with
         | None -> model, []
