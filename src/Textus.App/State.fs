@@ -50,6 +50,8 @@ type Purpose =
     | ResolveSha of generation: int
     | Listing of generation: int
     | Config of generation: int
+    /// Reading the index a project file names; the project file waits for it.
+    | Index of generation: int * path: string * pending: ConfigOutcome
     | Document of generation: int * occurrenceId: string * path: string
     | BrowseSha of key: string
     /// Reading one image of a report opened with a reader's token.

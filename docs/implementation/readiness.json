@@ -1422,10 +1422,10 @@
       "category": "functional",
       "status": "implemented",
       "gate": "unmet",
-      "files": "`src/Textus.Core/Composition.fs` (`reportFromIndex`), `src/Textus.App/Update.fs` (index in the configuration's place), `src/Textus.App/Route.fs` (`index=`), `examples/indexed-report-synthetic`",
-      "evidence": "DiscoveryTests (index order and inclusion in cover, combined and print views; unlinked draft and the index itself excluded; duplicates, out-of-scope and unsafe links diagnosed; a linked file that is missing is shown as missing; refresh at a new commit follows the changed index)",
-      "note": "A Markdown index opened with `index=<path>` is the report: the Markdown files it links, in the order it links them, resolved against the index's directory at the session's revision. Not built: naming an index from a project file (so an indexed report has no logo, styling file or footer line of its own yet), and plain file names that are not links. No browser test and no check on the deployed site yet.",
-      "next": "Let `textus.report.yaml` name an index; browser test; live check."
+      "files": "`src/Textus.Core/Composition.fs` (`reportFromIndex`), `src/Textus.App/Update.fs` (index in the configuration's place), `src/Textus.Core/Composition.fs` (`withIndex`), `src/Textus.Core/ReportConfig.fs` (`index`), `src/Textus.App/Route.fs` (`index=`), `examples/indexed-report-synthetic`",
+      "evidence": "DiscoveryTests (index order and inclusion in cover, combined and print views; unlinked draft and the index itself excluded; duplicates, out-of-scope and unsafe links diagnosed; a linked file that is missing is shown as missing; refresh at a new commit follows the changed index); project file naming the index keeps its own title and footer line; index in a subdirectory; missing index is an error; ConfigTests (`index`)",
+      "note": "A Markdown index is the report: the Markdown files it links, in the order it links them, resolved against the index's directory at the session's revision. It is named in the address (`index=<path>`) or by a project file (`index: INDEX.md`), which then supplies title, logo, styling and footer (SR-016). Checked as a PDF from the CI build on 2026-12-16 with a test double; the deployed site refused the check (rate limit). Not built: plain file names that are not links. No browser test in the suite.",
+      "next": "Browser test; live check."
     },
     {
       "id": "TXT-133",

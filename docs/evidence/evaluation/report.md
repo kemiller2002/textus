@@ -1,6 +1,6 @@
 # Textus evaluation
 
-Generated 2026-12-16T11:23:23.486Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-16T11:46:19.181Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
@@ -54,7 +54,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-129 | unmet | White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Checked on the deployed site in Chromium on 2026-12-15 with `examples/own-styling-synthetic` (`docs/evidence/live/white-label.json`): logo loaded, footer line present, no application name in the PDF text. Not built: fonts loaded from a file, a running header, a logo through the protected server, SVG logos. The browser tab title still says Textus on screen. | Decide on font files and a running header. |
 | TXT-130 | unmet | The footer line prints in the page margin of every page after the cover, left of the page number, and on the cover only with `print.footerOnCover: true`. Page-margin text prints in Chromium-based browsers only; Firefox and WebKit print neither it nor page numbers. Not yet checked on the deployed site. | Live check with `examples/own-styling-synthetic`. |
 | TXT-131 | unmet | With a reader's token, a private repository's raster images and logo are read through the GitHub API and held in memory (SR-015). One image may be at most 8 MB. Images travel with each rendered tree, so many large photographs make this mode slow. SVG and attachments stay out. Checked only against a test double: no real token or private repository was used. | Owner check with a real private repository; if slow with many photographs, hand images to the adapter once rather than with every tree. |
-| TXT-132 | unmet | A Markdown index opened with `index=<path>` is the report: the Markdown files it links, in the order it links them, resolved against the index's directory at the session's revision. Not built: naming an index from a project file (so an indexed report has no logo, styling file or footer line of its own yet), and plain file names that are not links. No browser test and no check on the deployed site yet. | Let `textus.report.yaml` name an index; browser test; live check. |
+| TXT-132 | unmet | A Markdown index is the report: the Markdown files it links, in the order it links them, resolved against the index's directory at the session's revision. It is named in the address (`index=<path>`) or by a project file (`index: INDEX.md`), which then supplies title, logo, styling and footer (SR-016). Checked as a PDF from the CI build on 2026-12-16 with a test double; the deployed site refused the check (rate limit). Not built: plain file names that are not links. No browser test in the suite. | Browser test; live check. |
 | TXT-064 | blocked | Public and reader-token reports (TXT-131): images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-119); upstream Fides request U-004. |
 | TXT-071 | unmet | Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata. | Decide which metadata key orders documents; implement and test. |
 | TXT-059 | blocked | No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text. | Owner approves a mark and brand manifest (B-003). |
@@ -126,16 +126,16 @@ Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 228 |
-| engineReadyMs | 2583 |
-| coverMs | 3103 |
-| allDocumentsMs | 3916 |
-| uncompressedCoverMs | 5796 |
-| highLatencyCoverMs | 2313 |
-| unthrottledEngineMs | 650 |
+| firstContentfulPaintMs | 220 |
+| engineReadyMs | 2538 |
+| coverMs | 3090 |
+| allDocumentsMs | 3787 |
+| uncompressedCoverMs | 5675 |
+| highLatencyCoverMs | 2490 |
+| unthrottledEngineMs | 749 |
 | startupPlaceholderShown | true |
 
-- **warn** Time to cover (10 Mbit/s, 40 ms, gzip) is 3103 ms (target 3000 ms)
+- **warn** Time to cover (10 Mbit/s, 40 ms, gzip) is 3090 ms (target 3000 ms)
 
 ## Payload (100)
 
@@ -144,12 +144,12 @@ Bytes the site itself serves for a cold report open, raw and gzip-estimated (Git
 | Metric | Value |
 |---|---|
 | requests | 62 |
-| rawKiB | 6006 |
-| gzipKiB | 2430 |
-| frameworkGzipKiB | 2182 |
-| cssGzipKiB | 93 |
+| rawKiB | 6048 |
+| gzipKiB | 2447 |
+| frameworkGzipKiB | 2198 |
+| cssGzipKiB | 94 |
 | fontGzipKiB | 110 |
-| largest | `["_framework/dotnet.native.zgtzza9s78.wasm 487 KiB gz","_framework/System.Private.CoreLib.vk6btkb53u.wasm 480 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/Textus.Core.uv18j6n4zj.wasm 170 KiB gz","_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz","_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"]` |
+| largest | `["_framework/dotnet.native.z97xgd8in3.wasm 487 KiB gz","_framework/System.Private.CoreLib.909gj5hm84.wasm 480 KiB gz","_framework/Limen.Contract.yb4hkdleci.wasm 246 KiB gz","_framework/Textus.Core.8im5q6tf8d.wasm 181 KiB gz","_framework/FSharp.Core.lz4sf5thlk.wasm 150 KiB gz","_framework/System.Text.RegularExpressions.593ls83dcq.wasm 116 KiB gz"]` |
 
 - **info** 62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)
 
@@ -199,10 +199,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 37 |
-| documentSwitchMaxMs | 47 |
-| combinedSwitchMs | 78 |
-| samples | `[40,37,47,28,31,31]` |
+| documentSwitchP50Ms | 40 |
+| documentSwitchMaxMs | 62 |
+| combinedSwitchMs | 98 |
+| samples | `[42,34,62,38,27,40]` |
 
 No findings.
 
@@ -213,13 +213,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1049 |
-| allDocumentsMs | 4425 |
-| documentSwitchMedianMs | 56 |
-| documentSwitchSamples | `[93,56,51,56]` |
-| combinedViewMs | 1010 |
+| coverMs | 1422 |
+| allDocumentsMs | 4849 |
+| documentSwitchMedianMs | 61 |
+| documentSwitchSamples | `[98,57,61,53]` |
+| combinedViewMs | 1142 |
 | combinedDomNodes | 14802 |
-| combinedToDocumentMs | 66 |
+| combinedToDocumentMs | 94 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -230,8 +230,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1258 |
-| queryMs | 76 |
+| allDocumentsSearchedMs | 1970 |
+| queryMs | 98 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -294,8 +294,8 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | pageSizePt | 612×792 |
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
-| pdfKiB | 298 |
-| pdfMs | 53 |
+| pdfKiB | 294 |
+| pdfMs | 55 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -307,9 +307,9 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | Metric | Value |
 |---|---|
 | documents | 9 |
-| pdfPages | 19 |
-| pdfKiB | 293 |
-| pdfMs | 169 |
+| pdfPages | 17 |
+| pdfKiB | 271 |
+| pdfMs | 170 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |

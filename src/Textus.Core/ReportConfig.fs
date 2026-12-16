@@ -111,6 +111,10 @@ type ReportConfig =
       /// The report's own logo for the printed cover (TXT-129): a path to a
       /// raster image, relative to the source root, in the report's repository.
       Logo: string option
+      /// A Markdown index that decides the report's documents and their
+      /// order (TXT-132): a path relative to the source root. When given,
+      /// it takes the place of the `documents` list.
+      Index: string option
       Visibility: Visibility
       Source: SourceConfig
       Documents: DocumentEntry list
@@ -396,6 +400,7 @@ let maxFooterLength = 200
 // slash (so nothing that reads as a host or a root), no scheme,
 // query, fragment or backslash, so it can only ever name a file in the
 // report's repository.
+let private indexPattern = Regex(@"^[^:\\?#\s/][^:\\?#]{0,254}\.(?i:md|markdown)$")
 let private themePattern = Regex(@"^[^:\\?#\s/][^:\\?#]{0,254}\.css$")
 
 // A trusted brand identifier, optionally followed by '@' and the key of an
@@ -407,7 +412,7 @@ let private brandPattern = Regex("^[a-z0-9][a-z0-9-]{0,63}(@[a-z0-9][a-z0-9-]{0,
 let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnostic list =
     match value with
     | YamlValue.Mapping root ->
-        let topUnknown = unknownKeys "" [ "version"; "report"; "source"; "documents"; "assets"; "assetRoots"; "presentation"; "refresh"; "print" ] root
+        let topUnknown = unknownKeys "" [ "version"; "report"; "source"; "documents"; "index"; "assets"; "assetRoots"; "presentation"; "refresh"; "print" ] root
         let version, vDiags = integer "version" 0 root
 
         let versionDiags =
@@ -419,7 +424,18 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
         let reportUnknown = unknownKeys "report." [ "id"; "title"; "subtitle"; "description"; "author"; "organization"; "date"; "brand"; "theme"; "logo"; "visibility" ] report
         let source, sDiags = section "source" root
         let sourceConfig, sourceDiags = readSource source
-        let documents, dDiags = readDocuments (Yaml.field "documents" root)
+        let index, indexDiags =
+            match text "index" root with
+            | None -> None, []
+            | Some path when indexPattern.IsMatch path -> Some path, []
+            | Some path -> None, [ warn "config-index" $"index '{path}' is not used: it must be the path of a Markdown file in the report's repository, relative to the report directory." ]
+
+        // With an index, the index lists the documents: `documents` is not needed.
+        let documents, dDiags =
+            match index, Yaml.field "documents" root with
+            | Some _, (None | Some YamlValue.Null) -> [], []
+            | _, listed -> readDocuments listed
+
         let assets, aDiags = readAssets (Yaml.field "assets" root)
         let assetRoots, arDiags = readAssetRoots (Yaml.field "assetRoots" root)
         let presentation, pDiags = section "presentation" root
@@ -503,7 +519,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             | None -> [ err "config-title" "report.title is required." ]
 
         let diagnostics =
-            topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ dDiags @ aDiags @ arDiags
+            topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ indexDiags @ dDiags @ aDiags @ arDiags
             @ pDiags @ presentationUnknown @ dv @ cv @ tv @ sv @ nv @ fDiags @ refreshUnknown @ cs @ pv @ modeDiags
             @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ p7 @ p8 @ logoDiags @ idDiags @ brandDiags @ themeDiags @ visDiags @ titleDiags
 
@@ -521,6 +537,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
               Brand = brand
               Theme = theme
               Logo = logo
+              Index = index
               Visibility = visibility
               Source = sourceConfig
               Documents = documents
@@ -578,6 +595,7 @@ let adhoc (source: GitHubSource) (title: string) (paths: string list) (brand: st
       Brand = brand
       Theme = None
       Logo = None
+      Index = None
       Visibility = Visibility.Public
       Source = SourceConfig.GitHub source
       Documents = entries

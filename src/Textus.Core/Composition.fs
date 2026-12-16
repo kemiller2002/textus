@@ -273,3 +273,21 @@ let reportFromIndex (owner: string) (repository: string) (gitRef: string) (index
         let source = { Owner = owner; Repository = repository; Ref = gitRef; Root = root }
         Ok(ReportConfig.directory source title note paths "textus"), Diagnostic.info "index-read" (Some indexPath) note :: notes
 
+/// A project file that names an index takes its documents from it: the
+/// project file keeps the title, branding and print settings, the index
+/// decides what the report contains and in what order (TXT-132).
+let withIndex (config: ReportConfig) (diagnostics: Diagnostic list) (source: GitHubSource) (indexPath: string) (text: string) : Result<ReportConfig, Diagnostic list> * Diagnostic list =
+    match reportFromIndex source.Owner source.Repository source.Ref indexPath text with
+    | Ok indexed, notes ->
+        // The index's links are relative to its own directory; the report's
+        // documents are named from the report directory.
+        let directory = Paths.directoryOf indexPath
+
+        let prefix =
+            if directory = source.Root then ""
+            elif source.Root = "" then directory
+            else directory.Substring(source.Root.Length + 1)
+
+        Ok { config with Documents = indexed.Documents |> List.map (fun d -> { d with Path = Paths.combine prefix d.Path }) }, diagnostics @ notes
+    | Error problems, notes -> Error problems, diagnostics @ notes
+

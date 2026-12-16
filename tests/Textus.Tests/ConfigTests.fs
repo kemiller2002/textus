@@ -180,3 +180,19 @@ let ``print.footerOnCover is off unless the project file asks`` () =
         Assert.DoesNotContain(diagnostics, fun d -> d.Code.StartsWith "config-unknown")
         Assert.Contains("footerOnCover: true", ReportConfig.toYaml config)
     | Error diagnostics, _ -> failwithf "%A" diagnostics
+
+[<Fact>]
+let ``index takes the place of the documents list`` () =
+    let yaml (index: string) = $"version: 1\nreport:\n  title: x\nsource:\n  provider: github\n  owner: o\n  repository: r\n  ref: main\nindex: \"{index}\"\n"
+
+    match ReportConfig.parse (yaml "INDEX.md") with
+    | Ok config, diagnostics ->
+        Assert.Equal(Some "INDEX.md", config.Index)
+        Assert.Empty config.Documents
+        Assert.DoesNotContain(diagnostics, fun d -> d.Code = "config-documents" || d.Code = "config-index")
+    | Error diagnostics, _ -> failwithf "%A" diagnostics
+
+    for refused in [ "https://example.invalid/INDEX.md"; "/INDEX.md"; "index.txt" ] do
+        match ReportConfig.parse (yaml refused) with
+        | Error diagnostics, _ -> Assert.Contains(diagnostics, fun d -> d.Code = "config-documents")
+        | Ok _, _ -> failwithf "'%s' should not be accepted as an index" refused

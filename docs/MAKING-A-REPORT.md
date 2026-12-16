@@ -183,7 +183,8 @@ A Markdown file can be the authority for what a report contains. Open it by putt
 - Links are read relative to the index's own directory, at the same revision as the index. A link written twice counts once, at its first position.
 - A link outside the index's directory, or one that cannot be read as a path, is left out and reported on the Status page. A linked file that does not exist is shown as missing in the report and blocks complete print output.
 - The report's title is the index's first heading.
-- Not yet available: naming an index from `textus.report.yaml`, so a report opened this way has no logo, styling file or footer line of its own. File names that are not links are not read.
+- A project file can name the index instead of listing documents: put `index: INDEX.md` at the top level of `textus.report.yaml` and leave `documents` out. The project file then gives the title, logo, styling file and footer line, and the index gives the documents and their order. Open the directory as usual.
+- File names in the index that are not links are not read.
 - [`examples/indexed-report-synthetic`](../examples/indexed-report-synthetic) is a worked example with a cover, two section dividers and an exhibit.
 
 ### Authored page layouts

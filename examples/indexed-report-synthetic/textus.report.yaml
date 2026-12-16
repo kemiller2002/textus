@@ -1,0 +1,25 @@
+# A synthetic report whose documents and order come from an index. The
+# project file gives the title and the footer line; INDEX.md decides what
+# the report contains. All content is fictional.
+version: 1
+report:
+  id: indexed-report-synthetic
+  title: Harbour Wall Inspection
+  organization: Example Fieldworks (fictional)
+  date: 2026-12-16
+  visibility: public
+source:
+  provider: github
+  owner: kemiller2002
+  repository: textus
+  ref: main
+  root: examples/indexed-report-synthetic
+# The Markdown index, relative to this directory. The report is the
+# Markdown files it links, in the order it links them; no `documents` list
+# is needed.
+index: INDEX.md
+refresh:
+  policy: living
+print:
+  incomplete: block
+  footer: Example Fieldworks (fictional) · Harbour Wall Inspection · Confidential
