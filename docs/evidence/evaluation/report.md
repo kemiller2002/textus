@@ -1,6 +1,6 @@
 # Textus evaluation
 
-Generated 2026-12-16T12:03:25.276Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-16T13:25:38.465Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
@@ -14,7 +14,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | Document fidelity | incomplete | 91 | 100 | 9/11 | TXT-064, TXT-071 |
 | Visual presentation | incomplete | 72 | 100 | 10/23 | TXT-059, TXT-096, TXT-102, TXT-103, TXT-104, TXT-108, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124, TXT-133, TXT-134 |
 | Print quality | incomplete | 83 | 100 | 4/6 | TXT-105, TXT-135 |
-| Runtime performance | incomplete | 80 | 100 | 3/5 | TXT-094, TXT-095 |
+| Runtime performance | incomplete | 80 | 98 | 3/5 | TXT-094, TXT-095 |
 | Accessibility | incomplete | 50 | 100 | 0/2 | TXT-020, TXT-106 |
 | Security | incomplete | 57 | 100 | 4/14 | TXT-002, TXT-033, TXT-035, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-111, TXT-119 |
 | Deployment readiness | incomplete | 56 | 100 | 2/8 | TXT-044, TXT-078, TXT-079, TXT-088, TXT-116, TXT-137 |
@@ -99,11 +99,11 @@ A category's score is the lower of what was measured and the share of its P0 req
 
 ## Measured quality of what is built
 
-Mean of the check scores: 100/100 — 0 fail, 0 warn, 0 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
+Mean of the check scores: 100/100 — 0 fail, 1 warn, 0 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
 
 | Check | Category | Score | Findings |
 |---|---|---:|---|
-| Startup and loading | performance | 100 | — |
+| Startup and loading | performance | 92 | 1 |
 | Payload | performance | 100 | — |
 | GitHub request budget | performance | 100 | — |
 | Accessibility (axe, WCAG 2.2 AA) | accessibility | 100 | — |
@@ -120,22 +120,22 @@ Mean of the check scores: 100/100 — 0 fail, 0 warn, 0 blocked, 3 info. This nu
 | Token hygiene (static) | visual | 100 | — |
 | Live public deployment | deployment | 100 | — |
 
-## Startup and loading (100)
+## Startup and loading (92)
 
 Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 212 |
-| engineReadyMs | 2531 |
-| coverMs | 2860 |
-| allDocumentsMs | 3760 |
-| uncompressedCoverMs | 5716 |
-| highLatencyCoverMs | 2320 |
-| unthrottledEngineMs | 603 |
+| firstContentfulPaintMs | 220 |
+| engineReadyMs | 2627 |
+| coverMs | 3034 |
+| allDocumentsMs | 3898 |
+| uncompressedCoverMs | 5729 |
+| highLatencyCoverMs | 2457 |
+| unthrottledEngineMs | 721 |
 | startupPlaceholderShown | true |
 
-No findings.
+- **warn** Time to cover (10 Mbit/s, 40 ms, gzip) is 3034 ms (target 3000 ms)
 
 ## Payload (100)
 
@@ -199,10 +199,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 33 |
-| documentSwitchMaxMs | 43 |
-| combinedSwitchMs | 69 |
-| samples | `[38,22,43,33,33,31]` |
+| documentSwitchP50Ms | 32 |
+| documentSwitchMaxMs | 48 |
+| combinedSwitchMs | 73 |
+| samples | `[48,32,46,30,29,29]` |
 
 No findings.
 
@@ -213,13 +213,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1339 |
-| allDocumentsMs | 4582 |
-| documentSwitchMedianMs | 55 |
-| documentSwitchSamples | `[68,55,52,49]` |
-| combinedViewMs | 1076 |
+| coverMs | 1377 |
+| allDocumentsMs | 4758 |
+| documentSwitchMedianMs | 62 |
+| documentSwitchSamples | `[63,52,51,62]` |
+| combinedViewMs | 1178 |
 | combinedDomNodes | 14802 |
-| combinedToDocumentMs | 68 |
+| combinedToDocumentMs | 85 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -230,8 +230,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1430 |
-| queryMs | 58 |
+| allDocumentsSearchedMs | 1811 |
+| queryMs | 78 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -295,7 +295,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 294 |
-| pdfMs | 51 |
+| pdfMs | 59 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -309,7 +309,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 17 |
 | pdfKiB | 271 |
-| pdfMs | 156 |
+| pdfMs | 166 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |

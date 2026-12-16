@@ -427,7 +427,9 @@ type PagePresentation =
       Section: string option
       Title: string option
       Branding: string option
-      ShowTitle: bool }
+      ShowTitle: bool
+      /// Text columns asked for in print (`columns: 1` or `2`); None leaves the report's setting.
+      Columns: int option }
 
 let private presentationFields (frontMatter: FrontMatter option) =
     frontMatter |> Option.map _.Fields |> Option.defaultValue []
@@ -446,7 +448,8 @@ let private readPresentation frontMatter =
       Section = value "section"
       Title = value "title"
       Branding = value "branding"
-      ShowTitle = value "show_title" <> Some "false" }
+      ShowTitle = value "show_title" <> Some "false"
+      Columns = value "columns" |> Option.bind (function "1" -> Some 1 | "2" -> Some 2 | _ -> None) }
 
 let pagePresentation (doc: Document) = readPresentation doc.FrontMatter
 
@@ -458,6 +461,8 @@ let private presentationErrors frontMatter =
           yield "Unknown or invalid page_type."
       if has "show_title" && not (List.contains (presentationValue "show_title" fields) [ Some "true"; Some "false" ]) then
           yield "show_title must be true or false."
+      if has "columns" && meta.Columns.IsNone then
+          yield "columns must be 1 or 2."
       if meta.PageType = "section_divider" then
           if meta.Section |> Option.forall System.String.IsNullOrWhiteSpace then yield "section_divider requires section."
           if meta.Title |> Option.forall System.String.IsNullOrWhiteSpace then yield "section_divider requires title." ]

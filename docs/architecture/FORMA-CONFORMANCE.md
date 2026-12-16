@@ -10,7 +10,7 @@ Installed Forma release: **1.6.0** (614 component and element classes). Folio is
 - Textus classes that set appearance: **82**. Of these **48** have a Forma equivalent and must move to it; **34** have none and are recorded as gaps.
 - Textus classes that only lay content out (no colour, type, border or background): **29**.
 - Textus rules that style a Forma component: **6**, each reviewed below.
-- Governed `--tx-*` tokens: **117**, all defined in the token layer.
+- Governed `--tx-*` tokens: **118**, all defined in the token layer.
 
 TXT-120 is not met while the first count of outstanding migrations is above zero (`node tools/forma-conformance.mjs --strict`).
 

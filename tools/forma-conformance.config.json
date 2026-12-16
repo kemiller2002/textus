@@ -621,6 +621,7 @@
   "--tx-rail-nav-max",
   "--tx-rail-nav-min",
   "--tx-rail-offset",
+  "--tx-print-column-gap",
   "--tx-rail-outline-max",
   "--tx-rail-outline-min",
   "--tx-register-col-1",
