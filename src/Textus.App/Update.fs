@@ -627,7 +627,12 @@ let private answer (model: Model) (purpose: Purpose) (result: HttpAnswer) : Mode
         | Some session ->
             let config =
                 match decodeFailure result with
-                | Ok body -> Remote.Ready(ReportConfig.parse body |> pinToDirectory session.Source |> noteUnlisted session.Source (Remote.toOption session.Listing))
+                | Ok body ->
+                    match session.Source with
+                    // A Markdown file in the configuration's place is an
+                    // authoritative index of the report (TXT-132).
+                    | Source.GitHubConfig (o, r, gitRef, path) when Paths.isMarkdown path -> Remote.Ready(reportFromIndex o r gitRef path body)
+                    | _ -> Remote.Ready(ReportConfig.parse body |> pinToDirectory session.Source |> noteUnlisted session.Source (Remote.toOption session.Listing))
                 | Error failure -> Remote.Failed failure
 
             let session, model, effects = advance model { session with Config = config }

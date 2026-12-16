@@ -1,13 +1,13 @@
 {
   "meta": {
-    "at": "2026-12-15T14:02:03.252Z",
+    "at": "2026-12-16T11:23:23.486Z",
     "site": "site-dist",
     "browser": "158.0.8127.88"
   },
   "measured": 100,
   "counts": {
     "fail": 0,
-    "warn": 0,
+    "warn": 1,
     "blocked": 0,
     "info": 3
   },
@@ -16,10 +16,10 @@
       "id": "functional",
       "title": "Functional completeness",
       "status": "incomplete",
-      "score": 61,
+      "score": 60,
       "measured": 100,
       "p0Met": 25,
-      "p0Total": 55,
+      "p0Total": 56,
       "open": [
         {
           "id": "TXT-004",
@@ -200,6 +200,12 @@
           "gate": "unmet",
           "note": "With a reader's token, a private repository's raster images and logo are read through the GitHub API and held in memory (SR-015). One image may be at most 8 MB. Images travel with each rendered tree, so many large photographs make this mode slow. SVG and attachments stay out. Checked only against a test double: no real token or private repository was used.",
           "next": "Owner check with a real private repository; if slow with many photographs, hand images to the adapter once rather than with every tree."
+        },
+        {
+          "id": "TXT-132",
+          "gate": "unmet",
+          "note": "A Markdown index opened with `index=<path>` is the report: the Markdown files it links, in the order it links them, resolved against the index's directory at the session's revision. Not built: naming an index from a project file (so an indexed report has no logo, styling file or footer line of its own yet), and plain file names that are not links. No browser test and no check on the deployed site yet.",
+          "next": "Let `textus.report.yaml` name an index; browser test; live check."
         }
       ],
       "checks": [
@@ -237,10 +243,10 @@
       "id": "visual",
       "title": "Visual presentation",
       "status": "incomplete",
-      "score": 74,
+      "score": 72,
       "measured": 100,
       "p0Met": 10,
-      "p0Total": 21,
+      "p0Total": 23,
       "open": [
         {
           "id": "TXT-059",
@@ -307,6 +313,18 @@
           "gate": "unmet",
           "note": "Conformance check in CI detects unknown Forma classes, competing frameworks, restyled Forma components, unregistered local components, unapproved tokens and stale register entries. It passes only because 48 outstanding migrations are registered; strict mode fails by design until they are done. Theme acceptance so far uses a provider double; live retrieval pending.",
           "next": "Complete migrations so strict mode passes; record live retrieval."
+        },
+        {
+          "id": "TXT-133",
+          "gate": "unmet",
+          "note": "Cover and section divider have their own templates; narrative honours `show_title: false`. Photographic exhibit, document exhibit, exhibit register, contents and back page are recognised but render as ordinary Markdown: they have no template yet. Not checked in a browser or as a PDF.",
+          "next": "Templates for the remaining page types; browser and PDF tests of the synthetic report."
+        },
+        {
+          "id": "TXT-134",
+          "gate": "unmet",
+          "note": "HelixNote reference fidelity: Use pool-litigation-v2/branding as the approved identity reference and the original evidence-packet divider and cover HTML/CSS as layout references. Match centered cover and logo, vertically centered divider group, section identifiers, typography, attribution and following content-page layout using approved CSS variables. Preserve report-specific wording; use Forma for screen and Folio for print. Do not copy private case material into public fixtures.",
+          "next": "Compare actual rendered Letter PDFs and screen views using synthetic content against approved reference geometry, typography, logo and spacing; retain measurements and review evidence. No claim of parity from source inspection alone."
         }
       ],
       "checks": [
@@ -318,16 +336,22 @@
       "id": "print",
       "title": "Print quality",
       "status": "incomplete",
-      "score": 90,
+      "score": 75,
       "measured": 100,
       "p0Met": 4,
-      "p0Total": 5,
+      "p0Total": 6,
       "open": [
         {
           "id": "TXT-105",
           "gate": "unmet",
           "note": "Print uses Folio's components and tokens; Textus print rules hold no fixed size, margin, gap, rule width or image height. Page size, margins and text position are read back from real PDFs under two themes. Printing with backgrounds disabled and in grayscale is not tested.",
           "next": "Backgrounds-off and grayscale PDF checks."
+        },
+        {
+          "id": "TXT-135",
+          "gate": "unmet",
+          "note": "Exhibit and table fidelity: Implement page-safe photographic exhibits, original document/PDF exhibits, captions and standardized exhibit registers. Keep original evidence accessible at the pinned revision. Repeat table headers across pages, align headers left, wrap long text, and support report-defined column widths via variables, including 25/50/25 documented-condition tables and 20/52/28 exhibit registers. Do not silently omit or duplicate evidence.",
+          "next": "PDF readback confirms all selected evidence, captions, rows and pages once, no clipped tables, unintended blank pages or unreadable images; verify missing assets and incomplete-output policy."
         }
       ],
       "checks": [
@@ -340,7 +364,7 @@
       "title": "Runtime performance",
       "status": "incomplete",
       "score": 80,
-      "measured": 100,
+      "measured": 98,
       "p0Met": 3,
       "p0Total": 5,
       "open": [
@@ -469,11 +493,11 @@
     {
       "id": "deployment",
       "title": "Deployment readiness",
-      "status": "blocked",
-      "score": 64,
+      "status": "incomplete",
+      "score": 56,
       "measured": 100,
       "p0Met": 2,
-      "p0Total": 7,
+      "p0Total": 8,
       "open": [
         {
           "id": "TXT-044",
@@ -504,6 +528,12 @@
           "gate": "blocked",
           "note": "On the deployed shell, against real GitHub, one unchanged report takes two themes from the theme source at a resolved commit; reading text, page size and margins follow the theme, and Get latest styling asks only for the theme revision. Not demonstrated: a separate theme repository, editing through mobile settings, theme assets.",
           "next": "Registry (B-012); approved theme repository (B-013)."
+        },
+        {
+          "id": "TXT-137",
+          "gate": "unmet",
+          "note": "Replacement acceptance gate: Keep existing Python-generated HelixNote reports operational independently of Textus. Do not migrate an active report or retire its generator until owner explicitly approves after verified Textus acceptance. For Mister Quik, continue current Python/Markdown/CSS process and finish delivery independently; Textus is a separate development workstream.",
+          "next": "Green CI, deployment smoke tests, actual screen and PDF comparison, evidence completeness and protected-source verification; explicit owner approval before any migration. No private report content in public deployment."
         }
       ],
       "checks": [
@@ -514,10 +544,10 @@
       "id": "usability",
       "title": "Operational usability",
       "status": "incomplete",
-      "score": 60,
+      "score": 50,
       "measured": null,
       "p0Met": 2,
-      "p0Total": 5,
+      "p0Total": 6,
       "open": [
         {
           "id": "TXT-074",
@@ -536,6 +566,12 @@
           "gate": "blocked",
           "note": "No administration interface.",
           "next": "Registry and host (B-001)."
+        },
+        {
+          "id": "TXT-136",
+          "gate": "unmet",
+          "note": "Runtime report and branding refresh: Open reports from repository, ref, directory and optional index or configuration, using existing authorized access. Refresh documents, individual files, and approved variable/branding sources at runtime without app rebuild. Maintain revision coherence, report navigation and explicit loading/error states. Render whole report and individual sections/documents without generating a separate static site.",
+          "next": "Refresh source and styling independently, verify exact revision and document order, no stale output, stable section navigation and private access controls on actual deployment."
         }
       ],
       "checks": []
@@ -549,17 +585,22 @@
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
         "firstContentfulPaintMs": 228,
-        "engineReadyMs": 2484,
-        "coverMs": 2681,
-        "allDocumentsMs": 3639,
-        "uncompressedCoverMs": 5526,
-        "highLatencyCoverMs": 2393,
-        "unthrottledEngineMs": 569,
+        "engineReadyMs": 2583,
+        "coverMs": 3103,
+        "allDocumentsMs": 3916,
+        "uncompressedCoverMs": 5796,
+        "highLatencyCoverMs": 2313,
+        "unthrottledEngineMs": 650,
         "startupPlaceholderShown": true
       },
-      "findings": [],
-      "ms": 15283,
-      "score": 100
+      "findings": [
+        {
+          "severity": "warn",
+          "message": "Time to cover (10 Mbit/s, 40 ms, gzip) is 3103 ms (target 3000 ms)"
+        }
+      ],
+      "ms": 15999,
+      "score": 92
     },
     {
       "id": "payload",
@@ -588,7 +629,7 @@
           "message": "62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1609,
+      "ms": 2027,
       "score": 100
     },
     {
@@ -618,7 +659,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3329,
+      "ms": 3825,
       "score": 100
     },
     {
@@ -632,7 +673,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 20814,
+      "ms": 22710,
       "score": 100
     },
     {
@@ -646,7 +687,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 23069,
+      "ms": 23877,
       "score": 100
     },
     {
@@ -655,20 +696,20 @@
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 32,
-        "documentSwitchMaxMs": 37,
-        "combinedSwitchMs": 64,
+        "documentSwitchP50Ms": 37,
+        "documentSwitchMaxMs": 47,
+        "combinedSwitchMs": 78,
         "samples": [
+          40,
           37,
-          30,
-          37,
-          25,
-          32,
-          32
+          47,
+          28,
+          31,
+          31
         ]
       },
       "findings": [],
-      "ms": 1689,
+      "ms": 1738,
       "score": 100
     },
     {
@@ -678,22 +719,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1010,
-        "allDocumentsMs": 4345,
-        "documentSwitchMedianMs": 54,
+        "coverMs": 1049,
+        "allDocumentsMs": 4425,
+        "documentSwitchMedianMs": 56,
         "documentSwitchSamples": [
-          68,
-          52,
-          54,
-          45
+          93,
+          56,
+          51,
+          56
         ],
-        "combinedViewMs": 994,
+        "combinedViewMs": 1010,
         "combinedDomNodes": 14802,
-        "combinedToDocumentMs": 65,
+        "combinedToDocumentMs": 66,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 5702,
+      "ms": 5843,
       "score": 100
     },
     {
@@ -702,8 +743,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 1440,
-        "queryMs": 59,
+        "allDocumentsSearchedMs": 1258,
+        "queryMs": 76,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -711,7 +752,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 1623,
+      "ms": 1492,
       "score": 100
     },
     {
@@ -726,7 +767,7 @@
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 1836,
+      "ms": 2102,
       "score": 100
     },
     {
@@ -744,7 +785,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 2225,
+      "ms": 2268,
       "score": 100
     },
     {
@@ -760,7 +801,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 7229,
+      "ms": 7442,
       "score": 100
     },
     {
@@ -775,11 +816,11 @@
         "leftMarginPt": 50,
         "rightMarginPt": 50,
         "pdfKiB": 298,
-        "pdfMs": 49,
+        "pdfMs": 53,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2520,
+      "ms": 2613,
       "score": 100
     },
     {
@@ -791,13 +832,13 @@
         "documents": 9,
         "pdfPages": 19,
         "pdfKiB": 293,
-        "pdfMs": 174,
+        "pdfMs": 169,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 2371,
+      "ms": 2108,
       "score": 100
     },
     {
@@ -811,7 +852,7 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1628,
+      "ms": 1766,
       "score": 100
     },
     {
@@ -828,7 +869,7 @@
         "staleExceptions": 0
       },
       "findings": [],
-      "ms": 31,
+      "ms": 28,
       "score": 100
     },
     {
@@ -842,7 +883,7 @@
         "servesTextusShell": true
       },
       "findings": [],
-      "ms": 144,
+      "ms": 204,
       "score": 100
     }
   ],
@@ -850,7 +891,7 @@
     "ready": false,
     "verdict": "NOT READY FOR PRODUCTION",
     "p0Met": 59,
-    "p0Total": 125,
+    "p0Total": 131,
     "unmet": [
       "TXT-004",
       "TXT-020",
@@ -895,7 +936,13 @@
       "TXT-128",
       "TXT-129",
       "TXT-130",
-      "TXT-131"
+      "TXT-131",
+      "TXT-132",
+      "TXT-133",
+      "TXT-134",
+      "TXT-135",
+      "TXT-136",
+      "TXT-137"
     ],
     "blocked": [
       "TXT-002",
