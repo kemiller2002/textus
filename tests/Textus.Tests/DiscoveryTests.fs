@@ -551,3 +551,108 @@ let ``an image two directories above the opened directory is shown`` () =
     Assert.Contains("<img", html)
     Assert.DoesNotContain("outside the report source root", html)
     Assert.DoesNotContain("Image missing at this revision", html)
+
+// An authoritative report index (TXT-132) and authored page types (TXT-133).
+
+let private indexedRoot = "examples/indexed-report-synthetic"
+let private indexedHash = "#/report?gh=kemiller2002/textus&ref=main&index=examples/indexed-report-synthetic/INDEX.md"
+let private indexedOrder = [ "z-cover.md"; "10-section-a.md"; "2-summary.md"; "section-b.md"; "1-findings.md"; "exhibits/b-1.md" ]
+
+let private pathsOf (model: Model) =
+    (publication model).Occurrences |> List.map (fun o -> o.Entry.Path)
+
+[<Fact>]
+let ``an index decides which documents a report has, and their order`` () =
+    let gh = FakeGitHub.create (filesUnder indexedRoot)
+    let model, _ = openRoute gh indexedHash
+    // The order is the index's, not the order of the names; the index and
+    // the unlinked draft are not documents of the report.
+    Assert.Equal<string list>(indexedOrder, pathsOf model)
+    Assert.Equal("Harbour Wall Inspection", (publication model).Config.Title)
+
+    let combined, _ = navigate gh (indexedHash + "&view=combined") model
+    let html = rendered combined
+    Assert.DoesNotContain("RETIRED-DRAFT-MARKER", html)
+    Assert.DoesNotContain("This index is the report", html)
+    Assert.True(html.IndexOf "What was inspected" < html.IndexOf "An open joint runs", "documents are not in index order")
+
+    let print, _ = navigate gh (indexedHash + "&view=print&print=all") model
+    Assert.DoesNotContain("RETIRED-DRAFT-MARKER", rendered print)
+
+[<Fact>]
+let ``an index is validated: duplicates, its own link, paths outside its directory and unsafe links`` () =
+    let text =
+        "# Case file\n\n- [B](b.md)\n- [A](sub/a.md)\n- [B again](b.md#part)\n- [Self](INDEX.md)\n- [Elsewhere](../other/c.md)\n- [Photo](photo.png)\n- [Site](https://example.invalid/)\n- [Bad](javascript:alert(1))\n- [Above](../../../../x.md)\n"
+
+    match Composition.reportFromIndex "o" "r" "main" "reports/case/INDEX.md" text with
+    | Ok config, diagnostics ->
+        Assert.Equal<string list>([ "b.md"; "sub/a.md" ], config.Documents |> List.map (fun d -> d.Path))
+        Assert.Equal("Case file", config.Title)
+
+        match config.Source with
+        | ReportConfig.SourceConfig.GitHub g -> Assert.Equal("reports/case", g.Root)
+        | _ -> failwith "an index report is read from GitHub"
+
+        let codes = diagnostics |> List.map (fun d -> d.Code)
+        Assert.Contains("index-read", codes)
+        Assert.Contains("index-duplicate", codes)
+        Assert.Contains("index-out-of-scope", codes)
+        Assert.Contains("index-unsafe-path", codes)
+    | Error diagnostics, _ -> failwithf "%A" diagnostics
+
+    match Composition.reportFromIndex "o" "r" "main" "INDEX.md" "# Nothing\n\nNo links here.\n" with
+    | Error _, diagnostics -> Assert.Contains(diagnostics, fun d -> d.Code = "index-empty")
+    | Ok _, _ -> failwith "an index with no documents is not a report"
+
+[<Fact>]
+let ``a document an index links but the repository lacks is shown as missing, and a new commit changes the report`` () =
+    let index = indexedRoot + "/INDEX.md"
+    let files = filesUnder indexedRoot
+    let text = Encoding.UTF8.GetString files.[index]
+    let gh = FakeGitHub.create (files.Add(index, Encoding.UTF8.GetBytes(text.Replace("5. [Findings](1-findings.md)", "5. [Findings](1-findings.md)\n7. [Lost](lost.md)"))))
+    let model, _ = openRoute gh (indexedHash + "&view=combined")
+    Assert.Equal<string list>(indexedOrder.[0..4] @ [ "lost.md"; "exhibits/b-1.md" ], pathsOf model)
+    let lost = (publication model).Occurrences |> List.find (fun o -> o.Entry.Path = "lost.md")
+
+    match lost.State with
+    | Composition.DocState.Absent -> ()
+    | other -> failwithf "a linked file that does not exist should be absent, not %A" other
+
+    // The index changes at a new commit: the report follows it exactly.
+    let gh = gh |> FakeGitHub.change [ index, Some "# Harbour Wall Inspection\n\n1. [Findings](1-findings.md)\n2. [Summary](2-summary.md)\n" ]
+    let model, _ = activate gh "refresh" "" model
+    Assert.Equal<string list>([ "1-findings.md"; "2-summary.md" ], pathsOf model)
+
+[<Fact>]
+let ``authored page types give a cover, section dividers and a narrative without its repeated title`` () =
+    let gh = FakeGitHub.create (filesUnder indexedRoot)
+    let model, _ = openRoute gh indexedHash
+    let print, _ = navigate gh (indexedHash + "&view=print&print=all") model
+    let document = printedDocument (rendered print)
+
+    // The authored cover takes the place of the generated one: one cover, not two.
+    Assert.Contains("tx-print-authored-cover", document)
+    Assert.DoesNotContain("tx-print-cover__meta", document)
+    Assert.Equal(1, RegularExpressions.Regex.Matches(document, "<ef-print-title-page").Count)
+    // Section dividers, with the brand line only where the page asks for it.
+    Assert.Equal(2, RegularExpressions.Regex.Matches(document, "data-tx-page-type=\"section_divider\"").Count)
+    Assert.Contains("Section A", document)
+    Assert.Equal(1, RegularExpressions.Regex.Matches(document, "class=\"tx-divider-brand\"").Count)
+    // The contents of a sectioned report lists its sections.
+    let toc = document.Substring(document.IndexOf "<ef-print-toc", document.IndexOf "</ef-print-toc>" - document.IndexOf "<ef-print-toc")
+    Assert.Equal(2, RegularExpressions.Regex.Matches(toc, "<li").Count)
+    // The narrative after a divider does not repeat its title as a heading, and front matter is never printed.
+    Assert.Equal(1, RegularExpressions.Regex.Matches(document, ">Summary</h").Count)
+    Assert.Equal(1, RegularExpressions.Regex.Matches(document, ">Findings</h").Count)
+    Assert.DoesNotContain("page_type", document)
+    Assert.DoesNotContain("show_title", document)
+    // Every document of the report is printed once.
+    Assert.Equal(5, RegularExpressions.Regex.Matches(document, "<ef-print-section").Count)
+
+[<Fact>]
+let ``page metadata that is not valid is reported, and ordinary Markdown is unchanged`` () =
+    let invalid = parseDoc "x.md" "---\npage_type: poster\nshow_title: maybe\n---\n# X\n"
+    Assert.Equal(2, invalid.Diagnostics |> List.filter (fun d -> d.Code = "page-metadata-invalid") |> List.length)
+    let ordinary = parseDoc "y.md" "# Y\n\nText.\n"
+    Assert.DoesNotContain(ordinary.Diagnostics, fun d -> d.Code = "page-metadata-invalid")
+    Assert.Equal("narrative", (Markdown.pagePresentation ordinary).PageType)

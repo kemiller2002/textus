@@ -1,24 +1,24 @@
 # Textus evaluation
 
-Generated 2026-12-15T14:02:03.252Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-16T11:23:23.486Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
-59 of 125 P0 requirements are met. 44 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-035, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124, TXT-125, TXT-126, TXT-127, TXT-128, TXT-129, TXT-130, TXT-131); 22 wait on an owner action or an upstream release (TXT-002, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
+59 of 131 P0 requirements are met. 50 have work outstanding in this repository (TXT-004, TXT-020, TXT-029, TXT-035, TXT-037, TXT-038, TXT-070, TXT-071, TXT-074, TXT-075, TXT-076, TXT-077, TXT-081, TXT-084, TXT-085, TXT-086, TXT-089, TXT-094, TXT-095, TXT-096, TXT-097, TXT-102, TXT-103, TXT-104, TXT-105, TXT-106, TXT-108, TXT-110, TXT-111, TXT-112, TXT-113, TXT-115, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124, TXT-125, TXT-126, TXT-127, TXT-128, TXT-129, TXT-130, TXT-131, TXT-132, TXT-133, TXT-134, TXT-135, TXT-136, TXT-137); 22 wait on an owner action or an upstream release (TXT-002, TXT-033, TXT-044, TXT-045, TXT-059, TXT-064, TXT-067, TXT-078, TXT-079, TXT-080, TXT-082, TXT-083, TXT-088, TXT-090, TXT-091, TXT-092, TXT-093, TXT-098, TXT-109, TXT-114, TXT-116, TXT-119).
 
 A category's score is the lower of what was measured and the share of its P0 requirements that are met (a requirement that is partly built and tested but not accepted counts half; a planned or wholly blocked one counts nothing). Requirement status comes from [`readiness.json`](../../implementation/readiness.json).
 
 | Category | Status | Score | Measured | P0 met | Open |
 |---|---|---:|---:|---:|---|
-| Functional completeness | incomplete | 61 | 100 | 25/55 | TXT-004, TXT-029, TXT-037, TXT-038, TXT-070, TXT-076, TXT-077, TXT-080, TXT-082, TXT-084, TXT-085, TXT-086, TXT-089, TXT-092, TXT-093, TXT-097, TXT-098, TXT-109, TXT-110, TXT-112, TXT-113, TXT-114, TXT-115, TXT-125, TXT-126, TXT-127, TXT-128, TXT-129, TXT-130, TXT-131 |
+| Functional completeness | incomplete | 60 | 100 | 25/56 | TXT-004, TXT-029, TXT-037, TXT-038, TXT-070, TXT-076, TXT-077, TXT-080, TXT-082, TXT-084, TXT-085, TXT-086, TXT-089, TXT-092, TXT-093, TXT-097, TXT-098, TXT-109, TXT-110, TXT-112, TXT-113, TXT-114, TXT-115, TXT-125, TXT-126, TXT-127, TXT-128, TXT-129, TXT-130, TXT-131, TXT-132 |
 | Document fidelity | incomplete | 91 | 100 | 9/11 | TXT-064, TXT-071 |
-| Visual presentation | incomplete | 74 | 100 | 10/21 | TXT-059, TXT-096, TXT-102, TXT-103, TXT-104, TXT-108, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124 |
-| Print quality | incomplete | 90 | 100 | 4/5 | TXT-105 |
-| Runtime performance | incomplete | 80 | 100 | 3/5 | TXT-094, TXT-095 |
+| Visual presentation | incomplete | 72 | 100 | 10/23 | TXT-059, TXT-096, TXT-102, TXT-103, TXT-104, TXT-108, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124, TXT-133, TXT-134 |
+| Print quality | incomplete | 75 | 100 | 4/6 | TXT-105, TXT-135 |
+| Runtime performance | incomplete | 80 | 98 | 3/5 | TXT-094, TXT-095 |
 | Accessibility | incomplete | 50 | 100 | 0/2 | TXT-020, TXT-106 |
 | Security | incomplete | 57 | 100 | 4/14 | TXT-002, TXT-033, TXT-035, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-111, TXT-119 |
-| Deployment readiness | blocked | 64 | 100 | 2/7 | TXT-044, TXT-078, TXT-079, TXT-088, TXT-116 |
-| Operational usability | incomplete | 60 | — | 2/5 | TXT-074, TXT-081, TXT-090 |
+| Deployment readiness | incomplete | 56 | 100 | 2/8 | TXT-044, TXT-078, TXT-079, TXT-088, TXT-116, TXT-137 |
+| Operational usability | incomplete | 50 | — | 2/6 | TXT-074, TXT-081, TXT-090, TXT-136 |
 
 ### Open P0 requirements
 
@@ -54,6 +54,7 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-129 | unmet | White-label PDF output: logo and footer line from the project file, application name removed from report output (SR-014). Checked on the deployed site in Chromium on 2026-12-15 with `examples/own-styling-synthetic` (`docs/evidence/live/white-label.json`): logo loaded, footer line present, no application name in the PDF text. Not built: fonts loaded from a file, a running header, a logo through the protected server, SVG logos. The browser tab title still says Textus on screen. | Decide on font files and a running header. |
 | TXT-130 | unmet | The footer line prints in the page margin of every page after the cover, left of the page number, and on the cover only with `print.footerOnCover: true`. Page-margin text prints in Chromium-based browsers only; Firefox and WebKit print neither it nor page numbers. Not yet checked on the deployed site. | Live check with `examples/own-styling-synthetic`. |
 | TXT-131 | unmet | With a reader's token, a private repository's raster images and logo are read through the GitHub API and held in memory (SR-015). One image may be at most 8 MB. Images travel with each rendered tree, so many large photographs make this mode slow. SVG and attachments stay out. Checked only against a test double: no real token or private repository was used. | Owner check with a real private repository; if slow with many photographs, hand images to the adapter once rather than with every tree. |
+| TXT-132 | unmet | A Markdown index opened with `index=<path>` is the report: the Markdown files it links, in the order it links them, resolved against the index's directory at the session's revision. Not built: naming an index from a project file (so an indexed report has no logo, styling file or footer line of its own yet), and plain file names that are not links. No browser test and no check on the deployed site yet. | Let `textus.report.yaml` name an index; browser test; live check. |
 | TXT-064 | blocked | Public and reader-token reports (TXT-131): images, captions, labelled originals, missing assets visible. Protected reports: an <img> cannot carry a bearer token and Fides 0.3.0 has no resource session, so authenticated images cannot load. | Decide the authenticated-asset design (TXT-119); upstream Fides request U-004. |
 | TXT-071 | unmet | Natural numeric path order, README/index first in its directory, a total stable order, and identities from full relative paths. Explicit order works through a configuration file. Missing: order overrides from document metadata. | Decide which metadata key orders documents; implement and test. |
 | TXT-059 | blocked | No approved Helix Note mark exists: the design-system logo catalog approves only echelon-foundry and signal. The report shows the name as text. | Owner approves a mark and brand manifest (B-003). |
@@ -67,7 +68,10 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-122 | unmet | Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Separately, on the deployed site reading real GitHub, the screen values (17px, 1.65 leading, serif headings) and the one-row phone header were confirmed. The live PDF and live Get latest styling were not exercised. | Exercise the live PDF and live refresh; then review for acceptance. |
 | TXT-123 | unmet | Phone header reduced from about 316px to 69px through Forma's collapsible navigation. Reviewed: cover, document, complete report, search, status, print preview. Not yet reviewed with this theme: error and loading states, source selection and settings; cover title size and narrow table columns not yet addressed; no before/after pairs kept beyond the header measurement. Browsers: Chromium, Firefox and WebKit engines in CI only; real Safari, iOS and Edge untested. | Review remaining views, address cover title and cramped columns through Forma patterns, keep before/after pairs. |
 | TXT-124 | unmet | Conformance check in CI detects unknown Forma classes, competing frameworks, restyled Forma components, unregistered local components, unapproved tokens and stale register entries. It passes only because 48 outstanding migrations are registered; strict mode fails by design until they are done. Theme acceptance so far uses a provider double; live retrieval pending. | Complete migrations so strict mode passes; record live retrieval. |
+| TXT-133 | unmet | Cover and section divider have their own templates; narrative honours `show_title: false`. Photographic exhibit, document exhibit, exhibit register, contents and back page are recognised but render as ordinary Markdown: they have no template yet. Not checked in a browser or as a PDF. | Templates for the remaining page types; browser and PDF tests of the synthetic report. |
+| TXT-134 | unmet | HelixNote reference fidelity: Use pool-litigation-v2/branding as the approved identity reference and the original evidence-packet divider and cover HTML/CSS as layout references. Match centered cover and logo, vertically centered divider group, section identifiers, typography, attribution and following content-page layout using approved CSS variables. Preserve report-specific wording; use Forma for screen and Folio for print. Do not copy private case material into public fixtures. | Compare actual rendered Letter PDFs and screen views using synthetic content against approved reference geometry, typography, logo and spacing; retain measurements and review evidence. No claim of parity from source inspection alone. |
 | TXT-105 | unmet | Print uses Folio's components and tokens; Textus print rules hold no fixed size, margin, gap, rule width or image height. Page size, margins and text position are read back from real PDFs under two themes. Printing with backgrounds disabled and in grayscale is not tested. | Backgrounds-off and grayscale PDF checks. |
+| TXT-135 | unmet | Exhibit and table fidelity: Implement page-safe photographic exhibits, original document/PDF exhibits, captions and standardized exhibit registers. Keep original evidence accessible at the pinned revision. Repeat table headers across pages, align headers left, wrap long text, and support report-defined column widths via variables, including 25/50/25 documented-condition tables and 20/52/28 exhibit registers. Do not silently omit or duplicate evidence. | PDF readback confirms all selected evidence, captions, rows and pages once, no clipped tables, unintended blank pages or unreadable images; verify missing assets and incomplete-output policy. |
 | TXT-094 | unmet | Parsed documents are cached by blob and parser version in memory (public only), so changing brand or order does not re-fetch unchanged Markdown. Manifest and composition are not cached separately, the cache is unbounded with no eviction, and configuration and content revisions are not tracked separately. | Bound the cache; separate caches. |
 | TXT-095 | unmet | Manual Get latest and revalidation on navigation after 300 seconds (configurable). No periodic check while a report is simply being read, no visibility or backoff handling, no per-file refresh. | Periodic check through limen.schedule. |
 | TXT-020 | unmet | Automated axe and keyboard tests pass. No manual screen-reader or VoiceOver pass has been recorded, which WCAG 2.2 AA conformance requires. | Manual assistive-technology review on a real device. |
@@ -87,17 +91,19 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-079 | blocked | Any public owner/repository/ref/directory is read at runtime and the shell artifact contains no report content (the Pages build rejects Markdown and YAML). Not demonstrated against a repository other than this one, because no separate synthetic content repository exists. | Owner creates or authorizes a public synthetic content repository (B-011). |
 | TXT-088 | blocked | The built shell was run against real GitHub with no double (tools/verify-real-github.mjs): three public directories of this repository, including one on a branch whose name contains a slash and one on the default branch; discovery, combined view, search and a PDF were checked against GitHub's own listing. That run found and fixed a real defect (GitHub answers 422 for an unknown ref). The same checks pass on the deployed site (docs/evidence/live/result.md). Not done: two repositories independent of Textus (acceptance A, B, E), a private repository, and the deployed site. | Owner provides two synthetic content repositories (B-011) and enables Pages (B-004). |
 | TXT-116 | blocked | On the deployed shell, against real GitHub, one unchanged report takes two themes from the theme source at a resolved commit; reading text, page size and margins follow the theme, and Get latest styling asks only for the theme revision. Not demonstrated: a separate theme repository, editing through mobile settings, theme assets. | Registry (B-012); approved theme repository (B-013). |
+| TXT-137 | unmet | Replacement acceptance gate: Keep existing Python-generated HelixNote reports operational independently of Textus. Do not migrate an active report or retire its generator until owner explicitly approves after verified Textus acceptance. For Mister Quik, continue current Python/Markdown/CSS process and finish delivery independently; Textus is a separate development workstream. | Green CI, deployment smoke tests, actual screen and PDF comparison, evidence completeness and protected-source verification; explicit owner approval before any migration. No private report content in public deployment. |
 | TXT-074 | unmet | Public directory reports have shareable, reloadable links, and the derived configuration can be copied and reads back identically. Missing: import of a saved configuration from the device, any remembered list of reports, and opaque identifiers for private reports (needs the protected deployment). | Download/import through limen.files; remembered reports in registered mode. |
 | TXT-081 | unmet | The home form takes an address or repository, branch (default: the provider's default branch) and brand, and opens the report without code or deployment. There is no report key and nothing is saved. | Registered mode (TXT-089). |
 | TXT-090 | blocked | No administration interface. | Registry and host (B-001). |
+| TXT-136 | unmet | Runtime report and branding refresh: Open reports from repository, ref, directory and optional index or configuration, using existing authorized access. Refresh documents, individual files, and approved variable/branding sources at runtime without app rebuild. Maintain revision coherence, report navigation and explicit loading/error states. Render whole report and individual sections/documents without generating a separate static site. | Refresh source and styling independently, verify exact revision and document order, no stale output, stable section navigation and private access controls on actual deployment. |
 
 ## Measured quality of what is built
 
-Mean of the check scores: 100/100 — 0 fail, 0 warn, 0 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
+Mean of the check scores: 100/100 — 0 fail, 1 warn, 0 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
 
 | Check | Category | Score | Findings |
 |---|---|---:|---|
-| Startup and loading | performance | 100 | — |
+| Startup and loading | performance | 92 | 1 |
 | Payload | performance | 100 | — |
 | GitHub request budget | performance | 100 | — |
 | Accessibility (axe, WCAG 2.2 AA) | accessibility | 100 | — |
@@ -114,22 +120,22 @@ Mean of the check scores: 100/100 — 0 fail, 0 warn, 0 blocked, 3 info. This nu
 | Token hygiene (static) | visual | 100 | — |
 | Live public deployment | deployment | 100 | — |
 
-## Startup and loading (100)
+## Startup and loading (92)
 
 Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).
 
 | Metric | Value |
 |---|---|
 | firstContentfulPaintMs | 228 |
-| engineReadyMs | 2484 |
-| coverMs | 2681 |
-| allDocumentsMs | 3639 |
-| uncompressedCoverMs | 5526 |
-| highLatencyCoverMs | 2393 |
-| unthrottledEngineMs | 569 |
+| engineReadyMs | 2583 |
+| coverMs | 3103 |
+| allDocumentsMs | 3916 |
+| uncompressedCoverMs | 5796 |
+| highLatencyCoverMs | 2313 |
+| unthrottledEngineMs | 650 |
 | startupPlaceholderShown | true |
 
-No findings.
+- **warn** Time to cover (10 Mbit/s, 40 ms, gzip) is 3103 ms (target 3000 ms)
 
 ## Payload (100)
 
@@ -193,10 +199,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 32 |
-| documentSwitchMaxMs | 37 |
-| combinedSwitchMs | 64 |
-| samples | `[37,30,37,25,32,32]` |
+| documentSwitchP50Ms | 37 |
+| documentSwitchMaxMs | 47 |
+| combinedSwitchMs | 78 |
+| samples | `[40,37,47,28,31,31]` |
 
 No findings.
 
@@ -207,13 +213,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1010 |
-| allDocumentsMs | 4345 |
-| documentSwitchMedianMs | 54 |
-| documentSwitchSamples | `[68,52,54,45]` |
-| combinedViewMs | 994 |
+| coverMs | 1049 |
+| allDocumentsMs | 4425 |
+| documentSwitchMedianMs | 56 |
+| documentSwitchSamples | `[93,56,51,56]` |
+| combinedViewMs | 1010 |
 | combinedDomNodes | 14802 |
-| combinedToDocumentMs | 65 |
+| combinedToDocumentMs | 66 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -224,8 +230,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1440 |
-| queryMs | 59 |
+| allDocumentsSearchedMs | 1258 |
+| queryMs | 76 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -289,7 +295,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 298 |
-| pdfMs | 49 |
+| pdfMs | 53 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -303,7 +309,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 19 |
 | pdfKiB | 293 |
-| pdfMs | 174 |
+| pdfMs | 169 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |

@@ -127,7 +127,9 @@ let parse (hash: string) : Route =
             | Some (owner, repository) ->
                 let gitRef = one "ref" q |> Option.defaultValue "main"
 
-                match one "config" q, many "file" q, one "dir" q with
+                // `index` names a Markdown index of the report (TXT-132); it
+                // takes the configuration's place in the address.
+                match one "config" q |> Option.orElse (one "index" q), many "file" q, one "dir" q with
                 | Some config, _, _ -> Route.Report(Source.GitHubConfig(owner, repository, gitRef, config), viewOf q)
                 | None, [], Some directory ->
                     let root = if directory = "." then "" else directory.Trim('/')

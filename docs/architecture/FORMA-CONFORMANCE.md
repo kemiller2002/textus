@@ -7,10 +7,10 @@ Installed Forma release: **1.6.0** (614 component and element classes). Folio is
 ## Summary
 
 - Forma classes used by Textus: **46**, every one defined by the installed release.
-- Textus classes that set appearance: **75**. Of these **48** have a Forma equivalent and must move to it; **27** have none and are recorded as gaps.
-- Textus classes that only lay content out (no colour, type, border or background): **25**.
+- Textus classes that set appearance: **82**. Of these **48** have a Forma equivalent and must move to it; **34** have none and are recorded as gaps.
+- Textus classes that only lay content out (no colour, type, border or background): **29**.
 - Textus rules that style a Forma component: **6**, each reviewed below.
-- Governed `--tx-*` tokens: **84**, all defined in the token layer.
+- Governed `--tx-*` tokens: **111**, all defined in the token layer.
 
 TXT-120 is not met while the first count of outstanding migrations is above zero (`node tools/forma-conformance.mjs --strict`).
 
@@ -82,7 +82,13 @@ Report-specific presentation that the installed Forma release does not provide. 
 | Textus class | Sets | Why it stays | Upstream |
 |---|---|---|---|
 | `.tx-article` | font-size, line-height | Reading text takes its size and leading from --forma-type-size-body and --forma-type-leading-body on screen. Outside Forma's site shell nothing consumes those tokens (U-010), so a theme could not change body size or leading without this rule. Goes away when the root moves to forma-site. | U-010 |
+| `.tx-authored-cover` | font-family | Authored page template (TXT-133): the centred cover authored in Markdown. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override. | not yet raised |
 | `.tx-boundary` | border-block-start, color | Rule and label between documents in the complete report and its preview. Forma's separator has no labelled document-boundary form. | not yet raised |
+| `.tx-divider-brand` | color, font-size, font-weight, letter-spacing | Authored page template (TXT-133): the brand line above a section divider. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override. | not yet raised |
+| `.tx-divider-code` | color, font-size, letter-spacing | Authored page template (TXT-133): the section identifier line of a divider. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override. | not yet raised |
+| `.tx-divider-credit` | border-block-start, color, font-size | Authored page template (TXT-133): the attribution line at the foot of a divider. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override. | not yet raised |
+| `.tx-divider-description` | color, font-size, font-weight | Authored page template (TXT-133): the description under a divider title. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override. | not yet raised |
+| `.tx-divider-title` | color, font-family, font-size, font-weight | Authored page template (TXT-133): the title of a section divider. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override. | not yet raised |
 | `.tx-figure` | color, font-size | Figure caption size and colour inside Markdown content. Forma has a code figure but no image figure pattern. | not yet raised |
 | `.tx-footnote-ref` | text-decoration | Footnote reference link inside prose. Forma has no footnote pattern. | not yet raised |
 | `.tx-footnotes` | border-block-start, font-size | Footnote list separator and size. Forma has no footnote pattern. | not yet raised |
@@ -92,6 +98,7 @@ Report-specific presentation that the installed Forma release does not provide. 
 | `.tx-identity__name` | font-family, font-size, font-weight, letter-spacing | Brand name on the print-preview cover. On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component. | not yet raised |
 | `.tx-main` | outline | Removes the focus outline from the main region when it is focused by script after navigation (tabindex -1). Interactive controls keep Forma's indicator. | not yet raised |
 | `.tx-nav__ordinal` | color, font-family, font-size | Document ordinal beside each navigation link. Forma's documentation navigation has no numbered variant. | not yet raised |
+| `.tx-page-divider` | font-family, line-height | Authored page template (TXT-133): the centred section-divider page group. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override. | not yet raised |
 | `.tx-print-cover` | color, font-size, line-height | On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component. | not yet raised |
 | `.tx-print-cover__meta` | border-block-start, color | On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component. | not yet raised |
 | `.tx-print-cover__subtitle` | color, font-size | On-screen preview of the printed page. It shows Folio's print presentation on screen with Folio's tokens; Folio 0.4.3 has no screen preview component. | not yet raised |
@@ -122,7 +129,7 @@ Report-specific presentation that the installed Forma release does not provide. 
 
 ## Layout-only classes
 
-`.tx-body`, `.tx-combined-section`, `.tx-cover__actions`, `.tx-demo-list`, `.tx-home-actions`, `.tx-identity__mark`, `.tx-layout`, `.tx-link-button`, `.tx-nav`, `.tx-outline`, `.tx-pager__next`, `.tx-print-blocked-note`, `.tx-print-cover__identity`, `.tx-print-cover__logo`, `.tx-print-toolbar`, `.tx-print-toolbar__actions`, `.tx-search__form`, `.tx-search__results`, `.tx-selected__actions`, `.tx-selected__path`, `.tx-slot`, `.tx-status-group`, `.tx-task`, `.tx-task-list`, `.tx-token`
+`.tx-body`, `.tx-combined-section`, `.tx-cover__actions`, `.tx-demo-list`, `.tx-divider-header`, `.tx-home-actions`, `.tx-identity__mark`, `.tx-layout`, `.tx-link-button`, `.tx-nav`, `.tx-outline`, `.tx-pager__next`, `.tx-print`, `.tx-print-authored-cover`, `.tx-print-blocked-note`, `.tx-print-cover__identity`, `.tx-print-cover__logo`, `.tx-print-divider-page`, `.tx-print-toolbar`, `.tx-print-toolbar__actions`, `.tx-search__form`, `.tx-search__results`, `.tx-selected__actions`, `.tx-selected__path`, `.tx-slot`, `.tx-status-group`, `.tx-task`, `.tx-task-list`, `.tx-token`
 
 ## Dependencies
 

@@ -1420,12 +1420,12 @@
       "id": "TXT-132",
       "priority": "P0",
       "category": "functional",
-      "status": "planned",
+      "status": "implemented",
       "gate": "unmet",
-      "files": "`docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md`",
-      "evidence": "—",
-      "note": "Authoritative report index: Read an explicitly selected Markdown index containing an ordered document list. Resolve paths against the index directory at the same source revision, validate duplicate, missing, out-of-scope and unsafe paths, and preserve the exact inclusion and order. Do not silently include the index, excluded exhibit pages or retired drafts. Ordinary directory discovery remains available when no authoritative index is selected.",
-      "next": "Synthetic fixture with non-natural ordering, omitted files, duplicates, missing links and refresh at a new commit; exact order and inclusion in individual, combined and print views."
+      "files": "`src/Textus.Core/Composition.fs` (`reportFromIndex`), `src/Textus.App/Update.fs` (index in the configuration's place), `src/Textus.App/Route.fs` (`index=`), `examples/indexed-report-synthetic`",
+      "evidence": "DiscoveryTests (index order and inclusion in cover, combined and print views; unlinked draft and the index itself excluded; duplicates, out-of-scope and unsafe links diagnosed; a linked file that is missing is shown as missing; refresh at a new commit follows the changed index)",
+      "note": "A Markdown index opened with `index=<path>` is the report: the Markdown files it links, in the order it links them, resolved against the index's directory at the session's revision. Not built: naming an index from a project file (so an indexed report has no logo, styling file or footer line of its own yet), and plain file names that are not links. No browser test and no check on the deployed site yet.",
+      "next": "Let `textus.report.yaml` name an index; browser test; live check."
     },
     {
       "id": "TXT-133",
@@ -1433,10 +1433,10 @@
       "category": "visual",
       "status": "partial",
       "gate": "unmet",
-      "files": "`docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md`",
-      "evidence": "—",
-      "note": "Authored page templates: Honor validated page_type, section, title, branding and show_title metadata without filename inference. Provide distinct cover, section divider, narrative, photographic exhibit, document exhibit, exhibit register, contents and back-page templates. Preserve source text, heading anchors and evidence; never print front matter or repeat a section heading on the following page when suppression is requested.",
-      "next": "Synthetic report exercises every template, heading suppression, invalid metadata diagnostics, no duplicate authored/generated cover or contents, and unchanged ordinary Markdown rendering."
+      "files": "`src/Textus.Core/Markdown.fs` (`pagePresentation`), `src/Textus.Core/Render.fs` (`documentBody`), `src/Textus.App/Views.fs` (print cover and contents), `web/styles/textus.css`, `examples/indexed-report-synthetic`",
+      "evidence": "MarkdownTests (metadata read; invalid metadata diagnosed; embedded raster images in image positions only); DiscoveryTests (authored cover replaces the generated one; two dividers; contents lists sections; narrative title not repeated; front matter not printed; ordinary Markdown unchanged)",
+      "note": "Cover and section divider have their own templates; narrative honours `show_title: false`. Photographic exhibit, document exhibit, exhibit register, contents and back page are recognised but render as ordinary Markdown: they have no template yet. Not checked in a browser or as a PDF.",
+      "next": "Templates for the remaining page types; browser and PDF tests of the synthetic report."
     },
     {
       "id": "TXT-134",

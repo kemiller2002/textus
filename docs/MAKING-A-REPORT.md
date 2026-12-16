@@ -171,6 +171,21 @@ This was tested against a stand-in for GitHub (`tests/browser/token.spec.mjs`), 
 - **Page numbers in the PDF** appear in Chromium-based browsers. Safari and Firefox print the same content without the running page number, and the print view says so.
 
 
+### An index that is the report
+
+A Markdown file can be the authority for what a report contains. Open it by putting its path in the address:
+
+```
+#/report?gh=OWNER/REPO&ref=main&index=reports/case/INDEX.md
+```
+
+- The report is the Markdown files the index links, in the order it links them. Nothing else in the directory is included: not the index, not a draft, not an exhibit page the index leaves out.
+- Links are read relative to the index's own directory, at the same revision as the index. A link written twice counts once, at its first position.
+- A link outside the index's directory, or one that cannot be read as a path, is left out and reported on the Status page. A linked file that does not exist is shown as missing in the report and blocks complete print output.
+- The report's title is the index's first heading.
+- Not yet available: naming an index from `textus.report.yaml`, so a report opened this way has no logo, styling file or footer line of its own. File names that are not links are not read.
+- [`examples/indexed-report-synthetic`](../examples/indexed-report-synthetic) is a worked example with a cover, two section dividers and an exhibit.
+
 ### Authored page layouts
 
 Optional front matter:

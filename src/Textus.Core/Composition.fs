@@ -208,3 +208,68 @@ let rec blockTargets (block: Block) : (Target * bool) list =
 let documentTargets (doc: Document) =
     (doc.Blocks |> List.collect (fun b -> blockTargets b.Block |> List.map (fun t -> b.Line, t)))
     @ (doc.Footnotes |> List.collect (fun f -> f.Blocks |> List.collect blockTargets |> List.map (fun t -> 0, t)))
+
+// ---------------------------------------------------------------------------
+// Authoritative report index (TXT-132)
+
+/// What one link of an index means for the report.
+[<RequireQualifiedAccess>]
+type private IndexLink =
+    | Document of path: string
+    | Refused of Diagnostic
+    | Ignored
+
+/// The report an index describes. An index is a Markdown file whose links
+/// to Markdown files, in the order they appear, are the report: exactly
+/// those documents, in exactly that order. Paths resolve against the index's
+/// own directory, which is the report's directory. Nothing is added from the
+/// directory's listing, so a draft or an exhibit page the index does not
+/// link stays out, and the index itself is never a document of the report.
+/// Whether a listed file exists is settled when it is read: a missing one
+/// is shown as missing in the report and blocks complete print output.
+let reportFromIndex (owner: string) (repository: string) (gitRef: string) (indexPath: string) (text: string) : Result<ReportConfig, Diagnostic list> * Diagnostic list =
+    let root = Paths.directoryOf indexPath
+    let identity: DocumentIdentity = { Source = SourceId $"github:{owner}/{repository}"; Revision = Revision.Commit gitRef; Path = indexPath }
+    let index = Markdown.parse root identity text
+    let at (line: int) = if line > 0 then $" (line {line})" else ""
+
+    let classify (line: int, (target: Target, isImage: bool)) =
+        match isImage, target with
+        | true, _ -> IndexLink.Ignored
+        | _, Target.Internal (path, _) when not (Paths.isMarkdown path) -> IndexLink.Ignored
+        | _, Target.Internal (path, _) when path = indexPath -> IndexLink.Ignored
+        | _, Target.Internal (path, _) when root <> "" && not (path.StartsWith(root + "/", System.StringComparison.Ordinal)) ->
+            IndexLink.Refused(Diagnostic.warning "index-out-of-scope" (Some path) $"'{path}'{at line} is not part of the report: it is outside the index's directory.")
+        | _, Target.Internal (path, _) -> IndexLink.Document(if root = "" then path else path.Substring(root.Length + 1))
+        | _, Target.Invalid (raw, reason) ->
+            IndexLink.Refused(Diagnostic.warning "index-unsafe-path" None $"The index link '{raw}'{at line} is not used: {reason}.")
+        | _, Target.Unsafe raw -> IndexLink.Refused(Diagnostic.warning "index-unsafe-path" None $"The index link '{raw}'{at line} is not used: its scheme is refused.")
+        | _, Target.External _
+        | _, Target.Fragment _ -> IndexLink.Ignored
+
+    let paths, notes =
+        documentTargets index
+        |> List.map classify
+        |> List.fold
+            (fun (paths: string list, notes: Diagnostic list) link ->
+                match link with
+                | IndexLink.Document path when List.contains path paths ->
+                    paths, notes @ [ Diagnostic.warning "index-duplicate" (Some path) $"'{path}' is linked more than once in the index; it appears once, at its first position." ]
+                | IndexLink.Document path -> paths @ [ path ], notes
+                | IndexLink.Refused note -> paths, notes @ [ note ]
+                | IndexLink.Ignored -> paths, notes)
+            ([], [])
+
+    let title =
+        index.SourceTitle
+        |> Option.defaultValue (match root.Split('/') |> Array.filter ((<>) "") |> Array.tryLast with Some directory -> directory | None -> repository)
+
+    match paths with
+    | [] ->
+        let problem = Diagnostic.error "index-empty" (Some indexPath) $"The index '{indexPath}' links no Markdown documents, so there is no report to show."
+        Error [ problem ], problem :: notes
+    | _ ->
+        let note = $"Read from the index '{indexPath}': {paths.Length} document(s), in the order the index links them. Nothing else in the directory is part of the report."
+        let source = { Owner = owner; Repository = repository; Ref = gitRef; Root = root }
+        Ok(ReportConfig.directory source title note paths "textus"), Diagnostic.info "index-read" (Some indexPath) note :: notes
+

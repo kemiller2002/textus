@@ -479,12 +479,74 @@
    "status": "gap",
    "reason": "Matched text with highlight. No Forma search-results pattern.",
    "upstream": "U-007"
+  },
+  {
+   "class": "tx-page-divider",
+   "status": "gap",
+   "reason": "Authored page template (TXT-133): the centred section-divider page group. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override."
+  },
+  {
+   "class": "tx-divider-brand",
+   "status": "gap",
+   "reason": "Authored page template (TXT-133): the brand line above a section divider. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override."
+  },
+  {
+   "class": "tx-divider-code",
+   "status": "gap",
+   "reason": "Authored page template (TXT-133): the section identifier line of a divider. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override."
+  },
+  {
+   "class": "tx-divider-title",
+   "status": "gap",
+   "reason": "Authored page template (TXT-133): the title of a section divider. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override."
+  },
+  {
+   "class": "tx-divider-description",
+   "status": "gap",
+   "reason": "Authored page template (TXT-133): the description under a divider title. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override."
+  },
+  {
+   "class": "tx-divider-credit",
+   "status": "gap",
+   "reason": "Authored page template (TXT-133): the attribution line at the foot of a divider. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override."
+  },
+  {
+   "class": "tx-authored-cover",
+   "status": "gap",
+   "reason": "Authored page template (TXT-133): the centred cover authored in Markdown. Forma 1.6.0 has no section-divider or report-cover page component; every value is a token a report theme may override."
   }
  ],
  "approvedTokens": [
   "--tx-anchor-offset",
+  "--tx-authored-cover-logo-size",
   "--tx-compact-target",
   "--tx-contents-number-column",
+  "--tx-divider-brand-color",
+  "--tx-divider-brand-gap",
+  "--tx-divider-brand-size",
+  "--tx-divider-brand-weight",
+  "--tx-divider-code-color",
+  "--tx-divider-code-gap",
+  "--tx-divider-code-size",
+  "--tx-divider-description-color",
+  "--tx-divider-description-gap",
+  "--tx-divider-description-size",
+  "--tx-divider-description-weight",
+  "--tx-divider-font",
+  "--tx-divider-footer-color",
+  "--tx-divider-footer-gap",
+  "--tx-divider-footer-inset",
+  "--tx-divider-footer-size",
+  "--tx-divider-leading",
+  "--tx-divider-min-height",
+  "--tx-divider-preview-min-height",
+  "--tx-divider-rule",
+  "--tx-divider-rule-color",
+  "--tx-divider-title-color",
+  "--tx-divider-title-gap",
+  "--tx-divider-title-size",
+  "--tx-divider-title-weight",
+  "--tx-divider-tracking",
   "--tx-evidence-kind-size",
   "--tx-identity-mark-size",
   "--tx-inline-code-size",
@@ -542,12 +604,12 @@
   "--tx-print-page-number-color",
   "--tx-print-page-number-font",
   "--tx-print-page-number-size",
-  "--tx-print-running-footer",
   "--tx-print-rule-accent",
   "--tx-print-rule-block",
   "--tx-print-rule-hairline",
   "--tx-print-rule-identity",
   "--tx-print-rule-marker",
+  "--tx-print-running-footer",
   "--tx-print-small-size",
   "--tx-print-source-line-space",
   "--tx-print-table-cell-padding",
