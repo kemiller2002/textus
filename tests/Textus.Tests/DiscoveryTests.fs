@@ -556,7 +556,7 @@ let ``an image two directories above the opened directory is shown`` () =
 
 let private indexedRoot = "examples/indexed-report-synthetic"
 let private indexedHash = "#/report?gh=kemiller2002/textus&ref=main&index=examples/indexed-report-synthetic/INDEX.md"
-let private indexedOrder = [ "z-cover.md"; "10-section-a.md"; "2-summary.md"; "section-b.md"; "1-findings.md"; "exhibits/b-1.md" ]
+let private indexedOrder = [ "z-cover.md"; "10-section-a.md"; "2-summary.md"; "section-b.md"; "1-findings.md"; "exhibits/b-1.md"; "exhibits/register.md" ]
 
 let private pathsOf (model: Model) =
     (publication model).Occurrences |> List.map (fun o -> o.Entry.Path)
@@ -611,7 +611,7 @@ let ``a document an index links but the repository lacks is shown as missing, an
     let text = Encoding.UTF8.GetString files.[index]
     let gh = FakeGitHub.create (files.Add(index, Encoding.UTF8.GetBytes(text.Replace("5. [Findings](1-findings.md)", "5. [Findings](1-findings.md)\n7. [Lost](lost.md)"))))
     let model, _ = openRoute gh (indexedHash + "&view=combined")
-    Assert.Equal<string list>(indexedOrder.[0..4] @ [ "lost.md"; "exhibits/b-1.md" ], pathsOf model)
+    Assert.Equal<string list>(indexedOrder.[0..4] @ [ "lost.md" ] @ indexedOrder.[5..], pathsOf model)
     let lost = (publication model).Occurrences |> List.find (fun o -> o.Entry.Path = "lost.md")
 
     match lost.State with
@@ -647,7 +647,10 @@ let ``authored page types give a cover, section dividers and a narrative without
     Assert.DoesNotContain("page_type", document)
     Assert.DoesNotContain("show_title", document)
     // Every document of the report is printed once.
-    Assert.Equal(5, RegularExpressions.Regex.Matches(document, "<ef-print-section").Count)
+    Assert.Equal(6, RegularExpressions.Regex.Matches(document, "<ef-print-section").Count)
+    // The other page types are carried to the stylesheet, which lays them out (TXT-135).
+    Assert.Contains("data-tx-page-type=\"photographic_exhibit\"", document)
+    Assert.Contains("data-tx-page-type=\"exhibit_register\"", document)
 
 [<Fact>]
 let ``page metadata that is not valid is reported, and ordinary Markdown is unchanged`` () =

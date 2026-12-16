@@ -89,6 +89,21 @@ html, body, .tx-app { background: none !important; }
 .tx-print th, .tx-print td { border-block-end: var(--tx-print-rule-hairline) solid var(--ef-print-rule); padding: var(--tx-print-table-cell-padding); text-align: start; vertical-align: top; }
 .tx-print :is(th, td)[data-tx-cell="token"] { white-space: nowrap; }
 .tx-print thead { display: table-header-group; }
+.tx-print :is(th, td) { overflow-wrap: break-word; }
+
+/* Report-defined column widths (TXT-135). A three-column table takes the
+ * widths a report's styling file gives; without them the browser sizes the
+ * columns from their content, as before. An exhibit register has standard
+ * widths, which a styling file may also change. */
+.tx-print table:has(> thead > tr > th:nth-child(3):last-child) > thead > tr > th:nth-child(1) { inline-size: var(--tx-table-three-col-1); }
+.tx-print table:has(> thead > tr > th:nth-child(3):last-child) > thead > tr > th:nth-child(2) { inline-size: var(--tx-table-three-col-2); }
+.tx-print table:has(> thead > tr > th:nth-child(3):last-child) > thead > tr > th:nth-child(3) { inline-size: var(--tx-table-three-col-3); }
+.tx-print [data-tx-page-type="exhibit_register"] table { table-layout: fixed; }
+.tx-print [data-tx-page-type="exhibit_register"] table:has(> thead > tr > th:nth-child(3):last-child) > thead > tr > th:nth-child(1) { inline-size: var(--tx-register-col-1); }
+.tx-print [data-tx-page-type="exhibit_register"] table:has(> thead > tr > th:nth-child(3):last-child) > thead > tr > th:nth-child(2) { inline-size: var(--tx-register-col-2); }
+.tx-print [data-tx-page-type="exhibit_register"] table:has(> thead > tr > th:nth-child(3):last-child) > thead > tr > th:nth-child(3) { inline-size: var(--tx-register-col-3); }
+/* A photograph or exhibit stays whole on a page, with its caption. */
+.tx-print :is([data-tx-page-type="photographic_exhibit"], [data-tx-page-type="document_exhibit"]) figure { break-inside: avoid; }
 .tx-print tr { break-inside: avoid; }
 .tx-print img { max-block-size: var(--tx-print-figure-max-block); }
 .tx-print a { color: inherit; }

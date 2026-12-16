@@ -1,13 +1,13 @@
 {
   "meta": {
-    "at": "2026-12-16T11:46:19.181Z",
+    "at": "2026-12-16T12:03:25.276Z",
     "site": "site-dist",
     "browser": "158.0.8127.88"
   },
   "measured": 100,
   "counts": {
     "fail": 0,
-    "warn": 1,
+    "warn": 0,
     "blocked": 0,
     "info": 3
   },
@@ -317,7 +317,7 @@
         {
           "id": "TXT-133",
           "gate": "unmet",
-          "note": "Cover and section divider have their own templates; narrative honours `show_title: false`. Photographic exhibit, document exhibit, exhibit register, contents and back page are recognised but render as ordinary Markdown: they have no template yet. Not checked in a browser or as a PDF.",
+          "note": "Cover and section divider have their own templates; narrative honours `show_title: false`. Photographic exhibit, document exhibit, exhibit register, contents and back page are recognised but render as ordinary Markdown: they have no template yet. Not checked in a browser or as a PDF. Exhibit, register, contents and back pages now carry data-tx-page-type on their body so print styling can address them; the authored cover is vertically centred on its sheet.",
           "next": "Templates for the remaining page types; browser and PDF tests of the synthetic report."
         },
         {
@@ -336,7 +336,7 @@
       "id": "print",
       "title": "Print quality",
       "status": "incomplete",
-      "score": 75,
+      "score": 83,
       "measured": 100,
       "p0Met": 4,
       "p0Total": 6,
@@ -350,7 +350,7 @@
         {
           "id": "TXT-135",
           "gate": "unmet",
-          "note": "Exhibit and table fidelity: Implement page-safe photographic exhibits, original document/PDF exhibits, captions and standardized exhibit registers. Keep original evidence accessible at the pinned revision. Repeat table headers across pages, align headers left, wrap long text, and support report-defined column widths via variables, including 25/50/25 documented-condition tables and 20/52/28 exhibit registers. Do not silently omit or duplicate evidence.",
+          "note": "Exhibit and table fidelity: Implement page-safe photographic exhibits, original document/PDF exhibits, captions and standardized exhibit registers. Keep original evidence accessible at the pinned revision. Repeat table headers across pages, align headers left, wrap long text, and support report-defined column widths via variables, including 25/50/25 documented-condition tables and 20/52/28 exhibit registers. Do not silently omit or duplicate evidence. Print tables now wrap long cell text, three-column tables take their widths from --tx-table-three-col-N, and an exhibit register page (page_type: exhibit_register) uses fixed 20/52/28 columns from --tx-register-col-N; exhibit figures are kept whole across pages. Measured in a Chromium PDF of the synthetic indexed example. Document/PDF exhibits and PDF read-back tests remain.",
           "next": "PDF readback confirms all selected evidence, captions, rows and pages once, no clipped tables, unintended blank pages or unreadable images; verify missing assets and incomplete-output policy."
         }
       ],
@@ -364,7 +364,7 @@
       "title": "Runtime performance",
       "status": "incomplete",
       "score": 80,
-      "measured": 98,
+      "measured": 100,
       "p0Met": 3,
       "p0Total": 5,
       "open": [
@@ -584,23 +584,18 @@
       "title": "Startup and loading",
       "description": "Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).",
       "metrics": {
-        "firstContentfulPaintMs": 220,
-        "engineReadyMs": 2538,
-        "coverMs": 3090,
-        "allDocumentsMs": 3787,
-        "uncompressedCoverMs": 5675,
-        "highLatencyCoverMs": 2490,
-        "unthrottledEngineMs": 749,
+        "firstContentfulPaintMs": 212,
+        "engineReadyMs": 2531,
+        "coverMs": 2860,
+        "allDocumentsMs": 3760,
+        "uncompressedCoverMs": 5716,
+        "highLatencyCoverMs": 2320,
+        "unthrottledEngineMs": 603,
         "startupPlaceholderShown": true
       },
-      "findings": [
-        {
-          "severity": "warn",
-          "message": "Time to cover (10 Mbit/s, 40 ms, gzip) is 3090 ms (target 3000 ms)"
-        }
-      ],
-      "ms": 16176,
-      "score": 92
+      "findings": [],
+      "ms": 15651,
+      "score": 100
     },
     {
       "id": "payload",
@@ -609,8 +604,8 @@
       "description": "Bytes the site itself serves for a cold report open, raw and gzip-estimated (GitHub Pages compresses text), and the largest files.",
       "metrics": {
         "requests": 62,
-        "rawKiB": 6048,
-        "gzipKiB": 2447,
+        "rawKiB": 6050,
+        "gzipKiB": 2448,
         "frameworkGzipKiB": 2198,
         "cssGzipKiB": 94,
         "fontGzipKiB": 110,
@@ -629,7 +624,7 @@
           "message": "62 requests; with HTTP/2 the waterfall depth matters more than the count (see startup at 150 ms round trips)"
         }
       ],
-      "ms": 1897,
+      "ms": 1829,
       "score": 100
     },
     {
@@ -659,7 +654,7 @@
           "message": "Reload re-downloads 7 files: nothing persists across page loads (by design for privacy; public reports could use the HTTP cache)"
         }
       ],
-      "ms": 3749,
+      "ms": 3514,
       "score": 100
     },
     {
@@ -673,7 +668,7 @@
         "bestPracticeIssues": 0
       },
       "findings": [],
-      "ms": 23361,
+      "ms": 21533,
       "score": 100
     },
     {
@@ -687,7 +682,7 @@
         "smallTargetViews": 0
       },
       "findings": [],
-      "ms": 24040,
+      "ms": 23792,
       "score": 100
     },
     {
@@ -696,20 +691,20 @@
       "title": "Navigation responsiveness",
       "description": "Time from activating a contents link or the next-document control to the new document heading being on screen, once the report is loaded.",
       "metrics": {
-        "documentSwitchP50Ms": 40,
-        "documentSwitchMaxMs": 62,
-        "combinedSwitchMs": 98,
+        "documentSwitchP50Ms": 33,
+        "documentSwitchMaxMs": 43,
+        "combinedSwitchMs": 69,
         "samples": [
-          42,
-          34,
-          62,
           38,
-          27,
-          40
+          22,
+          43,
+          33,
+          33,
+          31
         ]
       },
       "findings": [],
-      "ms": 2088,
+      "ms": 1711,
       "score": 100
     },
     {
@@ -719,22 +714,22 @@
       "description": "A generated report of 60 long documents (8 sections, a 30-row table each, about 1.7 MB of Markdown): time to load everything, to switch documents once loaded, and to open the combined view; and the size of the page it produces.",
       "metrics": {
         "markdownKiB": 1414,
-        "coverMs": 1422,
-        "allDocumentsMs": 4849,
-        "documentSwitchMedianMs": 61,
+        "coverMs": 1339,
+        "allDocumentsMs": 4582,
+        "documentSwitchMedianMs": 55,
         "documentSwitchSamples": [
-          98,
-          57,
-          61,
-          53
+          68,
+          55,
+          52,
+          49
         ],
-        "combinedViewMs": 1142,
+        "combinedViewMs": 1076,
         "combinedDomNodes": 14802,
-        "combinedToDocumentMs": 94,
+        "combinedToDocumentMs": 68,
         "jsHeapMiB": 10
       },
       "findings": [],
-      "ms": 6420,
+      "ms": 6009,
       "score": 100
     },
     {
@@ -743,8 +738,8 @@
       "title": "Full-text search",
       "description": "Search across the whole report from a direct address: time until every document has been searched, time to answer a new query once loaded, whether coverage is stated, and whether a result leads to the matching section.",
       "metrics": {
-        "allDocumentsSearchedMs": 1970,
-        "queryMs": 98,
+        "allDocumentsSearchedMs": 1430,
+        "queryMs": 58,
         "hits": 3,
         "highlighted": 3,
         "landedOnMatchingDocument": true,
@@ -752,7 +747,7 @@
         "sessionStorageKeys": 0
       },
       "findings": [],
-      "ms": 2225,
+      "ms": 1613,
       "score": 100
     },
     {
@@ -767,7 +762,7 @@
         "headingLevelSkips": 0
       },
       "findings": [],
-      "ms": 2271,
+      "ms": 1896,
       "score": 100
     },
     {
@@ -785,7 +780,7 @@
         "tableRows": 89
       },
       "findings": [],
-      "ms": 2513,
+      "ms": 2326,
       "score": 100
     },
     {
@@ -801,7 +796,7 @@
         "ownErrors": 0
       },
       "findings": [],
-      "ms": 7533,
+      "ms": 7258,
       "score": 100
     },
     {
@@ -816,11 +811,11 @@
         "leftMarginPt": 50,
         "rightMarginPt": 50,
         "pdfKiB": 294,
-        "pdfMs": 55,
+        "pdfMs": 51,
         "visibleChromeElements": 0
       },
       "findings": [],
-      "ms": 2794,
+      "ms": 2567,
       "score": 100
     },
     {
@@ -832,13 +827,13 @@
         "documents": 9,
         "pdfPages": 17,
         "pdfKiB": 271,
-        "pdfMs": 170,
+        "pdfMs": 156,
         "documentsMissing": 0,
         "inOrder": true,
         "blankPages": 0
       },
       "findings": [],
-      "ms": 2040,
+      "ms": 2030,
       "score": 100
     },
     {
@@ -852,7 +847,7 @@
         "skipLandsInMain": true
       },
       "findings": [],
-      "ms": 1961,
+      "ms": 1768,
       "score": 100
     },
     {
@@ -869,7 +864,7 @@
         "staleExceptions": 0
       },
       "findings": [],
-      "ms": 29,
+      "ms": 26,
       "score": 100
     },
     {
@@ -883,7 +878,7 @@
         "servesTextusShell": true
       },
       "findings": [],
-      "ms": 229,
+      "ms": 283,
       "score": 100
     }
   ],

@@ -754,5 +754,11 @@
     font-size: var(--tx-divider-title-size);
     color: var(--tx-divider-title-color);
   }
-  .tx-print-authored-cover .tx-authored-cover { min-block-size: var(--tx-divider-min-height); }
+  /* The authored cover is centred on its page, like a section divider. */
+  .tx-print-authored-cover .tx-authored-cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: var(--tx-divider-min-height);
+  }
 }

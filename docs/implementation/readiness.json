@@ -1435,7 +1435,7 @@
       "gate": "unmet",
       "files": "`src/Textus.Core/Markdown.fs` (`pagePresentation`), `src/Textus.Core/Render.fs` (`documentBody`), `src/Textus.App/Views.fs` (print cover and contents), `web/styles/textus.css`, `examples/indexed-report-synthetic`",
       "evidence": "MarkdownTests (metadata read; invalid metadata diagnosed; embedded raster images in image positions only); DiscoveryTests (authored cover replaces the generated one; two dividers; contents lists sections; narrative title not repeated; front matter not printed; ordinary Markdown unchanged)",
-      "note": "Cover and section divider have their own templates; narrative honours `show_title: false`. Photographic exhibit, document exhibit, exhibit register, contents and back page are recognised but render as ordinary Markdown: they have no template yet. Not checked in a browser or as a PDF.",
+      "note": "Cover and section divider have their own templates; narrative honours `show_title: false`. Photographic exhibit, document exhibit, exhibit register, contents and back page are recognised but render as ordinary Markdown: they have no template yet. Not checked in a browser or as a PDF. Exhibit, register, contents and back pages now carry data-tx-page-type on their body so print styling can address them; the authored cover is vertically centred on its sheet.",
       "next": "Templates for the remaining page types; browser and PDF tests of the synthetic report."
     },
     {
@@ -1453,11 +1453,11 @@
       "id": "TXT-135",
       "priority": "P0",
       "category": "print",
-      "status": "planned",
+      "status": "partial",
       "gate": "unmet",
       "files": "`docs/requirements/HELIX-NOTE-REPORT-PUBLISHING.md`",
       "evidence": "—",
-      "note": "Exhibit and table fidelity: Implement page-safe photographic exhibits, original document/PDF exhibits, captions and standardized exhibit registers. Keep original evidence accessible at the pinned revision. Repeat table headers across pages, align headers left, wrap long text, and support report-defined column widths via variables, including 25/50/25 documented-condition tables and 20/52/28 exhibit registers. Do not silently omit or duplicate evidence.",
+      "note": "Exhibit and table fidelity: Implement page-safe photographic exhibits, original document/PDF exhibits, captions and standardized exhibit registers. Keep original evidence accessible at the pinned revision. Repeat table headers across pages, align headers left, wrap long text, and support report-defined column widths via variables, including 25/50/25 documented-condition tables and 20/52/28 exhibit registers. Do not silently omit or duplicate evidence. Print tables now wrap long cell text, three-column tables take their widths from --tx-table-three-col-N, and an exhibit register page (page_type: exhibit_register) uses fixed 20/52/28 columns from --tx-register-col-N; exhibit figures are kept whole across pages. Measured in a Chromium PDF of the synthetic indexed example. Document/PDF exhibits and PDF read-back tests remain.",
       "next": "PDF readback confirms all selected evidence, captions, rows and pages once, no clipped tables, unintended blank pages or unreadable images; verify missing assets and incomplete-output policy."
     },
     {
