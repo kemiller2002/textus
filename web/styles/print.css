@@ -105,6 +105,14 @@ html, body, .tx-app { background: none !important; }
 /* A photograph or exhibit stays whole on a page, with its caption. */
 .tx-print :is([data-tx-page-type="photographic_exhibit"], [data-tx-page-type="document_exhibit"]) figure { break-inside: avoid; }
 .tx-print tr { break-inside: avoid; }
+
+/* Two text columns on a page that asks for them (`columns: 2`, or the
+   report's `print.columns`). Running text flows in the columns; headings
+   that open a part, tables, figures, code and notes keep the full width. */
+.tx-print [data-tx-columns="2"] { column-count: 2; column-gap: var(--tx-print-column-gap); }
+.tx-print [data-tx-columns="2"] :is(h1, h2, table, figure, pre, ef-print-note) { column-span: all; }
+.tx-print [data-tx-columns="2"] :is(h3, h4, h5, h6) { break-after: avoid; }
+.tx-print [data-tx-columns="2"] :is(li, blockquote) { break-inside: avoid; }
 .tx-print img { max-block-size: var(--tx-print-figure-max-block); }
 .tx-print a { color: inherit; }
 .tx-print .tx-marker { border: var(--tx-print-rule-marker) dashed var(--ef-print-muted); padding: 0 var(--tx-print-marker-padding); }

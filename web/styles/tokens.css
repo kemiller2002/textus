@@ -147,6 +147,7 @@
   --tx-table-three-col-2: auto;
   --tx-table-three-col-3: auto;
   /* Column widths of an exhibit register (page_type: exhibit_register). */
+  --tx-print-column-gap: 0.3in;
   --tx-register-col-1: 20%;
   --tx-register-col-2: 52%;
   --tx-register-col-3: 28%;

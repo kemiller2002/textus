@@ -1481,6 +1481,17 @@
       "evidence": "—",
       "note": "Replacement acceptance gate: Keep existing Python-generated HelixNote reports operational independently of Textus. Do not migrate an active report or retire its generator until owner explicitly approves after verified Textus acceptance. For Mister Quik, continue current Python/Markdown/CSS process and finish delivery independently; Textus is a separate development workstream.",
       "next": "Green CI, deployment smoke tests, actual screen and PDF comparison, evidence completeness and protected-source verification; explicit owner approval before any migration. No private report content in public deployment."
+    },
+    {
+      "id": "TXT-138",
+      "priority": "P1",
+      "category": "print",
+      "status": "implemented",
+      "gate": "unmet",
+      "files": "`src/Textus.Core/Markdown.fs`, `src/Textus.Core/ReportConfig.fs`, `src/Textus.App/Views.fs`, `web/styles/print.css`, `examples/indexed-report-synthetic/1-findings.md`",
+      "evidence": "`tests/Textus.Tests/DiscoveryTests.fs`, `tests/Textus.Tests/ConfigTests.fs`",
+      "note": "Two-column print layout (owner request, 2026-12-16). A narrative page asks with front matter `columns: 2`; `print.columns: 2` in the project file sets it for every narrative page and a page can override with `columns: 1`. Covers, dividers, exhibit, register, contents and back pages stay single-column. The document title, tables, figures, code and notes keep the full width. Layout seen in a Chromium PDF of the synthetic indexed example; Firefox and Safari not checked for column breaking.",
+      "next": "Check column breaking in Firefox and Safari print output."
     }
   ]
 }

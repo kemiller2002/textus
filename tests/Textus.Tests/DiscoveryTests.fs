@@ -651,11 +651,31 @@ let ``authored page types give a cover, section dividers and a narrative without
     // The other page types are carried to the stylesheet, which lays them out (TXT-135).
     Assert.Contains("data-tx-page-type=\"photographic_exhibit\"", document)
     Assert.Contains("data-tx-page-type=\"exhibit_register\"", document)
+    // Only the page that asks for two columns is laid out in two.
+    Assert.Equal(1, RegularExpressions.Regex.Matches(document, "data-tx-columns=\"2\"").Count)
+
+[<Fact>]
+let ``print.columns sets two columns on narrative pages only, and a page can ask for one`` () =
+    let edit (name: string) (change: string -> string) (files: Map<string, byte[]>) =
+        let path = indexedRoot + "/" + name
+        files |> Map.add path (files.[path] |> Encoding.UTF8.GetString |> change |> Encoding.UTF8.GetBytes)
+    let files =
+        filesUnder indexedRoot
+        |> edit "textus.report.yaml" (fun text -> text.Replace("print:\n", "print:\n  columns: 2\n"))
+        |> edit "1-findings.md" (fun text -> text.Replace("columns: 2", "columns: 1"))
+    let gh = FakeGitHub.create files
+    let hash = "#/report?gh=kemiller2002/textus&ref=main&dir=" + indexedRoot
+    let model, _ = openRoute gh hash
+    let print, _ = navigate gh (hash + "&view=print&print=all") model
+    let document = printedDocument (rendered print)
+    // Summary is the one narrative page left on the report's setting; the cover,
+    // dividers, exhibit and register pages are never set in columns.
+    Assert.Equal(1, RegularExpressions.Regex.Matches(document, "data-tx-columns=\"2\"").Count)
 
 [<Fact>]
 let ``page metadata that is not valid is reported, and ordinary Markdown is unchanged`` () =
-    let invalid = parseDoc "x.md" "---\npage_type: poster\nshow_title: maybe\n---\n# X\n"
-    Assert.Equal(2, invalid.Diagnostics |> List.filter (fun d -> d.Code = "page-metadata-invalid") |> List.length)
+    let invalid = parseDoc "x.md" "---\npage_type: poster\nshow_title: maybe\ncolumns: 3\n---\n# X\n"
+    Assert.Equal(3, invalid.Diagnostics |> List.filter (fun d -> d.Code = "page-metadata-invalid") |> List.length)
     let ordinary = parseDoc "y.md" "# Y\n\nText.\n"
     Assert.DoesNotContain(ordinary.Diagnostics, fun d -> d.Code = "page-metadata-invalid")
     Assert.Equal("narrative", (Markdown.pagePresentation ordinary).PageType)

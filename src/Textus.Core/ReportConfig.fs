@@ -92,7 +92,9 @@ type Print =
       Footer: string option
       /// Whether that line is also printed on the cover. Off unless the
       /// project file asks for it (TXT-130).
-      FooterOnCover: bool }
+      FooterOnCover: bool
+      /// Text columns for narrative pages in print (1 or 2); a page's own `columns` wins.
+      Columns: int }
 
 type ReportConfig =
     { Version: int
@@ -171,7 +173,8 @@ let defaultPrint =
       Incomplete = IncompletePolicy.Block
       PageSize = "Letter"
       Footer = None
-      FooterOnCover = false }
+      FooterOnCover = false
+      Columns = 1 }
 
 let defaultRefreshSeconds = 300
 
@@ -470,7 +473,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             | Some other -> [ warn "config-choice" $"refresh.mode '{other}' is not supported; on-demand refresh is used." ]
 
         let print, prDiags = section "print" root
-        let printUnknown = unknownKeys "print." [ "enabled"; "coverPage"; "tableOfContents"; "preserveSourceReferences"; "incomplete"; "pageSize"; "footer"; "footerOnCover" ] print
+        let printUnknown = unknownKeys "print." [ "enabled"; "coverPage"; "tableOfContents"; "preserveSourceReferences"; "incomplete"; "pageSize"; "footer"; "footerOnCover"; "columns" ] print
         let pEnabled, p1 = flag "enabled" true print
         let pCover, p2 = flag "coverPage" true print
         let pToc, p3 = flag "tableOfContents" true print
@@ -484,6 +487,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
             | line -> line, []
 
         let pFooterOnCover, p8 = flag "footerOnCover" false print
+        let pColumns, p9 = choice "columns" [ "1", 1; "2", 2 ] 1 print
 
         let logo, logoDiags =
             match text "logo" report with
@@ -521,7 +525,7 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
         let diagnostics =
             topUnknown @ vDiags @ versionDiags @ rDiags @ reportUnknown @ sDiags @ sourceDiags @ indexDiags @ dDiags @ aDiags @ arDiags
             @ pDiags @ presentationUnknown @ dv @ cv @ tv @ sv @ nv @ fDiags @ refreshUnknown @ cs @ pv @ modeDiags
-            @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ p7 @ p8 @ logoDiags @ idDiags @ brandDiags @ themeDiags @ visDiags @ titleDiags
+            @ prDiags @ printUnknown @ p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ p7 @ p8 @ p9 @ logoDiags @ idDiags @ brandDiags @ themeDiags @ visDiags @ titleDiags
 
         let errors = diagnostics |> List.filter (fun d -> d.Severity = Severity.Error)
 
@@ -558,7 +562,8 @@ let ofYaml (value: YamlValue) : Result<ReportConfig, Diagnostic list> * Diagnost
                   Incomplete = pIncomplete
                   PageSize = pSize
                   Footer = pFooter
-                  FooterOnCover = pFooterOnCover } }
+                  FooterOnCover = pFooterOnCover
+                  Columns = pColumns } }
 
         (if errors.IsEmpty then Ok config else Error errors), diagnostics
     | _ ->
@@ -696,7 +701,8 @@ let toYaml (config: ReportConfig) : string =
          | IncompletePolicy.AllowLabelled -> "  incomplete: allow-labelled")
         $"  pageSize: {config.Print.PageSize.ToLowerInvariant()}" ]
       (config.Print.Footer |> Option.map (fun line -> $"  footer: {quoted line}") |> Option.toList)
-      (if config.Print.FooterOnCover then [ "  footerOnCover: true" ] else []) ]
+      (if config.Print.FooterOnCover then [ "  footerOnCover: true" ] else [])
+      (if config.Print.Columns = 2 then [ "  columns: 2" ] else []) ]
     |> List.concat
     |> String.concat "\n"
     |> fun text -> text + "\n"

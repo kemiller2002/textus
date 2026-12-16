@@ -171,6 +171,20 @@ let ``excluded and optional entries keep their flags when written`` () =
     Assert.Equal(Ok original, fst (ReportConfig.parse (toYaml original)))
 
 [<Fact>]
+let ``print.columns is one unless the project file asks for two`` () =
+    let yaml columns = "version: 1\nreport:\n  title: x\nsource:\n  provider: github\n  owner: o\n  repository: r\n  ref: main\ndocuments:\n  - path: a.md\nprint:\n" + columns
+
+    match ReportConfig.parse (yaml ""), ReportConfig.parse (yaml "  columns: 2\n"), ReportConfig.parse (yaml "  columns: 3\n") with
+    | (Ok one, _), (Ok two, diagnostics), (_, three) ->
+        Assert.Equal(1, one.Print.Columns)
+        Assert.Equal(2, two.Print.Columns)
+        Assert.DoesNotContain(diagnostics, fun d -> d.Code.StartsWith "config-unknown")
+        Assert.Contains("columns: 2", ReportConfig.toYaml two)
+        Assert.DoesNotContain("columns:", ReportConfig.toYaml one)
+        Assert.Contains(three, fun d -> d.Code = "config-choice")
+    | other -> failwithf "%A" other
+
+[<Fact>]
 let ``print.footerOnCover is off unless the project file asks`` () =
     let yaml = "version: 1\nreport:\n  title: x\nsource:\n  provider: github\n  owner: o\n  repository: r\n  ref: main\ndocuments:\n  - path: a.md\nprint:\n  footer: Confidential\n  footerOnCover: true\n"
 

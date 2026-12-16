@@ -648,7 +648,13 @@ let private printDocument (ctx: ReportCtx) (chosen: Occurrence list) (scopeLabel
               if config.Print.PreserveSourceReferences && pageType o <> Some "section_divider" then
                   el "header" [ cls "tx-boundary" ] [ el "p" [ cls "tx-source-line" ] [ text $"Source: {o.Entry.Path}" ] ]
               match o.State with
-              | DocState.Loaded doc -> el "div" [ cls "tx-article" ] (Render.documentBody rctx doc)
+              | DocState.Loaded doc ->
+                  // Two columns are for running text: a narrative page takes its
+                  // own `columns`, else the report's `print.columns`.
+                  let meta = Markdown.pagePresentation doc
+                  let columns =
+                      if meta.PageType = "narrative" && (meta.Columns |> Option.defaultValue config.Print.Columns) = 2 then [ attr "data-tx-columns" "2" ] else []
+                  el "div" (cls "tx-article" :: columns) (Render.documentBody rctx doc)
               | _ -> el "p" [ cls "tx-print-incomplete" ] [ text $"""NOT INCLUDED: {title} could not be loaded ({stateLabel o.State |> Option.defaultValue "unknown"}). Nothing has been substituted.""" ] ]
 
     let register =

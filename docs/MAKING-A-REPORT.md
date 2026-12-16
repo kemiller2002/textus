@@ -211,3 +211,22 @@ with fixed column widths (20% / 52% / 28%), set by the tokens
 widths through `--tx-table-three-col-1`, `-2` and `-3` in a report stylesheet;
 they default to `auto`. Figures on `photographic_exhibit` and
 `document_exhibit` pages are not split across pages.
+
+## Two columns per page
+
+A page prints its text in two columns when its front matter says so:
+
+```markdown
+---
+columns: 2
+---
+# Findings
+```
+
+To set every ordinary (narrative) page of a report in two columns, add
+`columns: 2` under `print` in `textus.report.yaml`; a page can go back to one
+with `columns: 1`. Covers, section dividers, exhibit pages, registers,
+contents and back pages are always one column. The document's title, tables,
+figures, code blocks and notes keep the full page width; the text between them
+flows in the columns. The space between columns is `--tx-print-column-gap`.
+Chromium-based browsers (Chrome, Edge) are the checked route for the PDF.
