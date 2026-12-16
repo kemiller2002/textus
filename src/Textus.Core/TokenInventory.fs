@@ -146,4 +146,5 @@ let names: Set<string> =
           "--tx-print-rule-hairline"; "--tx-print-rule-identity"; "--tx-print-rule-marker"; "--tx-print-running-footer"; "--tx-print-small-size"
           "--tx-print-source-line-space"; "--tx-print-table-cell-padding"; "--tx-print-table-size"; "--tx-print-warning-padding"; "--tx-print-weight-emphasis"
           "--tx-progress-max"; "--tx-rail-clearance"; "--tx-rail-nav-max"; "--tx-rail-nav-min"; "--tx-rail-offset"; "--tx-rail-outline-max"
-          "--tx-rail-outline-min"; "--tx-search-measure"; "--tx-selected-path-basis"; "--tx-status-rule-width"; "--tx-underline-offset"; "--tx-weight-emphasis" ]
+          "--tx-rail-outline-min"; "--tx-register-col-1"; "--tx-register-col-2"; "--tx-register-col-3"; "--tx-search-measure"; "--tx-selected-path-basis"
+          "--tx-status-rule-width"; "--tx-table-three-col-1"; "--tx-table-three-col-2"; "--tx-table-three-col-3"; "--tx-underline-offset"; "--tx-weight-emphasis" ]

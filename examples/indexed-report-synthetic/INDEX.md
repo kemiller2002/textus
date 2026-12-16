@@ -8,5 +8,6 @@ This index is the report. Textus shows the documents linked below, in this order
 4. [Section B: Findings](section-b.md)
 5. [Findings](1-findings.md)
 6. [Exhibit B-1](exhibits/b-1.md)
+7. [Exhibit Register](exhibits/register.md)
 
 Open it with `index=examples/indexed-report-synthetic/INDEX.md` in the address.

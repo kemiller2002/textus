@@ -201,3 +201,13 @@ branding: helixnote
 ```
 
 For a narrative immediately after that divider, use page_type: narrative and show_title: false. Mark the first authored cover as page_type: cover. Textus reads metadata separately from document content, retains the original heading and uses metadata in its screen and Folio print projections. Set the ordered document list explicitly in the report configuration to avoid including indexes, retired drafts and unrelated files. Presentation variables use the normal Textus token contract.
+
+## Tables and exhibit registers in print
+
+Long text in a table cell wraps instead of running off the sheet. A page whose
+front matter says `page_type: exhibit_register` prints its three-column table
+with fixed column widths (20% / 52% / 28%), set by the tokens
+`--tx-register-col-1`, `-2` and `-3`. Any other three-column table can be given
+widths through `--tx-table-three-col-1`, `-2` and `-3` in a report stylesheet;
+they default to `auto`. Figures on `photographic_exhibit` and
+`document_exhibit` pages are not split across pages.

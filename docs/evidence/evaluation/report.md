@@ -1,6 +1,6 @@
 # Textus evaluation
 
-Generated 2026-12-16T11:46:19.181Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
+Generated 2026-12-16T12:03:25.276Z by `tools/evaluate.mjs` against `site-dist` (Chromium 158.0.8127.88).
 
 ## Readiness: NOT READY FOR PRODUCTION
 
@@ -13,8 +13,8 @@ A category's score is the lower of what was measured and the share of its P0 req
 | Functional completeness | incomplete | 60 | 100 | 25/56 | TXT-004, TXT-029, TXT-037, TXT-038, TXT-070, TXT-076, TXT-077, TXT-080, TXT-082, TXT-084, TXT-085, TXT-086, TXT-089, TXT-092, TXT-093, TXT-097, TXT-098, TXT-109, TXT-110, TXT-112, TXT-113, TXT-114, TXT-115, TXT-125, TXT-126, TXT-127, TXT-128, TXT-129, TXT-130, TXT-131, TXT-132 |
 | Document fidelity | incomplete | 91 | 100 | 9/11 | TXT-064, TXT-071 |
 | Visual presentation | incomplete | 72 | 100 | 10/23 | TXT-059, TXT-096, TXT-102, TXT-103, TXT-104, TXT-108, TXT-120, TXT-121, TXT-122, TXT-123, TXT-124, TXT-133, TXT-134 |
-| Print quality | incomplete | 75 | 100 | 4/6 | TXT-105, TXT-135 |
-| Runtime performance | incomplete | 80 | 98 | 3/5 | TXT-094, TXT-095 |
+| Print quality | incomplete | 83 | 100 | 4/6 | TXT-105, TXT-135 |
+| Runtime performance | incomplete | 80 | 100 | 3/5 | TXT-094, TXT-095 |
 | Accessibility | incomplete | 50 | 100 | 0/2 | TXT-020, TXT-106 |
 | Security | incomplete | 57 | 100 | 4/14 | TXT-002, TXT-033, TXT-035, TXT-045, TXT-067, TXT-075, TXT-083, TXT-091, TXT-111, TXT-119 |
 | Deployment readiness | incomplete | 56 | 100 | 2/8 | TXT-044, TXT-078, TXT-079, TXT-088, TXT-116, TXT-137 |
@@ -68,10 +68,10 @@ A category's score is the lower of what was measured and the share of its P0 req
 | TXT-122 | unmet | Theme renders as written on screen and in the Folio PDF, refreshes without reading documents and leaves other brands untouched, verified with a provider double on the external synthetic corpus. Separately, on the deployed site reading real GitHub, the screen values (17px, 1.65 leading, serif headings) and the one-row phone header were confirmed. The live PDF and live Get latest styling were not exercised. | Exercise the live PDF and live refresh; then review for acceptance. |
 | TXT-123 | unmet | Phone header reduced from about 316px to 69px through Forma's collapsible navigation. Reviewed: cover, document, complete report, search, status, print preview. Not yet reviewed with this theme: error and loading states, source selection and settings; cover title size and narrow table columns not yet addressed; no before/after pairs kept beyond the header measurement. Browsers: Chromium, Firefox and WebKit engines in CI only; real Safari, iOS and Edge untested. | Review remaining views, address cover title and cramped columns through Forma patterns, keep before/after pairs. |
 | TXT-124 | unmet | Conformance check in CI detects unknown Forma classes, competing frameworks, restyled Forma components, unregistered local components, unapproved tokens and stale register entries. It passes only because 48 outstanding migrations are registered; strict mode fails by design until they are done. Theme acceptance so far uses a provider double; live retrieval pending. | Complete migrations so strict mode passes; record live retrieval. |
-| TXT-133 | unmet | Cover and section divider have their own templates; narrative honours `show_title: false`. Photographic exhibit, document exhibit, exhibit register, contents and back page are recognised but render as ordinary Markdown: they have no template yet. Not checked in a browser or as a PDF. | Templates for the remaining page types; browser and PDF tests of the synthetic report. |
+| TXT-133 | unmet | Cover and section divider have their own templates; narrative honours `show_title: false`. Photographic exhibit, document exhibit, exhibit register, contents and back page are recognised but render as ordinary Markdown: they have no template yet. Not checked in a browser or as a PDF. Exhibit, register, contents and back pages now carry data-tx-page-type on their body so print styling can address them; the authored cover is vertically centred on its sheet. | Templates for the remaining page types; browser and PDF tests of the synthetic report. |
 | TXT-134 | unmet | HelixNote reference fidelity: Use pool-litigation-v2/branding as the approved identity reference and the original evidence-packet divider and cover HTML/CSS as layout references. Match centered cover and logo, vertically centered divider group, section identifiers, typography, attribution and following content-page layout using approved CSS variables. Preserve report-specific wording; use Forma for screen and Folio for print. Do not copy private case material into public fixtures. | Compare actual rendered Letter PDFs and screen views using synthetic content against approved reference geometry, typography, logo and spacing; retain measurements and review evidence. No claim of parity from source inspection alone. |
 | TXT-105 | unmet | Print uses Folio's components and tokens; Textus print rules hold no fixed size, margin, gap, rule width or image height. Page size, margins and text position are read back from real PDFs under two themes. Printing with backgrounds disabled and in grayscale is not tested. | Backgrounds-off and grayscale PDF checks. |
-| TXT-135 | unmet | Exhibit and table fidelity: Implement page-safe photographic exhibits, original document/PDF exhibits, captions and standardized exhibit registers. Keep original evidence accessible at the pinned revision. Repeat table headers across pages, align headers left, wrap long text, and support report-defined column widths via variables, including 25/50/25 documented-condition tables and 20/52/28 exhibit registers. Do not silently omit or duplicate evidence. | PDF readback confirms all selected evidence, captions, rows and pages once, no clipped tables, unintended blank pages or unreadable images; verify missing assets and incomplete-output policy. |
+| TXT-135 | unmet | Exhibit and table fidelity: Implement page-safe photographic exhibits, original document/PDF exhibits, captions and standardized exhibit registers. Keep original evidence accessible at the pinned revision. Repeat table headers across pages, align headers left, wrap long text, and support report-defined column widths via variables, including 25/50/25 documented-condition tables and 20/52/28 exhibit registers. Do not silently omit or duplicate evidence. Print tables now wrap long cell text, three-column tables take their widths from --tx-table-three-col-N, and an exhibit register page (page_type: exhibit_register) uses fixed 20/52/28 columns from --tx-register-col-N; exhibit figures are kept whole across pages. Measured in a Chromium PDF of the synthetic indexed example. Document/PDF exhibits and PDF read-back tests remain. | PDF readback confirms all selected evidence, captions, rows and pages once, no clipped tables, unintended blank pages or unreadable images; verify missing assets and incomplete-output policy. |
 | TXT-094 | unmet | Parsed documents are cached by blob and parser version in memory (public only), so changing brand or order does not re-fetch unchanged Markdown. Manifest and composition are not cached separately, the cache is unbounded with no eviction, and configuration and content revisions are not tracked separately. | Bound the cache; separate caches. |
 | TXT-095 | unmet | Manual Get latest and revalidation on navigation after 300 seconds (configurable). No periodic check while a report is simply being read, no visibility or backoff handling, no per-file refresh. | Periodic check through limen.schedule. |
 | TXT-020 | unmet | Automated axe and keyboard tests pass. No manual screen-reader or VoiceOver pass has been recorded, which WCAG 2.2 AA conformance requires. | Manual assistive-technology review on a real device. |
@@ -99,11 +99,11 @@ A category's score is the lower of what was measured and the share of its P0 req
 
 ## Measured quality of what is built
 
-Mean of the check scores: 100/100 — 0 fail, 1 warn, 0 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
+Mean of the check scores: 100/100 — 0 fail, 0 warn, 0 blocked, 3 info. This number describes the built shell reading synthetic reports in Chromium. It is not a readiness score.
 
 | Check | Category | Score | Findings |
 |---|---|---:|---|
-| Startup and loading | performance | 92 | 1 |
+| Startup and loading | performance | 100 | — |
 | Payload | performance | 100 | — |
 | GitHub request budget | performance | 100 | — |
 | Accessibility (axe, WCAG 2.2 AA) | accessibility | 100 | — |
@@ -120,22 +120,22 @@ Mean of the check scores: 100/100 — 0 fail, 1 warn, 0 blocked, 3 info. This nu
 | Token hygiene (static) | visual | 100 | — |
 | Live public deployment | deployment | 100 | — |
 
-## Startup and loading (92)
+## Startup and loading (100)
 
 Cold starts of the cover. Budgets apply to the realistic case: gzip in transit (as a CDN serves it) on a 10 Mbit/s, 40 ms connection. Also measured: the same connection with no compression (worst case), a 150 ms round-trip connection (exposes request waterfalls) and no throttling (runtime start-up cost alone).
 
 | Metric | Value |
 |---|---|
-| firstContentfulPaintMs | 220 |
-| engineReadyMs | 2538 |
-| coverMs | 3090 |
-| allDocumentsMs | 3787 |
-| uncompressedCoverMs | 5675 |
-| highLatencyCoverMs | 2490 |
-| unthrottledEngineMs | 749 |
+| firstContentfulPaintMs | 212 |
+| engineReadyMs | 2531 |
+| coverMs | 2860 |
+| allDocumentsMs | 3760 |
+| uncompressedCoverMs | 5716 |
+| highLatencyCoverMs | 2320 |
+| unthrottledEngineMs | 603 |
 | startupPlaceholderShown | true |
 
-- **warn** Time to cover (10 Mbit/s, 40 ms, gzip) is 3090 ms (target 3000 ms)
+No findings.
 
 ## Payload (100)
 
@@ -144,8 +144,8 @@ Bytes the site itself serves for a cold report open, raw and gzip-estimated (Git
 | Metric | Value |
 |---|---|
 | requests | 62 |
-| rawKiB | 6048 |
-| gzipKiB | 2447 |
+| rawKiB | 6050 |
+| gzipKiB | 2448 |
 | frameworkGzipKiB | 2198 |
 | cssGzipKiB | 94 |
 | fontGzipKiB | 110 |
@@ -199,10 +199,10 @@ Time from activating a contents link or the next-document control to the new doc
 
 | Metric | Value |
 |---|---|
-| documentSwitchP50Ms | 40 |
-| documentSwitchMaxMs | 62 |
-| combinedSwitchMs | 98 |
-| samples | `[42,34,62,38,27,40]` |
+| documentSwitchP50Ms | 33 |
+| documentSwitchMaxMs | 43 |
+| combinedSwitchMs | 69 |
+| samples | `[38,22,43,33,33,31]` |
 
 No findings.
 
@@ -213,13 +213,13 @@ A generated report of 60 long documents (8 sections, a 30-row table each, about 
 | Metric | Value |
 |---|---|
 | markdownKiB | 1414 |
-| coverMs | 1422 |
-| allDocumentsMs | 4849 |
-| documentSwitchMedianMs | 61 |
-| documentSwitchSamples | `[98,57,61,53]` |
-| combinedViewMs | 1142 |
+| coverMs | 1339 |
+| allDocumentsMs | 4582 |
+| documentSwitchMedianMs | 55 |
+| documentSwitchSamples | `[68,55,52,49]` |
+| combinedViewMs | 1076 |
 | combinedDomNodes | 14802 |
-| combinedToDocumentMs | 94 |
+| combinedToDocumentMs | 68 |
 | jsHeapMiB | 10 |
 
 No findings.
@@ -230,8 +230,8 @@ Search across the whole report from a direct address: time until every document 
 
 | Metric | Value |
 |---|---|
-| allDocumentsSearchedMs | 1970 |
-| queryMs | 98 |
+| allDocumentsSearchedMs | 1430 |
+| queryMs | 58 |
 | hits | 3 |
 | highlighted | 3 |
 | landedOnMatchingDocument | true |
@@ -295,7 +295,7 @@ Formal print of the incomplete fixture report must be blocked. The Findings docu
 | leftMarginPt | 50 |
 | rightMarginPt | 50 |
 | pdfKiB | 294 |
-| pdfMs | 55 |
+| pdfMs | 51 |
 | visibleChromeElements | 0 |
 
 No findings.
@@ -309,7 +309,7 @@ The complete nine-document report printed to PDF by Chromium and read back with 
 | documents | 9 |
 | pdfPages | 17 |
 | pdfKiB | 271 |
-| pdfMs | 170 |
+| pdfMs | 156 |
 | documentsMissing | 0 |
 | inOrder | true |
 | blankPages | 0 |

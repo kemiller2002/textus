@@ -304,6 +304,10 @@ let documentBody (ctx: Context) (doc: Document) : Node list =
         let body = hiddenAnchor @ generatedTitle @ remaining @ notes
         if meta.PageType = "cover" then
             [ el "div" [ cls "tx-authored-cover"; attr "data-tx-page-type" "cover" ] body ]
+        elif List.contains meta.PageType [ "photographic_exhibit"; "document_exhibit"; "exhibit_register"; "table_of_contents"; "back_page" ] then
+            // The page type is carried to the stylesheet, which lays the
+            // page out (TXT-133, TXT-135); the content is unchanged.
+            [ el "div" [ attr "data-tx-page-type" meta.PageType ] body ]
         else body
 
 /// The heading outline of a document as table-of-contents entries.
